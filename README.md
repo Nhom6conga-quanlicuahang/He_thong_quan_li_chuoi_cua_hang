@@ -395,4 +395,233 @@ http://localhost:8080
 - Các module phải được tích hợp và kiểm thử cùng nhau trước khi hoàn thiện.
 - README và tài liệu hướng dẫn phải được cập nhật khi có thay đổi lớn.
 Lưu ý cuối
-README này là tài liệu phân công và hướng dẫn triển khai. Danh sách chức năng được tóm tắt theo các nhóm người dùng trong báo cáo. Khi code chi tiết, từng thành viên cần đối chiếu các module và mô tả chức năng tương ứng tại Mục 4, đồng thời đối chiếu thiết kế dữ liệu tại Mục 6 để không bỏ sót hoặc tự thêm nghiệp vụ ngoài phạm vi đề tài.
+README này là tài liệu phân công và hướng dẫn triển khai. Danh sách chức năng được tóm tắt theo các nhóm người dùng trong báo cáo. Khi code chi tiết, từng thành viên cần đối chiếu các module và mô tả chức năng tương ứng tại Mục 4, đồng thời đối chiếu thiết kế dữ liệu tại Mục 6 để không bỏ sót hoặc tự thêm nghiệp vụ ngoài phạm vi đề tài
+
+## 11. Nhiệm vụ 2: Đăng ký cloud server kết nối GitHub và MySQL
+
+### 11.1. Mục tiêu
+
+Đưa ứng dụng web FOOD-CHAIN-MANAGEMENT lên một cloud server, lấy mã nguồn trực tiếp từ GitHub, và kết nối với cơ sở dữ liệu MySQL trên cùng nền tảng. Ứng dụng phải truy cập được bằng một đường dẫn công khai, đường dẫn này được đưa vào báo cáo cuối kỳ để thầy kiểm tra.
+
+Nền tảng được chọn: **Railway**. Lý do: Railway có dịch vụ MySQL chạy trong cùng project với dịch vụ web, và kết nối trực tiếp với repository GitHub.
+
+Người phụ trách: Phan Thị Thanh Huyền (cấu hình Database trên cloud) và Huỳnh Anh Tài (cấu hình Spring Boot và biến môi trường), theo mục 6 của tài liệu này. Cả nhóm cùng kiểm tra đường dẫn cuối cùng trước khi nộp.
+
+> Gói miễn phí, hạn mức và giao diện của Railway thay đổi theo thời gian. Trước khi đăng ký, kiểm tra trên trang chính thức của Railway.
+
+### 11.2. Điều kiện trước khi bắt đầu
+
+| Hạng mục | Yêu cầu |
+|---|---|
+| Repository | `FOOD-CHAIN-MANAGEMENT` đã tạo trên GitHub, nhánh `main` chứa code chạy được |
+| Cấu trúc Maven | `pom.xml` nằm ở thư mục gốc, `java.version` là 21 |
+| Ứng dụng | Có lớp `FoodChainApplication.java` ở package `com.nhom6conga.foodchain` |
+| Database | `database/schema.sql` và `database/data.sql` đã được commit |
+| Tài khoản | Người đăng ký Railway có tài khoản GitHub và là thành viên của repository |
+| Công cụ trên máy cá nhân | Node.js (để cài Railway CLI), MySQL Workbench (tùy chọn) |
+
+Trước khi đẩy lên Railway, kiểm tra ứng dụng chạy được trên máy cá nhân bằng `mvn spring-boot:run` và truy cập được `http://localhost:8080`. Nếu không chạy được trên máy, Railway cũng không chạy được.
+
+### 11.3. Bước 1: Đăng ký tài khoản Railway
+
+1. Truy cập `railway.com` và chọn đăng nhập bằng GitHub.
+2. Khi GitHub yêu cầu cấp quyền, chọn **Only select repositories** và chỉ chọn `FOOD-CHAIN-MANAGEMENT`. Không cấp quyền cho toàn bộ tài khoản GitHub.
+3. Vào **Account Settings** để kiểm tra gói đang dùng và số credit còn lại.
+4. Ghi lại email đăng ký. Email này cần được thông báo cho cả nhóm, để khi cần đổi quyền thì ai cũng biết tài khoản nào đang quản lý project.
+
+### 11.4. Bước 2: Tạo project và dịch vụ MySQL
+
+1. Chọn **New Project** và đặt tên `foodchain`.
+2. Trong project, chọn **+ New → Database → MySQL**. Có thể dùng tổ hợp `Ctrl/Cmd + K`, gõ `MySQL`.
+3. Railway tạo một dịch vụ MySQL, chạy bằng image MySQL chính thức.
+4. Mở dịch vụ MySQL, chọn tab **Variables** và ghi lại các biến sau. Không ghi giá trị mật khẩu vào tài liệu nộp:
+   - `MYSQLHOST`
+   - `MYSQLPORT`
+   - `MYSQLUSER`
+   - `MYSQLPASSWORD`
+   - `MYSQLDATABASE`
+   - `MYSQL_URL`
+5. Dịch vụ MySQL mặc định chỉ truy cập được từ bên trong project. Điều này là đúng về bảo mật, vì ứng dụng web và MySQL nằm cùng project nên vẫn kết nối được với nhau.
+
+### 11.5. Bước 3: Thêm dịch vụ web từ GitHub
+
+1. Trong cùng project, chọn **+ New → GitHub Repo**, chọn repository `FOOD-CHAIN-MANAGEMENT`.
+2. Chọn nhánh `main`. Chỉ dùng `main` khi đã được cả nhóm xác nhận ổn định; trong giai đoạn phát triển có thể dùng `develop`.
+3. Railway đọc cấu trúc Maven và tự build. Nếu build thành công, bỏ qua mục 11.9.
+4. Đợi build xong. Lúc này ứng dụng có thể chưa khởi động được vì chưa cấu hình biến database.
+
+### 11.6. Bước 4: Khai báo biến môi trường cho dịch vụ web
+
+Vào dịch vụ web, chọn tab **Variables**, thêm các biến sau. Dùng cú pháp `${{Tên_Service.BIẾN}}` để lấy giá trị từ dịch vụ MySQL, không gõ tay mật khẩu.
+
+| Tên biến | Giá trị |
+|---|---|
+| `DB_URL` | `jdbc:mysql://${{MySQL.MYSQLHOST}}:${{MySQL.MYSQLPORT}}/${{MySQL.MYSQLDATABASE}}?useSSL=false&serverTimezone=Asia/Ho_Chi_Minh&characterEncoding=utf8` |
+| `DB_USER` | `${{MySQL.MYSQLUSER}}` |
+| `DB_PASSWORD` | `${{MySQL.MYSQLPASSWORD}}` |
+| `SPRING_PROFILES_ACTIVE` | `prod` |
+
+Lưu ý:
+
+- Tên `MySQL` trong `${{MySQL.…}}` phải trùng với tên dịch vụ MySQL trong project. Nếu đổi tên dịch vụ, cập nhật lại toàn bộ biến.
+- Không đặt các biến này trong file `application.properties` được commit lên GitHub.
+
+### 11.7. Bước 5: Cấu hình application.properties
+
+Trong `src/main/resources/application.properties`, dùng biến môi trường và cổng do Railway cấp:
+
+```properties
+server.port=${PORT:8080}
+
+spring.datasource.url=${DB_URL:jdbc:mysql://localhost:3306/foodchain?useSSL=false&serverTimezone=Asia/Ho_Chi_Minh&characterEncoding=utf8}
+spring.datasource.username=${DB_USER:foodchain_app}
+spring.datasource.password=${DB_PASSWORD:}
+```
+
+Giải thích:
+
+- `server.port=${PORT:8080}`: Railway cấp cổng qua biến `PORT`. Nếu ứng dụng không đọc biến này, Railway không gửi được traffic tới ứng dụng và trang sẽ báo lỗi 502.
+- Giá trị sau dấu `:` là giá trị mặc định, chỉ dùng khi chạy trên máy cá nhân. Không đặt mật khẩu thật vào đây.
+- Giá trị mặc định của `DB_USER` không nên là `root`, để tránh vô tình chạy ứng dụng bằng tài khoản quản trị trên máy cá nhân.
+
+Commit và push lên nhánh `main`. Railway tự build lại khi có commit mới.
+
+### 11.8. Bước 6: Tạo cấu trúc và dữ liệu mẫu trong MySQL trên Railway
+
+Cần chạy `schema.sql` và `data.sql` trên MySQL của Railway. Có hai cách.
+
+#### Cách 1: Railway CLI (khuyến nghị)
+
+Cài Railway CLI trên máy cá nhân:
+
+```bash
+npm install -g @railway/cli
+railway login
+```
+
+Liên kết thư mục dự án với project `foodchain`:
+
+```bash
+cd FOOD-CHAIN-MANAGEMENT
+railway link
+```
+
+Mở phiên MySQL trên dịch vụ MySQL của project:
+
+```bash
+railway connect MySQL
+```
+
+Trong phiên mysql, chạy hai file bằng đường dẫn tuyệt đối:
+
+```sql
+SOURCE /duong/dan/tuyet/doi/FOOD-CHAIN-MANAGEMENT/database/schema.sql;
+SOURCE /duong/dan/tuyet/doi/FOOD-CHAIN-MANAGEMENT/database/data.sql;
+```
+
+Kiểm tra kết quả:
+
+```sql
+SHOW TABLES;
+SELECT COUNT(*) FROM TAI_KHOAN;
+```
+
+#### Cách 2: Bật Public Access tạm thời
+
+Dùng khi không cài được Railway CLI.
+
+1. Vào dịch vụ MySQL → **Settings → Networking**, bật **Public Access**. Railway cấp host và port công khai.
+2. Trong MySQL Workbench, tạo kết nối mới với host, port, user và password lấy từ tab Variables.
+3. Mở `schema.sql`, chạy toàn bộ. Sau đó mở `data.sql`, chạy toàn bộ.
+4. Kiểm tra số bảng và dữ liệu mẫu.
+5. **Tắt Public Access** ngay sau khi nạp xong.
+
+Dữ liệu vẫn được giữ khi tắt Public Access. Chỉ người có quyền trong project mới cần truy cập MySQL.
+
+#### Lưu ý về tên database
+
+File `schema.sql` có dòng `use foodchain;`. Nếu tên database trên Railway (`MYSQLDATABASE`) khác `foodchain`, sửa dòng này cho khớp trước khi chạy file.
+
+### 11.9. Bước 7 (tùy chọn): Dùng Dockerfile nếu build lỗi
+
+Nếu Railway không tự build được Maven project, thêm file `Dockerfile` ở thư mục gốc repository:
+
+```dockerfile
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /app
+COPY pom.xml .
+RUN mvn -q dependency:go-offline
+COPY src ./src
+RUN mvn -q clean package -DskipTests
+
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+COPY --from=build /app/target/*.jar app.jar
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]
+```
+
+Commit, push, và Railway sẽ build lại theo Dockerfile. Không cần đổi cấu hình khác.
+
+### 11.10. Bước 8: Tạo đường dẫn công khai
+
+1. Vào dịch vụ web → **Settings → Networking → Generate Domain**.
+2. Railway cấp một địa chỉ dạng `https://<tên>.up.railway.app`.
+3. Ghi lại địa chỉ này. Đây là link sẽ đưa vào báo cáo.
+
+### 11.11. Bước 9: Kiểm tra sau khi triển khai
+
+| Hạng mục | Cách kiểm tra | Kết quả mong đợi |
+|---|---|---|
+| Build | Tab **Deployments** của dịch vụ web | Trạng thái Success |
+| Khởi động | Tab **Deployments → View Logs** | Có dòng `Started FoodChainApplication` |
+| Kết nối DB | Trong log | Không có lỗi `Access denied` hoặc `Communications link failure` |
+| Trang chủ | Mở link trên trình duyệt | Hiển thị giao diện |
+| Đăng nhập | Dùng tài khoản mẫu của từng vai trò trong `data.sql` | Vào đúng trang theo vai trò |
+| Dữ liệu | Đăng nhập và mở một danh sách có dữ liệu | Hiển thị dữ liệu mẫu |
+| Bảo mật MySQL | Thử kết nối từ máy ngoài tới host công khai (nếu đã bật) | Không kết nối được sau khi đã tắt Public Access |
+| Mật khẩu | Kiểm tra cột `mat_khau_hash` trong `TAI_KHOAN` | Không phải văn bản thuần |
+
+### 11.12. Bước 10: Nội dung đưa vào báo cáo cuối kỳ
+
+Mỗi nhóm ghi các mục sau vào báo cáo:
+
+1. **Đường dẫn ứng dụng**: `https://<tên>.up.railway.app`.
+2. **Nền tảng và dịch vụ**: Railway, gồm một dịch vụ web (Spring Boot) và một dịch vụ MySQL trong cùng project.
+3. **Sơ đồ triển khai**: GitHub → Railway (web) → Railway (MySQL). Vẽ bằng công cụ bất kỳ.
+4. **Nhánh và commit đang chạy**: ví dụ `main`, commit `abc1234`. Lấy từ tab Deployments.
+5. **Tài khoản demo**: liệt kê tên đăng nhập theo từng vai trò. Không ghi mật khẩu thật. Nếu cần, tạo tài khoản riêng cho thầy trước khi nộp.
+6. **Ảnh chụp màn hình**: trang chủ, trang đăng nhập, một chức năng có dữ liệu.
+7. **Ghi chú**: nếu có chức năng chưa hoàn thiện, ghi rõ.
+
+Không đưa vào báo cáo: mật khẩu, khóa API, link tới Railway dashboard, hoặc các biến môi trường có giá trị thật.
+
+### 11.13. Bảo mật
+
+- Không commit `.env`, mật khẩu hay token lên GitHub.
+- Không để Public Access của MySQL bật lâu dài.
+- Biến môi trường chỉ đặt trong tab Variables của Railway.
+- Không dùng tài khoản `root` của MySQL cho ứng dụng.
+- Nếu nghi ngờ mật khẩu bị lộ, vào dịch vụ MySQL, đổi mật khẩu, sau đó cập nhật biến `DB_PASSWORD` trên dịch vụ web (dùng lại cú pháp tham chiếu nếu Railway đã tự cập nhật).
+- Khi một thành viên rời nhóm, gỡ thành viên đó khỏi project Railway và khỏi repository GitHub.
+
+### 11.14. Sự cố thường gặp
+
+| Hiện tượng | Nguyên nhân thường gặp | Cách xử lý |
+|---|---|---|
+| Build thất bại | Thiếu `pom.xml` ở thư mục gốc, hoặc Java version không phải 21 | Kiểm tra `java.version` trong pom; thêm Dockerfile ở mục 11.9 |
+| Trang báo 502 | Ứng dụng không lắng nghe đúng cổng | Đảm bảo `server.port=${PORT:8080}` |
+| Log báo `Access denied for user` | Biến `DB_USER` hoặc `DB_PASSWORD` sai hoặc chưa được tham chiếu | Kiểm tra lại tab Variables của dịch vụ web |
+| Log báo `Unknown database` | Chưa tạo database hoặc tên không khớp | Kiểm tra `MYSQLDATABASE` và dòng `use` trong `schema.sql` |
+| Trang chạy nhưng không có dữ liệu | Chưa nạp `data.sql` | Chạy lại mục 11.8 |
+| Lỗi `Table ... doesn't exist` | Chưa nạp `schema.sql` | Chạy lại mục 11.8 |
+| Lỗi font tiếng Việt | Thiếu `utf8mb4` | Kiểm tra tham số `characterEncoding` trong `DB_URL` |
+| Lưu thay đổi xong ứng dụng vẫn cũ | Railway chưa build lại | Kiểm tra commit đã push lên đúng nhánh được cấu hình |
+
+### 11.15. Quy trình cập nhật sau khi triển khai
+
+1. Mỗi thành viên làm việc trên nhánh cá nhân theo mục 8.
+2. Khi merge vào `develop`, kiểm tra trên môi trường local.
+3. Khi nhóm chốt bản để nộp, merge vào `main`. Railway tự build và deploy lại.
+4. Nếu `schema.sql` thay đổi, chạy file mới trên một bản sao hoặc database thử trước. Không chạy trực tiếp trên dữ liệu đang dùng để nộp nếu chưa kiểm tra.
+5. Ghi lại commit đang chạy vào báo cáo trước ngày nộp..
