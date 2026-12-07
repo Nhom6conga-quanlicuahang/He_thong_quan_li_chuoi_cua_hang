@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tạo tài khoản | FoodChain</title>
+</head>
+<body>
+    <h1>Tạo tài khoản</h1>
+
+    <p th:if="${errorMessage}" th:text="${errorMessage}"></p>
+
+    <form th:action="@{/admin/accounts}" method="post">
+        <label for="tenDangNhap">Tên đăng nhập</label>
+        <input id="tenDangNhap" name="tenDangNhap" required>
+
+        <label for="matKhau">Mật khẩu tạm</label>
+        <input id="matKhau" name="matKhau" type="password"
+               minlength="8" required>
+
+        <p>Nhập đúng một trong hai mã bên dưới.</p>
+
+        <label for="maNhanVien">Mã nhân viên</label>
+        <input id="maNhanVien" name="maNhanVien" type="number" min="1" step="1">
+
+        <label for="maKhachHang">Mã khách hàng</label>
+        <input id="maKhachHang" name="maKhachHang" type="number" min="1" step="1">
+
+        <button type="submit">Tạo tài khoản</button>
+    </form>
+
+    <p><a th:href="@{/admin/accounts}">Quay lại danh sách</a></p>
+</body>
+</html>
