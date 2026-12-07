@@ -150,31 +150,31 @@ INSERT INTO KHACH_HANG (
 -- =========================================
 -- 6. TAI KHOAN
 -- =========================================
--- Mat khau demo dang placeholder, chua phai BCrypt hash.
+-- Mat khau demo 123456 duoc ma hoa bang BCrypt cho tat ca tai khoan mau.
 INSERT INTO TAI_KHOAN (
     ma_tai_khoan, ten_dang_nhap, mat_khau_hash,
     ma_nhan_vien, ma_khach_hang, trang_thai,
     doi_mat_khau_lan_dau, tao_luc, cap_nhat_luc
 ) VALUES
-(1, 'admin', 'CHUA_TAO_BCRYPT_HASH_123456', 1, NULL, 'HOAT_DONG', 1, NOW(), NOW()),
-(2, 'quanlychuoi', 'CHUA_TAO_BCRYPT_HASH_123456', 2, NULL, 'HOAT_DONG', 1, NOW(), NOW()),
-(3, 'quanlykhuvuc', 'CHUA_TAO_BCRYPT_HASH_123456', 3, NULL, 'HOAT_DONG', 1, NOW(), NOW()),
-(4, 'ql_haichau', 'CHUA_TAO_BCRYPT_HASH_123456', 4, NULL, 'HOAT_DONG', 1, NOW(), NOW()),
-(5, 'ql_thanhkhe', 'CHUA_TAO_BCRYPT_HASH_123456', 5, NULL, 'HOAT_DONG', 1, NOW(), NOW()),
-(6, 'ql_sontra', 'CHUA_TAO_BCRYPT_HASH_123456', 6, NULL, 'HOAT_DONG', 1, NOW(), NOW()),
-(7, 'ql_lienchieu', 'CHUA_TAO_BCRYPT_HASH_123456', 7, NULL, 'HOAT_DONG', 1, NOW(), NOW()),
-(8, 'ql_camle', 'CHUA_TAO_BCRYPT_HASH_123456', 8, NULL, 'HOAT_DONG', 1, NOW(), NOW()),
-(9, 'nhanvien_hc', 'CHUA_TAO_BCRYPT_HASH_123456', 9, NULL, 'HOAT_DONG', 1, NOW(), NOW()),
-(10, 'nhanvien_tk', 'CHUA_TAO_BCRYPT_HASH_123456', 10, NULL, 'HOAT_DONG', 1, NOW(), NOW()),
-(11, 'nhanvien_st', 'CHUA_TAO_BCRYPT_HASH_123456', 11, NULL, 'HOAT_DONG', 1, NOW(), NOW()),
-(12, 'nhanvien_lc', 'CHUA_TAO_BCRYPT_HASH_123456', 12, NULL, 'HOAT_DONG', 1, NOW(), NOW()),
-(13, 'nhanvien_cl', 'CHUA_TAO_BCRYPT_HASH_123456', 13, NULL, 'HOAT_DONG', 1, NOW(), NOW()),
+(1, 'admin', '$2a$10$rAbbXDcS9nBI8DwyExFk6eNETMGh1Vs0UPBTtpquMcTZ2AoBlmX42', 1, NULL, 'HOAT_DONG', 1, NOW(), NOW()),
+(2, 'quanlychuoi', '$2a$10$rAbbXDcS9nBI8DwyExFk6eNETMGh1Vs0UPBTtpquMcTZ2AoBlmX42', 2, NULL, 'HOAT_DONG', 1, NOW(), NOW()),
+(3, 'quanlykhuvuc', '$2a$10$rAbbXDcS9nBI8DwyExFk6eNETMGh1Vs0UPBTtpquMcTZ2AoBlmX42', 3, NULL, 'HOAT_DONG', 1, NOW(), NOW()),
+(4, 'ql_haichau', '$2a$10$rAbbXDcS9nBI8DwyExFk6eNETMGh1Vs0UPBTtpquMcTZ2AoBlmX42', 4, NULL, 'HOAT_DONG', 1, NOW(), NOW()),
+(5, 'ql_thanhkhe', '$2a$10$rAbbXDcS9nBI8DwyExFk6eNETMGh1Vs0UPBTtpquMcTZ2AoBlmX42', 5, NULL, 'HOAT_DONG', 1, NOW(), NOW()),
+(6, 'ql_sontra', '$2a$10$rAbbXDcS9nBI8DwyExFk6eNETMGh1Vs0UPBTtpquMcTZ2AoBlmX42', 6, NULL, 'HOAT_DONG', 1, NOW(), NOW()),
+(7, 'ql_lienchieu', '$2a$10$rAbbXDcS9nBI8DwyExFk6eNETMGh1Vs0UPBTtpquMcTZ2AoBlmX42', 7, NULL, 'HOAT_DONG', 1, NOW(), NOW()),
+(8, 'ql_camle', '$2a$10$rAbbXDcS9nBI8DwyExFk6eNETMGh1Vs0UPBTtpquMcTZ2AoBlmX42', 8, NULL, 'HOAT_DONG', 1, NOW(), NOW()),
+(9, 'nhanvien_hc', '$2a$10$rAbbXDcS9nBI8DwyExFk6eNETMGh1Vs0UPBTtpquMcTZ2AoBlmX42', 9, NULL, 'HOAT_DONG', 1, NOW(), NOW()),
+(10, 'nhanvien_tk', '$2a$10$rAbbXDcS9nBI8DwyExFk6eNETMGh1Vs0UPBTtpquMcTZ2AoBlmX42', 10, NULL, 'HOAT_DONG', 1, NOW(), NOW()),
+(11, 'nhanvien_st', '$2a$10$rAbbXDcS9nBI8DwyExFk6eNETMGh1Vs0UPBTtpquMcTZ2AoBlmX42', 11, NULL, 'HOAT_DONG', 1, NOW(), NOW()),
+(12, 'nhanvien_lc', '$2a$10$rAbbXDcS9nBI8DwyExFk6eNETMGh1Vs0UPBTtpquMcTZ2AoBlmX42', 12, NULL, 'HOAT_DONG', 1, NOW(), NOW()),
+(13, 'nhanvien_cl', '$2a$10$rAbbXDcS9nBI8DwyExFk6eNETMGh1Vs0UPBTtpquMcTZ2AoBlmX42', 13, NULL, 'HOAT_DONG', 1, NOW(), NOW()),
 
-(14, 'khachhang01', 'CHUA_TAO_BCRYPT_HASH_123456', NULL, 1, 'HOAT_DONG', 1, NOW(), NOW()),
-(15, 'khachhang02', 'CHUA_TAO_BCRYPT_HASH_123456', NULL, 2, 'HOAT_DONG', 1, NOW(), NOW()),
-(16, 'khachhang03', 'CHUA_TAO_BCRYPT_HASH_123456', NULL, 3, 'HOAT_DONG', 1, NOW(), NOW()),
-(17, 'khachhang04', 'CHUA_TAO_BCRYPT_HASH_123456', NULL, 4, 'HOAT_DONG', 1, NOW(), NOW()),
-(18, 'khachhang05', 'CHUA_TAO_BCRYPT_HASH_123456', NULL, 5, 'HOAT_DONG', 1, NOW(), NOW());
+(14, 'khachhang01', '$2a$10$rAbbXDcS9nBI8DwyExFk6eNETMGh1Vs0UPBTtpquMcTZ2AoBlmX42', NULL, 1, 'HOAT_DONG', 1, NOW(), NOW()),
+(15, 'khachhang02', '$2a$10$rAbbXDcS9nBI8DwyExFk6eNETMGh1Vs0UPBTtpquMcTZ2AoBlmX42', NULL, 2, 'HOAT_DONG', 1, NOW(), NOW()),
+(16, 'khachhang03', '$2a$10$rAbbXDcS9nBI8DwyExFk6eNETMGh1Vs0UPBTtpquMcTZ2AoBlmX42', NULL, 3, 'HOAT_DONG', 1, NOW(), NOW()),
+(17, 'khachhang04', '$2a$10$rAbbXDcS9nBI8DwyExFk6eNETMGh1Vs0UPBTtpquMcTZ2AoBlmX42', NULL, 4, 'HOAT_DONG', 1, NOW(), NOW()),
+(18, 'khachhang05', '$2a$10$rAbbXDcS9nBI8DwyExFk6eNETMGh1Vs0UPBTtpquMcTZ2AoBlmX42', NULL, 5, 'HOAT_DONG', 1, NOW(), NOW());
 
 -- =========================================
 -- 7. GAN VAI TRO CHO TAI KHOAN

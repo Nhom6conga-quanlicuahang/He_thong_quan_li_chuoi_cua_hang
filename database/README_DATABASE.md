@@ -4,7 +4,7 @@
 
 **FoodChain** là cơ sở dữ liệu phục vụ hệ thống quản lý chuỗi cửa hàng thực phẩm. Database được thiết kế nhằm quản lý các hoạt động của chuỗi cửa hàng, từ tổ chức, tài khoản, sản phẩm, kho hàng, thu mua, bán hàng đến kế toán và chăm sóc khách hàng.
 
-Cơ sở dữ liệu được xây dựng bằng **MySQL**, gồm 65 bảng được tổ chức thành 10 nhóm dữ liệu chính.
+Cơ sở dữ liệu được xây dựng bằng **MySQL**, gồm 67 bảng được tổ chức thành 10 nhóm dữ liệu chính.
 
 ## 2. Công nghệ sử dụng
 

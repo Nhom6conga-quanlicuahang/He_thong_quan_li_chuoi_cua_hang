@@ -1,3 +1,8 @@
+USE foodchain;
+
+SET NAMES utf8mb4;
+SET time_zone = '+07:00';
+
 -- =====================================================
 -- DE_XUAT_PHE_DUYET
 -- =====================================================
@@ -82,7 +87,7 @@ INSERT INTO DE_XUAT_PHE_DUYET (
 (
     'PHE_DUYET_KE_HOACH_DOANH_THU',
     'KE_HOACH_DOANH_THU',
-    5,
+    7,
     6,
     NULL,
     'Đề xuất phê duyệt kế hoạch doanh thu cửa hàng Sơn Trà năm 2027.',
@@ -163,9 +168,9 @@ INSERT INTO NHAT_KY_HOAT_DONG (
     '192.168.1.105', '2026-01-05 10:15:00'
 ),
 (
-    6, 'TAO_KE_HOACH_DOANH_THU', 'KE_HOACH_DOANH_THU', 5,
+    6, 'TAO_KE_HOACH_DOANH_THU', 'KE_HOACH_DOANH_THU', 7,
     NULL,
-    JSON_OBJECT('ma_ke_hoach', 5, 'trang_thai', 'CHO_DUYET'),
+    JSON_OBJECT('ma_ke_hoach', 7, 'trang_thai', 'CHO_DUYET'),
     '192.168.1.106', '2026-01-05 10:30:00'
 ),
 (
@@ -217,8 +222,8 @@ INSERT INTO NHAT_KY_HOAT_DONG (
     '192.168.1.102', '2026-01-05 13:00:00'
 ),
 (
-    3, 'PHE_DUYET_DE_XUAT', 'DE_XUAT_PHE_DUYET', 4,
-    JSON_OBJECT('trang_thai', 'CHO_DUYET'),
+    3, 'TAO_DE_XUAT_PHE_DUYET', 'DE_XUAT_PHE_DUYET', 4,
+    NULL,
     JSON_OBJECT('trang_thai', 'CHO_DUYET'),
     '192.168.1.103', '2026-01-05 13:15:00'
 );
