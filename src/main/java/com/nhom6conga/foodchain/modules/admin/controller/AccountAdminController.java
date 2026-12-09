@@ -16,10 +16,15 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Controller
 @RequestMapping("/admin/accounts")
 public class AccountAdminController {
+
+    private static final Logger logger =
+            LoggerFactory.getLogger(AccountAdminController.class);
 
     private final TaiKhoanRepository taiKhoanRepository;
     private final TaiKhoanAdminService taiKhoanAdminService;
@@ -79,6 +84,8 @@ public class AccountAdminController {
             @PathVariable Long id,
             @RequestParam String matKhauMoi,
             @RequestParam String xacNhanMatKhau,
+            Authentication authentication,
+            HttpServletRequest request,
             RedirectAttributes redirectAttributes) {
         if (!matKhauMoi.equals(xacNhanMatKhau)) {
             redirectAttributes.addFlashAttribute(
@@ -88,6 +95,13 @@ public class AccountAdminController {
 
         try {
             taiKhoanAdminService.resetMatKhau(id, matKhauMoi);
+            nhatKyService.ghiNhanHanhDong(
+                    authentication.getName(),
+                    "DAT_LAI_MAT_KHAU",
+                    "TAI_KHOAN",
+                    id,
+                    "{}",
+                    request.getRemoteAddr());
             redirectAttributes.addFlashAttribute(
                     "successMessage", "Đã đặt lại mật khẩu.");
         } catch (IllegalArgumentException | EntityNotFoundException e) {
@@ -108,10 +122,18 @@ public class AccountAdminController {
             @RequestParam String matKhau,
             @RequestParam(required = false) Long maNhanVien,
             @RequestParam(required = false) Long maKhachHang,
+            Authentication authentication,
+            HttpServletRequest request,
             RedirectAttributes redirectAttributes) {
         try {
             taiKhoanAdminService.taoTaiKhoan(
-                    tenDangNhap, matKhau, maNhanVien, maKhachHang);
+                    tenDangNhap,
+                    matKhau,
+                    maNhanVien,
+                    maKhachHang,
+                    authentication.getName(),
+                    request.getRemoteAddr());
+
             redirectAttributes.addFlashAttribute(
                     "successMessage",
                     "Đã tạo tài khoản. Tài khoản đang chờ kích hoạt.");
@@ -120,13 +142,51 @@ public class AccountAdminController {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
             return "redirect:/admin/accounts/new";
         } catch (DataIntegrityViolationException e) {
+            logger.error("Không thể tạo tài khoản do vi phạm ràng buộc dữ liệu.", e);
             redirectAttributes.addFlashAttribute(
                     "errorMessage",
-                    "Mã nhân viên hoặc khách hàng không hợp lệ, hoặc đã được gắn tài khoản.");
+                    "Dữ liệu không đáp ứng ràng buộc. Xem lỗi chi tiết ở terminal backend.");
             return "redirect:/admin/accounts/new";
         }
     }
+@GetMapping("/{id}/edit")
+public String showEditForm(
+        @PathVariable Long id,
+        Model model) {
+    var account = taiKhoanRepository.findById(id)
+            .orElseThrow(() ->
+                    new EntityNotFoundException("Không tìm thấy tài khoản."));
 
+    model.addAttribute("account", account);
+    return "admin/account-edit";
+}
+
+@PostMapping("/{id}/edit")
+public String updateAccount(
+        @PathVariable Long id,
+        @RequestParam String tenDangNhap,
+        Authentication authentication,
+        HttpServletRequest request,
+        RedirectAttributes redirectAttributes) {
+    try {
+        taiKhoanAdminService.capNhatTenDangNhap(id, tenDangNhap);
+
+        nhatKyService.ghiNhanHanhDong(
+                authentication.getName(),
+                "CAP_NHAT_TEN_DANG_NHAP",
+                "TAI_KHOAN",
+                id,
+                "{}",
+                request.getRemoteAddr());
+
+        redirectAttributes.addFlashAttribute(
+                "successMessage", "Đã cập nhật tên đăng nhập.");
+        return "redirect:/admin/accounts";
+    } catch (IllegalArgumentException | EntityNotFoundException e) {
+        redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        return "redirect:/admin/accounts/" + id + "/edit";
+    }
+    }
     @GetMapping("/{id}/role")
     public String showRoleForm(
             @PathVariable Long id,

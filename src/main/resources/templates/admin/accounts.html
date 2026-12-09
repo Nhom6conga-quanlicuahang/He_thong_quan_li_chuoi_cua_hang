@@ -43,6 +43,7 @@
                             </form>
                             <a th:if="${account.trangThai == 'CHO_KICH_HOAT'}"
                                th:href="@{/admin/accounts/{id}/role(id=${account.maTaiKhoan})}">Gán vai trò</a>
+                            <a th:href="@{/admin/accounts/{id}/edit(id=${account.maTaiKhoan})}">Sửa tên</a>
                         </td>
                         <td>
                             <form th:action="@{/admin/accounts/{id}/reset-password(id=${account.maTaiKhoan})}"
