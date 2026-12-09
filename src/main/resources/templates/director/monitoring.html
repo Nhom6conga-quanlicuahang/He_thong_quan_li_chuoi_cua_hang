@@ -1,0 +1,1021 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Giám sát cửa hàng, kho và nhân sự</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<link rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+
+<style>
+:root {
+    --bg:#f2f4f6;
+    --surface:#fff;
+    --ink:#17212b;
+    --muted:#64707d;
+    --line:#e3e7eb;
+    --red:#b42318;
+    --red-bg:#fde8e6;
+    --amber:#9a5b00;
+    --amber-bg:#fdf0d5;
+    --green:#1d7a4d;
+    --green-bg:#dff3e8;
+    --grey-bg:#e8ebee;
+    --accent:#0f5c63;
+    box-sizing:border-box;
+}
+
+@media (prefers-color-scheme:dark) {
+    :root:not([data-theme="light"]) {
+        --bg:#12171c;
+        --surface:#1b222a;
+        --ink:#e8edf2;
+        --muted:#93a0ad;
+        --line:#2b343e;
+        --red:#ff8a7d;
+        --red-bg:#3d1f1c;
+        --amber:#f2b24c;
+        --amber-bg:#3a2d12;
+        --green:#6fd3a1;
+        --green-bg:#17301f;
+        --grey-bg:#2a323b;
+        --accent:#5fc3cc;
+    }
+}
+
+:root[data-theme="dark"] {
+    --bg:#12171c;
+    --surface:#1b222a;
+    --ink:#e8edf2;
+    --muted:#93a0ad;
+    --line:#2b343e;
+    --red:#ff8a7d;
+    --red-bg:#3d1f1c;
+    --amber:#f2b24c;
+    --amber-bg:#3a2d12;
+    --green:#6fd3a1;
+    --green-bg:#17301f;
+    --grey-bg:#2a323b;
+    --accent:#5fc3cc;
+}
+
+* { box-sizing:border-box; }
+
+html {
+    scroll-padding-top:env(safe-area-inset-top,0px);
+}
+
+body {
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Be Vietnam Pro",system-ui,-apple-system,
+                "Segoe UI",Arial,sans-serif;
+    font-size:14px;
+    line-height:1.5;
+}
+
+.wrap {
+    max-width:1180px;
+    margin:0 auto;
+    padding:22px 18px 40px;
+}
+
+header {
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:18px;
+}
+
+h1 {
+    margin:0;
+    font-size:22px;
+    font-weight:700;
+}
+
+.sub {
+    color:var(--muted);
+    margin:2px 0 0;
+}
+
+.btn {
+    border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--ink);
+    border-radius:8px;
+    padding:8px 14px;
+    font:inherit;
+    cursor:pointer;
+}
+
+.btn:hover { border-color:var(--accent); }
+
+.btn:focus-visible,
+.chip:focus-visible,
+.alert:focus-visible,
+select:focus-visible,
+input:focus-visible {
+    outline:2px solid var(--accent);
+    outline-offset:2px;
+}
+
+/* Cảnh báo */
+
+.alerts {
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:10px;
+    margin-bottom:16px;
+}
+
+.alert {
+    all:unset;
+    box-sizing:border-box;
+    cursor:pointer;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-left:5px solid var(--red);
+    border-radius:10px;
+    padding:12px 14px;
+}
+
+.alert.warn { border-left-color:var(--amber); }
+
+.alert b {
+    display:block;
+    font-size:26px;
+    line-height:1.1;
+}
+
+.alert.warn b { color:var(--amber); }
+.alert:not(.warn) b { color:var(--red); }
+
+.alert span {
+    color:var(--muted);
+    font-size:13px;
+}
+
+.alert small {
+    display:block;
+    margin-top:4px;
+    color:var(--accent);
+    font-weight:600;
+    font-size:12px;
+}
+
+.alert.on { background:var(--red-bg); }
+.alert.warn.on { background:var(--amber-bg); }
+
+.alert.none { border-left-color:var(--green); }
+.alert.none b { color:var(--green); }
+
+/* Tổng quan */
+
+.trio {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+    margin-bottom:16px;
+}
+
+.box {
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:16px;
+}
+
+.box h2 {
+    margin:0 0 8px;
+    font-size:14px;
+    color:var(--muted);
+    font-weight:600;
+}
+
+.big {
+    font-size:30px;
+    font-weight:700;
+    line-height:1.1;
+}
+
+.big em {
+    font-style:normal;
+    font-size:16px;
+    color:var(--muted);
+    font-weight:500;
+}
+
+.bar {
+    display:flex;
+    height:8px;
+    border-radius:4px;
+    overflow:hidden;
+    background:var(--grey-bg);
+    margin:10px 0 8px;
+}
+
+.bar i {
+    display:block;
+    height:100%;
+}
+
+.facts {
+    display:flex;
+    gap:14px;
+    flex-wrap:wrap;
+    color:var(--muted);
+    font-size:13px;
+}
+
+.facts b { color:var(--ink); }
+
+.dot {
+    display:inline-block;
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    margin-right:5px;
+}
+
+/* Danh sách */
+
+.list { padding:0; }
+
+.tools {
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    align-items:center;
+    padding:14px 16px;
+    border-bottom:1px solid var(--line);
+}
+
+.tools h2 {
+    margin:0 auto 0 0;
+    font-size:16px;
+    color:var(--ink);
+}
+
+.chip {
+    border:1px solid var(--line);
+    background:transparent;
+    color:var(--ink);
+    border-radius:999px;
+    padding:5px 12px;
+    font:inherit;
+    font-size:13px;
+    cursor:pointer;
+}
+
+.chip[aria-pressed="true"] {
+    background:var(--accent);
+    border-color:var(--accent);
+    color:var(--surface);
+}
+
+select,input {
+    border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--ink);
+    border-radius:8px;
+    padding:6px 10px;
+    font:inherit;
+    font-size:13px;
+}
+
+.row {
+    display:grid;
+    grid-template-columns:1.7fr .9fr 1.1fr 1.9fr 1.1fr .9fr;
+    gap:12px;
+    align-items:center;
+    padding:12px 16px;
+    border-bottom:1px solid var(--line);
+}
+
+.row.head {
+    color:var(--muted);
+    font-size:12px;
+    font-weight:600;
+    background:var(--bg);
+}
+
+.row:last-child { border-bottom:0; }
+
+.row.rowlink { cursor:default; }
+.row.rowlink:hover { background:var(--bg); }
+
+.name b { display:block; }
+
+.name span {
+    color:var(--muted);
+    font-size:12px;
+}
+
+.tag {
+    display:inline-block;
+    border-radius:6px;
+    padding:2px 8px;
+    font-size:12px;
+    font-weight:600;
+    margin:1px 4px 1px 0;
+}
+
+.t-red { background:var(--red-bg); color:var(--red); }
+.t-amber { background:var(--amber-bg); color:var(--amber); }
+.t-green { background:var(--green-bg); color:var(--green); }
+.t-grey { background:var(--grey-bg); color:var(--muted); }
+
+.ok { color:var(--muted); }
+
+.empty {
+    padding:28px;
+    text-align:center;
+    color:var(--muted);
+}
+
+/* Biểu đồ */
+
+.charts {
+    display:grid;
+    grid-template-columns:1.3fr 1fr;
+    gap:10px;
+    margin-top:16px;
+}
+
+.hb {
+    display:grid;
+    grid-template-columns:130px 1fr 28px;
+    gap:8px;
+    align-items:center;
+    margin:9px 0;
+    font-size:13px;
+}
+
+.hb .track {
+    height:10px;
+    background:var(--grey-bg);
+    border-radius:5px;
+    display:flex;
+    overflow:hidden;
+}
+
+.hb .track i { display:block; }
+
+.legend {
+    display:flex;
+    gap:14px;
+    font-size:12px;
+    color:var(--muted);
+    margin-top:6px;
+    flex-wrap:wrap;
+}
+
+.note {
+    margin-top:14px;
+    color:var(--muted);
+    font-size:12px;
+}
+
+@media (max-width:900px) {
+    .alerts { grid-template-columns:repeat(2,1fr); }
+    .trio,.charts { grid-template-columns:1fr; }
+}
+
+@media (max-width:680px) {
+    .row.head { display:none; }
+
+    .row {
+        grid-template-columns:1fr 1fr;
+        gap:6px 12px;
+    }
+
+    .row .name { grid-column:1/-1; }
+    .row .wide { grid-column:1/-1; }
+
+    .row [data-l]::before {
+        content:attr(data-l);
+        display:block;
+        color:var(--muted);
+        font-size:11px;
+    }
+
+    .hb { grid-template-columns:100px 1fr 24px; }
+}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+<header>
+    <div>
+        <h1>Giám sát cửa hàng, kho và nhân sự</h1>
+        <p class="sub">
+            Toàn chuỗi · ngày
+            <span th:text="${#temporals.format(ngayBaoCao,'dd/MM/yyyy')}"></span>
+            · cập nhật lúc
+            <span id="clock"
+                  th:text="${#temporals.format(gioCapNhat,'HH:mm')}"></span>
+        </p>
+    </div>
+
+    <button class="btn" type="button" id="refresh">
+        Làm mới dữ liệu
+    </button>
+</header>
+
+<!-- CẢNH BÁO -->
+<section aria-label="Cần xử lý ngay">
+    <div class="alerts" id="alerts">
+
+        <button th:each="alert : ${alerts}"
+                type="button"
+                class="alert"
+                th:classappend="${alert.level == 'warning'} ? ' warn' : ''"
+                th:attr="data-issue=${alert.type}">
+
+            <b th:text="${alert.count}">0</b>
+
+            <span th:text="${alert.title}"></span>
+
+            <small th:text="${alert.description}"></small>
+        </button>
+
+        <div th:if="${#lists.isEmpty(alerts)}" class="empty">
+            Hiện không có vấn đề cần xử lý.
+        </div>
+
+    </div>
+</section>
+
+<!-- TỔNG QUAN -->
+<section class="trio" aria-label="Tóm tắt">
+
+    <!-- CỬA HÀNG -->
+    <div class="box">
+        <h2>Cửa hàng</h2>
+
+        <div class="big">
+            <span th:text="${cuaHangHoatDong}">0</span>
+            <em>
+                / <span th:text="${tongCuaHang}">0</span>
+                đang hoạt động
+            </em>
+        </div>
+
+        <div class="bar">
+            <i th:style="'width:' + (${tongCuaHang > 0 ? cuaHangHoatDong * 100.0 / tongCuaHang : 0}) + '%;background:var(--green)'"></i>
+            <i th:style="'width:' + (${tongCuaHang > 0 ? cuaHangTamNgung * 100.0 / tongCuaHang : 0}) + '%;background:var(--amber)'"></i>
+            <i th:style="'width:' + (${tongCuaHang > 0 ? cuaHangDongCua * 100.0 / tongCuaHang : 0}) + '%;background:var(--muted)'"></i>
+        </div>
+
+        <div class="facts">
+            <span>
+                <i class="dot" style="background:var(--amber)"></i>
+                <b th:text="${cuaHangTamNgung}">0</b> tạm ngưng
+            </span>
+
+            <span>
+                <i class="dot" style="background:var(--muted)"></i>
+                <b th:text="${cuaHangDongCua}">0</b> đóng cửa
+            </span>
+        </div>
+    </div>
+
+    <!-- KHO -->
+    <div class="box">
+        <h2>Kho hàng</h2>
+
+        <div class="big">
+            <span th:text="${tongSanPhamTonThap + tongLoHangSapHetHan + tongLoHangDaHetHan}">0</span>
+            <em>cảnh báo hàng hóa</em>
+        </div>
+
+        <div class="bar">
+            <i th:style="'width:' + (${tongSanPhamTonThap + tongLoHangSapHetHan + tongLoHangDaHetHan > 0 ? tongLoHangDaHetHan * 100.0 / (tongSanPhamTonThap + tongLoHangSapHetHan + tongLoHangDaHetHan) : 0}) + '%;background:var(--red)'"></i>
+
+            <i th:style="'width:' + (${tongSanPhamTonThap + tongLoHangSapHetHan + tongLoHangDaHetHan > 0 ? tongLoHangSapHetHan * 100.0 / (tongSanPhamTonThap + tongLoHangSapHetHan + tongLoHangDaHetHan) : 0}) + '%;background:var(--amber)'"></i>
+
+            <i th:style="'width:' + (${tongSanPhamTonThap + tongLoHangSapHetHan + tongLoHangDaHetHan > 0 ? tongSanPhamTonThap * 100.0 / (tongSanPhamTonThap + tongLoHangSapHetHan + tongLoHangDaHetHan) : 0}) + '%;background:#c9a24a'"></i>
+        </div>
+
+        <div class="facts">
+            <span>
+                <b th:text="${tongLoHangDaHetHan}">0</b> hết hạn
+            </span>
+
+            <span>
+                <b th:text="${tongLoHangSapHetHan}">0</b>
+                sắp hết hạn
+            </span>
+
+            <span>
+                <b th:text="${tongSanPhamTonThap}">0</b> tồn thấp
+            </span>
+        </div>
+    </div>
+
+    <!-- NHÂN SỰ -->
+    <div class="box">
+        <h2>Nhân sự và ca làm</h2>
+
+        <div class="big">
+            <span th:text="${tongNhanVienDangLam}">0</span>
+            <em>nhân viên đang làm</em>
+        </div>
+
+        <div class="bar">
+            <i th:style="'width:' + (${tongNhanVienDangLam + tongNhanVienTamNghi > 0 ? tongNhanVienDangLam * 100.0 / (tongNhanVienDangLam + tongNhanVienTamNghi) : 0}) + '%;background:var(--green)'"></i>
+
+            <i th:style="'width:' + (${tongNhanVienDangLam + tongNhanVienTamNghi > 0 ? tongNhanVienTamNghi * 100.0 / (tongNhanVienDangLam + tongNhanVienTamNghi) : 0}) + '%;background:var(--amber)'"></i>
+        </div>
+
+        <div class="facts">
+            <span>
+                <b th:text="${tongNhanVienTamNghi}">0</b> tạm nghỉ
+            </span>
+
+            <span>
+                <b th:text="${tongCaDangMo}">0</b> ca đang mở
+            </span>
+
+            <span>
+                <b th:text="${tongCaChoXacNhan}">0</b> ca chờ xác nhận
+            </span>
+        </div>
+    </div>
+
+</section>
+
+<!-- DANH SÁCH CỬA HÀNG -->
+<section class="box list" aria-label="Danh sách cửa hàng">
+
+    <div class="tools">
+        <h2>Cửa hàng cần chú ý trước</h2>
+
+        <button class="chip"
+                type="button"
+                data-sev="all"
+                aria-pressed="true">Tất cả</button>
+
+        <button class="chip"
+                type="button"
+                data-sev="NGHIEM_TRONG"
+                aria-pressed="false">Nghiêm trọng</button>
+
+        <button class="chip"
+                type="button"
+                data-sev="CAN_CHU_Y"
+                aria-pressed="false">Cần chú ý</button>
+
+        <button class="chip"
+                type="button"
+                data-sev="TOT"
+                aria-pressed="false">Tốt</button>
+
+        <select id="area" aria-label="Lọc theo khu vực">
+            <option value="">Mọi khu vực</option>
+
+            <option th:each="area : ${areas}"
+                    th:value="${area}"
+                    th:text="${area}">
+            </option>
+        </select>
+
+        <input id="q"
+               type="search"
+               placeholder="Tìm tên hoặc mã cửa hàng"
+               aria-label="Tìm cửa hàng">
+    </div>
+
+    <div class="row head">
+        <div>Cửa hàng</div>
+        <div>Trạng thái</div>
+        <div>Nhân sự</div>
+        <div>Kho</div>
+        <div>Ca làm</div>
+        <div>Mức độ</div>
+    </div>
+
+    <div id="rows">
+
+        <div th:each="s : ${storeList}"
+             class="row rowlink store-row"
+
+             th:attr="
+                data-sev=${s.mucDo},
+                data-area=${s.tenKhuVuc},
+                data-name=${s.tenCuaHang},
+                data-code=${s.maCuaHangCode},
+                data-expired=${s.loHangDaHetHan},
+                data-shift=${s.caChoXacNhan},
+                data-stocktake=${s.phieuKiemKeChoXuLy},
+                data-damaged=${s.phieuHangHongChoDuyet}
+             ">
+
+            <!-- TÊN CỬA HÀNG -->
+            <div class="name">
+                <b th:text="${s.tenCuaHang}">Tên cửa hàng</b>
+
+                <span>
+                    <span th:text="${s.maCuaHangCode}"></span>
+                    ·
+                    <span th:text="${s.tenKhuVuc != null ? s.tenKhuVuc : 'Chưa phân khu'}"></span>
+                </span>
+            </div>
+
+            <!-- TRẠNG THÁI -->
+            <div data-l="Trạng thái">
+
+                <span th:if="${s.trangThaiCuaHang == 'HOAT_DONG'}"
+                      class="tag t-green">Hoạt động</span>
+
+                <span th:if="${s.trangThaiCuaHang == 'TAM_NGUNG'}"
+                      class="tag t-amber">Tạm ngưng</span>
+
+                <span th:if="${s.trangThaiCuaHang == 'DONG_CUA'}"
+                      class="tag t-grey">Đóng cửa</span>
+
+            </div>
+
+            <!-- NHÂN SỰ -->
+            <div data-l="Nhân sự">
+
+                <span th:if="${s.trangThaiCuaHang == 'DONG_CUA'}"
+                      class="ok">—</span>
+
+                <span th:unless="${s.trangThaiCuaHang == 'DONG_CUA'}">
+
+                    <b th:text="${s.nhanVienDangLam}">0</b>
+                    đang làm
+
+                    <span th:if="${s.nhanVienTamNghi > 0}">
+                        ·
+                        <span th:text="${s.nhanVienTamNghi}"></span>
+                        nghỉ
+                    </span>
+
+                </span>
+            </div>
+
+            <!-- KHO -->
+            <div class="wide" data-l="Kho">
+
+                <span th:if="${s.loHangDaHetHan > 0}"
+                      class="tag t-red">
+                    Hết hạn
+                    <span th:text="${s.loHangDaHetHan}"></span>
+                </span>
+
+                <span th:if="${s.loHangSapHetHan > 0}"
+                      class="tag t-amber">
+                    Sắp hết hạn
+                    <span th:text="${s.loHangSapHetHan}"></span>
+                </span>
+
+                <span th:if="${s.sanPhamTonThap > 0}"
+                      class="tag t-amber"
+                      title="Sản phẩm có tổng số lượng tồn không vượt mức tồn tối thiểu">
+                    Tồn thấp
+                    <span th:text="${s.sanPhamTonThap}"></span>
+                </span>
+
+                <span th:if="${s.phieuKiemKeChoXuLy > 0}"
+                      class="tag t-amber">
+                    Kiểm kê
+                    <span th:text="${s.phieuKiemKeChoXuLy}"></span>
+                </span>
+
+                <span th:if="${s.phieuHangHongChoDuyet > 0}"
+                      class="tag t-amber">
+                    Hàng hỏng
+                    <span th:text="${s.phieuHangHongChoDuyet}"></span>
+                </span>
+
+                <span th:if="${s.tongCanhBaoKho == 0
+                              and s.phieuKiemKeChoXuLy == 0
+                              and s.phieuHangHongChoDuyet == 0}"
+                      class="ok">
+                    Không có cảnh báo
+                </span>
+            </div>
+
+            <!-- CA LÀM -->
+            <div data-l="Ca làm">
+
+                <span th:if="${s.trangThaiCuaHang == 'DONG_CUA'}"
+                      class="ok">—</span>
+
+                <span th:unless="${s.trangThaiCuaHang == 'DONG_CUA'}">
+
+                    <b th:text="${s.caDangMo}">0</b>
+                    đang mở
+
+                    <span th:if="${s.caChoXacNhan > 0}"
+                          class="tag t-amber">
+                        <span th:text="${s.caChoXacNhan}"></span>
+                        chờ xác nhận
+                    </span>
+
+                </span>
+            </div>
+
+            <!-- MỨC ĐỘ -->
+            <div data-l="Mức độ">
+
+                <span th:if="${s.mucDo == 'NGHIEM_TRONG'}"
+                      class="tag t-red"
+                      th:text="${s.mucDoLabel}">Nghiêm trọng</span>
+
+                <span th:if="${s.mucDo == 'CAN_CHU_Y'}"
+                      class="tag t-amber"
+                      th:text="${s.mucDoLabel}">Cần chú ý</span>
+
+                <span th:if="${s.mucDo == 'TOT'}"
+                      class="tag t-green"
+                      th:text="${s.mucDoLabel}">Tốt</span>
+
+                <span th:if="${s.mucDo == 'NGUNG_HOAT_DONG'}"
+                      class="tag t-grey"
+                      th:text="${s.mucDoLabel}">Ngừng hoạt động</span>
+
+            </div>
+
+        </div>
+
+        <div th:if="${#lists.isEmpty(storeList)}" class="empty">
+            Chưa có dữ liệu cửa hàng.
+        </div>
+
+        <div id="filterEmpty" class="empty" style="display:none">
+            Không có cửa hàng nào khớp bộ lọc.
+            Hãy bỏ bớt điều kiện lọc.
+        </div>
+
+    </div>
+</section>
+
+<!-- BIỂU ĐỒ -->
+<section class="charts" aria-label="Biểu đồ">
+
+    <!-- TOP 5 KHO -->
+    <div class="box">
+        <h2>5 cửa hàng có nhiều cảnh báo kho nhất</h2>
+
+        <div id="top5">
+
+            <div th:each="s : ${top5Kho}" class="hb">
+
+                <span th:text="${s.tenCuaHang}">Cửa hàng</span>
+
+                <div class="track">
+
+                    <i th:style="'width:' + (${s.tongCanhBaoKho > 0 ? s.loHangDaHetHan * 100.0 / s.tongCanhBaoKho : 0}) + '%;background:var(--red)'"></i>
+
+                    <i th:style="'width:' + (${s.tongCanhBaoKho > 0 ? s.loHangSapHetHan * 100.0 / s.tongCanhBaoKho : 0}) + '%;background:var(--amber)'"></i>
+
+                    <i th:style="'width:' + (${s.tongCanhBaoKho > 0 ? s.sanPhamTonThap * 100.0 / s.tongCanhBaoKho : 0}) + '%;background:#c9a24a'"></i>
+
+                </div>
+
+                <b th:text="${s.tongCanhBaoKho}">0</b>
+            </div>
+
+            <div th:if="${#lists.isEmpty(top5Kho)}"
+                 class="empty">
+                Không có cảnh báo kho.
+            </div>
+
+        </div>
+
+        <div class="legend">
+            <span>
+                <i class="dot" style="background:var(--red)"></i>
+                Đã hết hạn
+            </span>
+
+            <span>
+                <i class="dot" style="background:var(--amber)"></i>
+                Sắp hết hạn
+            </span>
+
+            <span>
+                <i class="dot" style="background:#c9a24a"></i>
+                Tồn thấp
+            </span>
+        </div>
+    </div>
+
+    <!-- NHÂN SỰ THEO KHU VỰC -->
+    <div class="box">
+        <h2>Tỷ lệ nhân viên đang làm theo khu vực</h2>
+
+
+    <div id="byArea">
+
+        <div th:each="a : ${staffByArea}" class="hb">
+
+            <span th:text="${a.tenKhuVuc}">Khu vực</span>
+
+            <div class="track">
+
+                <i th:style="|width: ${a.tyLeDangLam}%; background: var(--green)|"></i>
+
+                <i th:style="|width: ${100 - a.tyLeDangLam}%; background: var(--grey-bg)|"></i>
+
+            </div>
+
+            <b th:text="${a.tongNhanVien > 0 ? a.tyLeDangLam + '%' : '—'}">0%</b>
+
+        </div>
+
+        <div th:if="${#lists.isEmpty(staffByArea)}" class="empty">
+            Chưa có dữ liệu nhân sự theo khu vực.
+        </div>
+
+    </div>
+
+    </div>
+
+</section>
+
+<p class="note">
+    Số liệu trên dashboard tổng hợp trạng thái hiện có trong cơ sở dữ liệu.
+</p>
+
+</div>
+
+<script>
+(function () {
+
+    const state = {
+        sev: "all",
+        issue: "",
+        area: "",
+        q: ""
+    };
+
+    const $ = id => document.getElementById(id);
+
+    const rows = Array.from(
+        document.querySelectorAll(".store-row")
+    );
+
+    function renderRows() {
+
+        let visible = 0;
+
+        rows.forEach(row => {
+
+            const severity = row.dataset.sev || "";
+            const area = row.dataset.area || "";
+            const name = row.dataset.name || "";
+            const code = row.dataset.code || "";
+
+            const keyword = (name + " " + code).toLowerCase();
+
+            const severityMatch =
+                state.sev === "all" || severity === state.sev;
+
+            const areaMatch =
+                !state.area || area === state.area;
+
+            const keywordMatch =
+                !state.q || keyword.includes(state.q);
+
+            let issueMatch = true;
+
+            if (state.issue === "EXPIRED") {
+                issueMatch = Number(row.dataset.expired) > 0;
+            }
+
+            if (state.issue === "SHIFT") {
+                issueMatch = Number(row.dataset.shift) > 0;
+            }
+
+            if (state.issue === "KIEM") {
+                issueMatch = Number(row.dataset.stocktake) > 0;
+            }
+
+            if (state.issue === "HONG") {
+                issueMatch = Number(row.dataset.damaged) > 0;
+            }
+
+            const show =
+                severityMatch &&
+                areaMatch &&
+                keywordMatch &&
+                issueMatch;
+
+            row.style.display = show ? "" : "none";
+
+            if (show) visible++;
+        });
+
+        $("filterEmpty").style.display =
+            visible === 0 && rows.length > 0 ? "" : "none";
+    }
+
+    function syncChips() {
+
+        document.querySelectorAll(".chip").forEach(chip => {
+
+            chip.setAttribute(
+                "aria-pressed",
+                chip.dataset.sev === state.sev ? "true" : "false"
+            );
+
+        });
+    }
+
+    // Bấm cảnh báo để lọc danh sách cửa hàng.
+    document.addEventListener("click", function (event) {
+
+        const alert = event.target.closest("[data-issue]");
+
+        if (alert) {
+
+            const issue = alert.dataset.issue;
+
+            state.issue =
+                state.issue === issue ? "" : issue;
+
+            state.sev = "all";
+
+            syncChips();
+
+            document.querySelectorAll(".alert").forEach(item => {
+                item.classList.toggle(
+                    "on",
+                    item.dataset.issue === state.issue
+                );
+            });
+
+            renderRows();
+            return;
+        }
+
+        const chip = event.target.closest(".chip");
+
+        if (chip) {
+
+            state.sev = chip.dataset.sev;
+            state.issue = "";
+
+            syncChips();
+
+            document.querySelectorAll(".alert").forEach(item => {
+                item.classList.remove("on");
+            });
+
+            renderRows();
+        }
+    });
+
+    // Lọc khu vực
+    $("area").addEventListener("change", function (event) {
+
+        state.area = event.target.value;
+        renderRows();
+
+    });
+
+    // Tìm tên hoặc mã cửa hàng
+    $("q").addEventListener("input", function (event) {
+
+        state.q = event.target.value.trim().toLowerCase();
+        renderRows();
+
+    });
+
+    // Làm mới dữ liệu từ database
+    $("refresh").addEventListener("click", function () {
+
+        window.location.reload();
+
+    });
+
+    // Đồng hồ cập nhật thời gian
+    function stamp() {
+
+        const now = new Date();
+
+        $("clock").textContent =
+            String(now.getHours()).padStart(2, "0")
+            + ":"
+            + String(now.getMinutes()).padStart(2, "0");
+
+    }
+
+    stamp();
+
+})();
+</script>
+
+</body>
+</html>

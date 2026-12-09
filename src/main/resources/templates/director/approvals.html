@@ -1,0 +1,406 @@
+
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phê duyệt đề xuất</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 28px;
+            background: #f5f7fb;
+            color: #263247;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: 27px;
+        }
+
+        .subtitle {
+            color: #758197;
+            font-size: 14px;
+        }
+
+        .filter {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        select, button {
+            padding: 10px 14px;
+            border: 1px solid #dce2eb;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        select {
+            background: white;
+        }
+
+        button {
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .filter button {
+            background: #263b65;
+            color: white;
+        }
+
+        .notice {
+            padding: 13px 16px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .success {
+            background: #e8f7ed;
+            color: #207443;
+        }
+
+        .error {
+            background: #fff0f0;
+            color: #b42318;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px #182b4d0a;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+        }
+
+        th, td {
+            padding: 15px 13px;
+            border-bottom: 1px solid #edf0f5;
+            text-align: left;
+            vertical-align: top;
+            font-size: 13px;
+        }
+
+        th {
+            background: #f8f9fc;
+            color: #647087;
+            font-weight: 700;
+        }
+
+        .code {
+            font-weight: 700;
+            color: #315caa;
+        }
+
+        .title {
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .muted {
+            color: #8791a3;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .pending {
+            background: #fff3d9;
+            color: #a66b00;
+        }
+
+        .approved {
+            background: #e4f6eb;
+            color: #21834a;
+        }
+
+        .rejected {
+            background: #ffebeb;
+            color: #c03535;
+        }
+
+        .other {
+            background: #edf0f5;
+            color: #637083;
+        }
+
+        .actions {
+            display: flex;
+            gap: 7px;
+        }
+
+        .actions form {
+            margin: 0;
+        }
+
+        .btn-approve {
+            color: white;
+            background: #198754;
+            border: none;
+        }
+
+        .btn-reject {
+            color: white;
+            background: #dc3545;
+            border: none;
+        }
+
+        .empty {
+            padding: 45px;
+            text-align: center;
+            color: #8993a4;
+        }
+
+        @media (max-width: 650px) {
+            body {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>Phê duyệt đề xuất</h1>
+            <div class="subtitle">
+                Theo dõi và xử lý các đề xuất từ toàn chuỗi cửa hàng.
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${successMessage}"
+         class="notice success"
+         th:text="${successMessage}">
+    </div>
+
+    <div th:if="${errorMessage}"
+         class="notice error"
+         th:text="${errorMessage}">
+    </div>
+
+    <form class="filter"
+          method="get"
+          th:action="@{/director/approvals}">
+
+        <select name="status">
+            <option value="ALL"
+                    th:selected="${selectedStatus == 'ALL'}">
+                Tất cả trạng thái
+            </option>
+
+            <option value="CHO_DUYET"
+                    th:selected="${selectedStatus == 'CHO_DUYET'}">
+                Chờ duyệt
+            </option>
+
+            <option value="CHO_KIEM_TRA"
+                    th:selected="${selectedStatus == 'CHO_KIEM_TRA'}">
+                Chờ kiểm tra
+            </option>
+
+            <option value="DA_DUYET"
+                    th:selected="${selectedStatus == 'DA_DUYET'}">
+                Đã duyệt
+            </option>
+
+            <option value="DANG_AP_DUNG"
+                    th:selected="${selectedStatus == 'DANG_AP_DUNG'}">
+                Đang áp dụng
+            </option>
+
+            <option value="TU_CHOI"
+                    th:selected="${selectedStatus == 'TU_CHOI'}">
+                Từ chối
+            </option>
+
+            <option value="HUY"
+                    th:selected="${selectedStatus == 'HUY'}">
+                Đã hủy
+            </option>
+        </select>
+
+        <button type="submit">Lọc dữ liệu</button>
+    </form>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th>Mã đề xuất</th>
+                <th>Loại đề xuất</th>
+                <th>Nội dung</th>
+                <th>Cửa hàng / Đơn vị</th>
+                <th>Người đề xuất</th>
+                <th>Thời gian</th>
+                <th>Giá trị</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="a : ${approvals}">
+                <td>
+                    <span class="code"
+                          th:text="${a.maHienThi}">
+                        DX-001
+                    </span>
+                </td>
+
+                <td th:text="${a.tieuDe}">
+                    Đề nghị nhập hàng
+                </td>
+
+                <td>
+                    <div th:text="${a.noiDung ?: 'Không có mô tả'}">
+                    </div>
+                </td>
+
+                <td th:text="${a.cuaHang ?: 'Toàn chuỗi'}">
+                    Cửa hàng
+                </td>
+
+                <td th:text="${a.nguoiDeXuat ?: 'Không xác định'}">
+                    Người đề xuất
+                </td>
+
+                <td>
+                    <span class="muted"
+                          th:if="${a.taoLuc != null}"
+                          th:text="${#temporals.format(a.taoLuc, 'dd/MM/yyyy HH:mm')}">
+                    </span>
+                </td>
+
+                <td>
+                    <span th:if="${a.soTien != null}"
+                          th:text="${#numbers.formatDecimal(a.soTien, 0, 'COMMA', 0, 'POINT') + ' đ'}">
+                    </span>
+                    <span th:if="${a.soTien == null}">—</span>
+                </td>
+
+                <td>
+                    <span class="status pending"
+                          th:if="${a.trangThai == 'CHO_DUYET' or a.trangThai == 'CHO_KIEM_TRA'}"
+                          th:text="${a.trangThai}">
+                    </span>
+
+                    <span class="status approved"
+                          th:if="${a.trangThai == 'DA_DUYET' or a.trangThai == 'DANG_AP_DUNG'}"
+                          th:text="${a.trangThai}">
+                    </span>
+
+                    <span class="status rejected"
+                          th:if="${a.trangThai == 'TU_CHOI'}">
+                        TỪ CHỐI
+                    </span>
+
+                    <span class="status other"
+                          th:if="${a.trangThai != 'CHO_DUYET'
+                              and a.trangThai != 'CHO_KIEM_TRA'
+                              and a.trangThai != 'DA_DUYET'
+                              and a.trangThai != 'DANG_AP_DUNG'
+                              and a.trangThai != 'TU_CHOI'}"
+                          th:text="${a.trangThai}">
+                    </span>
+                </td>
+
+                <td>
+                    <div class="actions"
+                         th:if="${a.trangThai == 'CHO_DUYET'}">
+
+                        <form method="post"
+                              th:action="@{/director/approvals/approve}"
+                              onsubmit="return confirm('Bạn chắc chắn muốn phê duyệt đề xuất này?')">
+
+                            <input type="hidden"
+                                   name="type"
+                                   th:value="${a.loaiDeXuat}">
+
+                            <input type="hidden"
+                                   name="id"
+                                   th:value="${a.id}">
+
+                            <button class="btn-approve" type="submit">
+                                Duyệt
+                            </button>
+                        </form>
+
+                        <form method="post"
+                              th:action="@{/director/approvals/reject}"
+                              onsubmit="return confirm('Bạn chắc chắn muốn từ chối đề xuất này?')">
+
+                            <input type="hidden"
+                                   name="type"
+                                   th:value="${a.loaiDeXuat}">
+
+                            <input type="hidden"
+                                   name="id"
+                                   th:value="${a.id}">
+
+                            <button class="btn-reject" type="submit">
+                                Từ chối
+                            </button>
+                        </form>
+                    </div>
+
+                    <span class="muted"
+                          th:unless="${a.trangThai == 'CHO_DUYET'}">
+                        Đã xử lý
+                    </span>
+                </td>
+            </tr>
+
+            <tr th:if="${#lists.isEmpty(approvals)}">
+                <td colspan="9" class="empty">
+                    Không tìm thấy đề xuất phù hợp.
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+</body>
+</html>

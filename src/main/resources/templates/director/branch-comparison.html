@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>So sánh hiệu quả tài chính chi nhánh</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --bg: #f3f5f9;
+            --card: #ffffff;
+            --line: #e3e7ee;
+            --line-soft: #eef1f5;
+            --text: #151c28;
+            --muted: #5b6575;
+            --faint: #8a94a3;
+            --primary: #155a91;
+            --primary-dark: #104a77;
+            --primary-tint: #eef3f9;
+            --good: #16703f;
+            --bad: #b0400f;
+            --radius: 10px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 36px 40px;
+            background: var(--bg);
+            color: var(--text);
+            font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 1450px;
+            margin: auto;
+        }
+
+        .header {
+            margin-bottom: 22px;
+        }
+
+        .header h2 {
+            margin: 0 0 4px;
+            color: var(--text);
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .header p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        /* Thẻ trắng dùng chung */
+        .filter-box,
+        .panel,
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 20px 22px;
+        }
+
+        /* Bộ lọc */
+        .filter-box {
+            margin-bottom: 18px;
+        }
+
+        .quick-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        button {
+            font-family: inherit;
+            font-size: 14px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 9px 16px;
+            background: var(--card);
+            color: var(--text);
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        button:hover {
+            background: var(--bg);
+            border-color: #cfd6e0;
+        }
+
+        button:focus-visible,
+        input[type="date"]:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        .date-form {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: end;
+            gap: 14px;
+        }
+
+        .date-form label {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        input[type="date"] {
+            font-family: inherit;
+            font-size: 14px;
+            padding: 9px 12px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--card);
+            color: var(--text);
+        }
+
+        .apply-btn,
+        .apply-btn:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+            padding: 9px 20px;
+            font-weight: 600;
+        }
+
+        .apply-btn:hover {
+            background: var(--primary-dark);
+            border-color: var(--primary-dark);
+        }
+
+        /* KPI */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .stat-card {
+            padding: 18px 20px;
+        }
+
+        .stat-title {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            overflow-wrap: anywhere;
+        }
+
+        .stat-value.muted {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        /* Khối nội dung */
+        .panel {
+            margin-bottom: 18px;
+        }
+
+        .panel h3 {
+            margin: 0 0 16px;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .chart-grid .panel {
+            min-width: 0;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 340px;
+        }
+
+        /* Bảng */
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+        }
+
+        th, td {
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--line-soft);
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        th {
+            background: transparent;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 600;
+            border-bottom: 1px solid var(--line);
+        }
+
+        td {
+            font-size: 13px;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        tfoot th {
+            background: var(--primary-tint);
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 700;
+            padding: 16px 12px;
+            border-top: 2px solid var(--primary);
+            border-bottom: none;
+        }
+
+        tfoot th:first-child {
+            color: var(--primary);
+        }
+
+        tfoot th.muted {
+            color: var(--faint);
+        }
+
+        .number {
+            text-align: right;
+        }
+
+        .positive {
+            color: var(--good);
+            font-weight: 600;
+        }
+
+        .negative {
+            color: var(--bad);
+            font-weight: 600;
+        }
+
+        .warning {
+            padding: 14px 18px;
+            margin-bottom: 18px;
+            border-radius: var(--radius);
+            background: #fff6ee;
+            border: 1px solid #f2cfb4;
+            color: #8a3a0e;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .rank {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: var(--primary-tint);
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .muted {
+            color: var(--faint);
+        }
+
+        .empty {
+            text-align: center;
+            padding: 28px;
+            color: var(--faint);
+        }
+
+        @media (max-width: 900px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 550px) {
+            body {
+                padding: 16px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-value {
+                font-size: 24px;
+            }
+
+            .quick-filters {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .date-form label,
+            input[type="date"],
+            .apply-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="header">
+        <h2>So sánh hiệu quả tài chính giữa các chi nhánh</h2>
+        <p>Phân tích doanh thu, giá vốn, chi phí và lợi nhuận theo từng cửa hàng.</p>
+    </div>
+
+    <!-- Bộ lọc ngày -->
+
+<div class="filter-box">
+    <form class="quick-filters date-form" method="GET">
+
+        <!-- Giữ nguyên 4 nút lọc -->
+        <button type="button" onclick="setQuickFilter('today')">Hôm nay</button>
+        <button type="button" onclick="setQuickFilter('7days')">7 ngày qua</button>
+        <button type="button" onclick="setQuickFilter('month')">Tháng này</button>
+        <button type="button" onclick="setQuickFilter('lastMonth')">Tháng trước</button>
+
+        <!-- Giữ nguyên 2 ô ngày -->
+        <input type="date" id="tuNgay" name="tuNgay"
+               th:value="${tuNgay}" required>
+
+        <input type="date" id="denNgay" name="denNgay"
+               th:value="${denNgay}" required>
+
+        <button class="apply-btn" type="submit">Xem báo cáo</button>
+
+    </form>
+</div>
+
+
+    <!-- Cảnh báo thiếu giá vốn -->
+    <div class="warning" th:if="${!duDuLieuGiaVon}">
+        Có <strong th:text="${soChiNhanhThieuGiaVon}"></strong>
+        chi nhánh có dòng bán hàng chưa xác định được giá vốn.
+        Lợi nhuận của các chi nhánh này và tổng lợi nhuận toàn chuỗi
+        được để trống để tránh sai lệch.
+    </div>
+
+    <!-- KPI -->
+    <div class="stats">
+
+        <div class="stat-card">
+            <div class="stat-title">Tổng doanh thu</div>
+            <div class="stat-value"
+                 th:text="${#numbers.formatDecimal(tongDoanhThu, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-title">Tổng giá vốn</div>
+            <div class="stat-value"
+                 th:text="${#numbers.formatDecimal(tongGiaVon, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-title">Tổng chi phí hoạt động</div>
+            <div class="stat-value"
+                 th:text="${#numbers.formatDecimal(tongChiPhi, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-title">Lợi nhuận tạm tính toàn chuỗi</div>
+
+            <div class="stat-value"
+                 th:if="${duDuLieuGiaVon}"
+                 th:text="${#numbers.formatDecimal(tongLoiNhuanTamTinh, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+            </div>
+
+            <div class="stat-value muted" th:unless="${duDuLieuGiaVon}">
+                Chưa đủ dữ liệu
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Biểu đồ -->
+    <div class="chart-grid">
+
+        <div class="panel">
+            <h3>So sánh doanh thu và lợi nhuận</h3>
+            <div class="chart-container">
+                <canvas id="revenueProfitChart"></canvas>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h3>So sánh chi phí hoạt động</h3>
+            <div class="chart-container">
+                <canvas id="expenseChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Bảng tài chính -->
+    <div class="panel">
+        <h3>Chi tiết hiệu quả tài chính từng chi nhánh</h3>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Mã chi nhánh</th>
+                    <th>Tên chi nhánh</th>
+                    <th class="number">Doanh thu</th>
+                    <th class="number">Giá vốn</th>
+                    <th class="number">Lợi nhuận gộp</th>
+                    <th class="number">Chi phí</th>
+                    <th class="number">Lợi nhuận tạm tính</th>
+                    <th>Thiếu giá vốn</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="item, stat : ${branchList}">
+                    <td th:text="${stat.count}"></td>
+                    <td th:text="${item.maCuaHangCode}"></td>
+                    <td th:text="${item.tenCuaHang}"></td>
+
+                    <td class="number"
+                        th:text="${#numbers.formatDecimal(item.doanhThu, 0, 'COMMA', 0, 'POINT')}">
+                    </td>
+
+                    <td class="number"
+                        th:text="${#numbers.formatDecimal(item.giaVon, 0, 'COMMA', 0, 'POINT')}">
+                    </td>
+
+                    <td class="number"
+                        th:if="${item.loiNhuanGop != null}"
+                        th:text="${#numbers.formatDecimal(item.loiNhuanGop, 0, 'COMMA', 0, 'POINT')}">
+                    </td>
+                    <td class="number muted" th:unless="${item.loiNhuanGop != null}">
+                        Chưa đủ dữ liệu
+                    </td>
+
+                    <td class="number"
+                        th:text="${#numbers.formatDecimal(item.chiPhi, 0, 'COMMA', 0, 'POINT')}">
+                    </td>
+
+                    <td class="number"
+                        th:if="${item.loiNhuanTamTinh != null}"
+                        th:classappend="${item.loiNhuanTamTinh.signum() >= 0 ? 'positive' : 'negative'}"
+                        th:text="${#numbers.formatDecimal(item.loiNhuanTamTinh, 0, 'COMMA', 0, 'POINT')}">
+                    </td>
+                    <td class="number muted" th:unless="${item.loiNhuanTamTinh != null}">
+                        Chưa đủ dữ liệu
+                    </td>
+
+                    <td th:text="${item.soDongThieuGiaVon}"></td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(branchList)}">
+                    <td colspan="9" class="empty">
+                        Chưa có dữ liệu chi nhánh.
+                    </td>
+                </tr>
+                </tbody>
+
+                <tfoot th:if="${!#lists.isEmpty(branchList)}">
+                <tr>
+                    <th colspan="3">Tổng toàn chuỗi</th>
+
+                    <th class="number"
+                        th:text="${#numbers.formatDecimal(tongDoanhThu, 0, 'COMMA', 0, 'POINT')}">
+                    </th>
+
+                    <th class="number"
+                        th:text="${#numbers.formatDecimal(tongGiaVon, 0, 'COMMA', 0, 'POINT')}">
+                    </th>
+
+                    <th class="number"
+                        th:if="${duDuLieuGiaVon}"
+                        th:text="${#numbers.formatDecimal(tongLoiNhuanGop, 0, 'COMMA', 0, 'POINT')}">
+                    </th>
+                    <th class="number muted" th:unless="${duDuLieuGiaVon}">
+                        Chưa đủ dữ liệu
+                    </th>
+
+                    <th class="number"
+                        th:text="${#numbers.formatDecimal(tongChiPhi, 0, 'COMMA', 0, 'POINT')}">
+                    </th>
+
+                    <th class="number"
+                        th:if="${duDuLieuGiaVon}"
+                        th:text="${#numbers.formatDecimal(tongLoiNhuanTamTinh, 0, 'COMMA', 0, 'POINT')}">
+                    </th>
+                    <th class="number muted" th:unless="${duDuLieuGiaVon}">
+                        Chưa đủ dữ liệu
+                    </th>
+
+                    <th></th>
+                </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <!-- Xếp hạng -->
+    <div class="panel">
+        <h3>Xếp hạng chi nhánh theo lợi nhuận tạm tính</h3>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                <tr>
+                    <th>Thứ hạng</th>
+                    <th>Mã chi nhánh</th>
+                    <th>Tên chi nhánh</th>
+                    <th class="number">Lợi nhuận tạm tính</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="item, stat : ${rankedBranches}">
+                    <td>
+                        <span class="rank" th:text="'#' + ${stat.count}"></span>
+                    </td>
+                    <td th:text="${item.maCuaHangCode}"></td>
+                    <td th:text="${item.tenCuaHang}"></td>
+                    <td class="number"
+                        th:classappend="${item.loiNhuanTamTinh.signum() >= 0 ? 'positive' : 'negative'}"
+                        th:text="${#numbers.formatDecimal(item.loiNhuanTamTinh, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                    </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(rankedBranches)}">
+                    <td colspan="4" class="empty">
+                        Chưa thể xếp hạng vì chưa có đủ dữ liệu giá vốn.
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Dữ liệu cho biểu đồ -->
+    <div id="chartData" hidden>
+        <div th:each="item : ${branchList}"
+             class="branch-data"
+             th:attr="data-name=${item.tenCuaHang},
+                      data-revenue=${item.doanhThu},
+                      data-expense=${item.chiPhi},
+                      data-profit=${item.loiNhuanTamTinh}">
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // Bộ lọc nhanh
+    function formatDate(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
+    function setQuickFilter(type) {
+        const today = new Date();
+        let start = new Date(today);
+        let end = new Date(today);
+
+        if (type === '7days') {
+            start.setDate(today.getDate() - 6);
+        } else if (type === 'month') {
+            start = new Date(today.getFullYear(), today.getMonth(), 1);
+        } else if (type === 'lastMonth') {
+            start = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+            end = new Date(today.getFullYear(), today.getMonth(), 0);
+        }
+
+        document.getElementById('tuNgay').value = formatDate(start);
+        document.getElementById('denNgay').value = formatDate(end);
+        document.querySelector('.date-form').requestSubmit();
+    }
+
+    const rows = Array.from(
+        document.querySelectorAll('.branch-data')
+    );
+
+    const names = rows.map(row => row.dataset.name);
+    const revenues = rows.map(row => Number(row.dataset.revenue || 0));
+    const expenses = rows.map(row => Number(row.dataset.expense || 0));
+
+    const profits = rows.map(row => {
+        const value = row.dataset.profit;
+        return value === '' || value === 'null'
+            ? null : Number(value);
+    });
+
+    // Phông chữ và màu chữ chung cho biểu đồ (chỉ ảnh hưởng giao diện)
+    if (typeof Chart !== 'undefined') {
+        Chart.defaults.font.family = '"Inter", "Segoe UI", system-ui, Arial, sans-serif';
+        Chart.defaults.color = '#5b6575';
+        Chart.defaults.borderColor = '#eef1f5';
+    }
+
+    // Biểu đồ doanh thu và lợi nhuận
+    if (typeof Chart !== 'undefined') {
+        new Chart(document.getElementById('revenueProfitChart'), {
+            type: 'bar',
+            data: {
+                labels: names,
+                datasets: [
+                    {
+                        label: 'Doanh thu',
+                        data: revenues,
+                        backgroundColor: '#155a91',
+                        borderRadius: 4
+                    },
+                    {
+                        label: 'Lợi nhuận tạm tính',
+                        data: profits,
+                        backgroundColor: '#16703f',
+                        borderRadius: 4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: value =>
+                                new Intl.NumberFormat('vi-VN').format(value)
+                        }
+                    }
+                }
+            }
+        });
+
+        // Biểu đồ chi phí
+        new Chart(document.getElementById('expenseChart'), {
+            type: 'bar',
+            data: {
+                labels: names,
+                datasets: [
+                    {
+                        label: 'Chi phí hoạt động',
+                        data: expenses,
+                        backgroundColor: '#6f9bc4',
+                        borderRadius: 4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: value =>
+                                new Intl.NumberFormat('vi-VN').format(value)
+                        }
+                    }
+                }
+            }
+        });
+    }
+</script>
+
+</body>
+</html>

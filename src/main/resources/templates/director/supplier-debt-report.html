@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Báo cáo công nợ nhà cung cấp - FoodChain</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --bg: #f3f5f9;
+            --card: #ffffff;
+            --line: #e3e7ee;
+            --line-soft: #eef1f5;
+            --text: #151c28;
+            --muted: #5b6575;
+            --faint: #8a94a3;
+            --primary: #155a91;
+            --primary-dark: #104a77;
+            --primary-tint: #eef3f9;
+            --good: #16703f;
+            --bad: #b0400f;
+            --radius: 10px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 36px 40px;
+            background: var(--bg);
+            font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+            color: var(--text);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .report-container {
+            max-width: 1500px;
+            margin: auto;
+        }
+
+        .page-header {
+            margin-bottom: 22px;
+        }
+
+        .page-header h2 {
+            margin: 0 0 4px;
+            color: var(--text);
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .page-header p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        /* Thẻ trắng dùng chung */
+        .filter-box,
+        .summary-card,
+        .chart-card,
+        .table-box {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+        }
+
+        /* Bộ lọc ngày */
+        .filter-box {
+            padding: 16px 20px;
+            margin-bottom: 18px;
+        }
+
+        .filter-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .quick-btn {
+            border: 1px solid var(--line);
+            background: var(--card);
+            color: var(--text);
+            padding: 9px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .quick-btn:hover {
+            background: var(--bg);
+            border-color: #cfd6e0;
+        }
+
+        .quick-btn.active,
+        .quick-btn.active:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .filter-toolbar input {
+            font-family: inherit;
+            font-size: 14px;
+            padding: 9px 12px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--card);
+            color: var(--text);
+        }
+
+        .apply-btn {
+            background: var(--primary);
+            color: white;
+            border: 1px solid var(--primary);
+            padding: 9px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .apply-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .quick-btn:focus-visible,
+        .apply-btn:focus-visible,
+        .filter-toolbar input:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        /* Cards */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .summary-card {
+            padding: 18px 20px;
+            min-width: 0;
+        }
+
+        .summary-card p {
+            margin: 0 0 8px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .summary-card h3 {
+            margin: 0;
+            color: var(--text);
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            overflow-wrap: anywhere;
+        }
+
+        .summary-card small {
+            display: block;
+            margin-top: 8px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        /* Biểu đồ */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .chart-card {
+            padding: 20px 22px;
+            min-width: 0;
+        }
+
+        .chart-card h3 {
+            margin: 0 0 6px;
+            color: var(--text);
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .chart-description {
+            margin: 0 0 18px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 320px;
+        }
+
+        /* Bảng */
+        .table-box {
+            padding: 20px 22px;
+            margin-bottom: 18px;
+        }
+
+        .table-box h3 {
+            margin: 0 0 6px;
+            color: var(--text);
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .table-description {
+            margin: 0 0 16px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 950px;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: transparent;
+            color: var(--muted);
+            padding: 13px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: left;
+            white-space: nowrap;
+            border-bottom: 1px solid var(--line);
+        }
+
+        td {
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--line-soft);
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .total-row {
+            background: var(--primary-tint);
+            font-weight: 700;
+            border-top: 2px solid var(--primary);
+        }
+
+        .total-row td {
+            color: var(--text);
+            padding: 16px 12px;
+            border-bottom: none;
+        }
+
+        .total-row td:first-child {
+            color: var(--primary);
+        }
+
+        .money {
+            font-weight: 600;
+        }
+
+        .debt-money {
+            color: var(--bad);
+            font-weight: 700;
+        }
+
+        .paid-money {
+            color: var(--good);
+            font-weight: 600;
+        }
+
+        /* Nhãn trạng thái */
+        .status-label {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .unpaid {
+            background: #fbe6da;
+            color: #8a3a0e;
+        }
+
+        .partial {
+            background: #dbe8f5;
+            color: #104a77;
+        }
+
+        .paid {
+            background: #dcf0e4;
+            color: #16703f;
+        }
+
+        .empty {
+            text-align: center;
+            color: var(--faint);
+            padding: 30px;
+        }
+
+        @media (max-width: 1000px) {
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 16px;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .summary-card h3 {
+                font-size: 24px;
+            }
+
+            .filter-toolbar {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .filter-toolbar button,
+            .filter-toolbar input {
+                width: 100%;
+            }
+
+            .apply-btn {
+                grid-column: 1 / -1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="report-container">
+
+    <!-- Tiêu đề -->
+    <div class="page-header">
+        <h2>BÁO CÁO CÔNG NỢ NHÀ CUNG CẤP</h2>
+
+        <p>
+            Theo dõi tổng tiền phải trả, số tiền đã thanh toán
+            và dư nợ của các nhà cung cấp trong chuỗi.
+        </p>
+    </div>
+
+    <!-- Bộ lọc thời gian -->
+    <div class="filter-box">
+
+        <form id="filterForm"
+              th:action="@{/director/reports/supplier-debt}"
+              method="get"
+              class="filter-toolbar">
+
+            <button type="button"
+                    class="quick-btn"
+                    data-filter="today"
+                    onclick="locNhanh('today')">
+                Hôm nay
+            </button>
+
+            <button type="button"
+                    class="quick-btn"
+                    data-filter="7days"
+                    onclick="locNhanh('7days')">
+                7 ngày
+            </button>
+
+            <button type="button"
+                    class="quick-btn"
+                    data-filter="month"
+                    onclick="locNhanh('month')">
+                Tháng này
+            </button>
+
+            <button type="button"
+                    class="quick-btn"
+                    data-filter="lastmonth"
+                    onclick="locNhanh('lastmonth')">
+                Tháng trước
+            </button>
+
+            <input type="date"
+                   id="tuNgay"
+                   name="tuNgay"
+                   th:value="${tuNgay}"
+                   required>
+
+            <input type="date"
+                   id="denNgay"
+                   name="denNgay"
+                   th:value="${denNgay}"
+                   required>
+
+            <button type="submit" class="apply-btn">
+                Áp dụng
+            </button>
+
+        </form>
+    </div>
+
+    <!-- Các thẻ thống kê -->
+    <div class="summary-grid">
+
+        <div class="summary-card">
+            <p>Tổng số tiền phải trả</p>
+
+            <h3 th:text="${#numbers.formatDecimal(tongPhaiTra, 0, 'COMMA', 0, 'POINT')} + ' đ'"></h3>
+
+            <small>Giá trị các khoản nợ phát sinh trong kỳ</small>
+        </div>
+
+        <div class="summary-card">
+            <p>Đã thanh toán</p>
+
+            <h3 th:text="${#numbers.formatDecimal(tongDaThanhToan, 0, 'COMMA', 0, 'POINT')} + ' đ'"></h3>
+
+            <small>Giá trị đã thanh toán theo sổ công nợ</small>
+        </div>
+
+        <div class="summary-card">
+            <p>Còn phải trả</p>
+
+            <h3 th:text="${#numbers.formatDecimal(tongConPhaiTra, 0, 'COMMA', 0, 'POINT')} + ' đ'"></h3>
+
+            <small>Số dư công nợ hiện tại</small>
+        </div>
+
+        <div class="summary-card">
+            <p>Nhà cung cấp còn nợ</p>
+
+            <h3 th:text="${soNhaCungCapConNo}"></h3>
+
+            <small>Nhà cung cấp có số dư phải trả lớn hơn 0</small>
+        </div>
+
+    </div>
+
+    <!-- Dữ liệu biểu đồ trạng thái -->
+    <div id="debtStatusData"
+         hidden
+         th:attr="
+            data-paid=${tongDaThanhToan},
+            data-unpaid=${tongConPhaiTra}
+         ">
+    </div>
+
+    <!-- Dữ liệu biểu đồ nhà cung cấp -->
+    <div id="supplierDebtData" hidden>
+
+        <div th:each="item : ${debtList}"
+             th:attr="
+                data-name=${item.tenNhaCungCap},
+                data-debt=${item.conPhaiTra}
+             ">
+        </div>
+
+    </div>
+
+    <!-- Biểu đồ -->
+    <div class="charts-grid">
+
+        <div class="chart-card">
+
+            <h3>Cơ cấu thanh toán công nợ</h3>
+
+            <p class="chart-description">
+                So sánh số tiền đã thanh toán và số tiền còn phải trả.
+            </p>
+
+            <div class="chart-container">
+                <canvas id="debtStatusChart"></canvas>
+            </div>
+
+        </div>
+
+        <div class="chart-card">
+
+            <h3>Công nợ theo nhà cung cấp</h3>
+
+            <p class="chart-description">
+                So sánh số tiền còn phải trả của từng nhà cung cấp.
+            </p>
+
+            <div class="chart-container">
+                <canvas id="supplierDebtChart"></canvas>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Bảng tổng hợp -->
+    <div class="table-box">
+
+        <h3>Tổng hợp công nợ theo nhà cung cấp</h3>
+
+        <p class="table-description">
+            Tổng hợp số liệu theo từng nhà cung cấp trong khoảng thời gian đã chọn.
+            Đơn vị tiền tệ: VNĐ.
+        </p>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Mã nhà cung cấp</th>
+                        <th>Tên nhà cung cấp</th>
+                        <th>Tổng phải trả</th>
+                        <th>Đã thanh toán</th>
+                        <th>Còn phải trả</th>
+                        <th>Số phiếu nhập</th>
+                        <th>Số khoản còn nợ</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="item : ${debtList}">
+
+                        <td th:text="${item.maNccCode}"></td>
+
+                        <td th:text="${item.tenNhaCungCap}"></td>
+
+                        <td th:text="${#numbers.formatDecimal(item.tongPhaiTra, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+
+                        <td class="paid-money"
+                            th:text="${#numbers.formatDecimal(item.daThanhToan, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                        </td>
+
+                        <td class="debt-money"
+                            th:text="${#numbers.formatDecimal(item.conPhaiTra, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                        </td>
+
+                        <td th:text="${item.soPhieuNhap}"></td>
+
+                        <td th:text="${item.soKhoanNo}"></td>
+
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(debtList)}">
+                        <td colspan="7" class="empty">
+                            Không có dữ liệu công nợ trong khoảng thời gian này.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+                <tfoot th:if="${!#lists.isEmpty(debtList)}">
+
+                    <tr class="total-row">
+
+                        <td colspan="2">TỔNG CỘNG TOÀN CHUỖI</td>
+
+                        <td th:text="${#numbers.formatDecimal(tongPhaiTra, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+
+                        <td th:text="${#numbers.formatDecimal(tongDaThanhToan, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+
+                        <td th:text="${#numbers.formatDecimal(tongConPhaiTra, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+
+                        <td th:text="${tongPhieuNhap}"></td>
+
+                        <td th:text="${tongKhoanNo}"></td>
+
+                    </tr>
+
+                </tfoot>
+
+            </table>
+
+        </div>
+    </div>
+
+    <!-- Chi tiết công nợ -->
+    <div class="table-box">
+
+        <h3>Chi tiết các khoản công nợ</h3>
+
+        <p class="table-description">
+            Danh sách công nợ phát sinh từ các phiếu nhập mua nhà cung cấp đã xác nhận.
+        </p>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Số chứng từ nhập</th>
+                        <th>Ngày nhập</th>
+                        <th>Mã nhà cung cấp</th>
+                        <th>Tên nhà cung cấp</th>
+                        <th>Tổng phải trả</th>
+                        <th>Đã thanh toán</th>
+                        <th>Còn phải trả</th>
+                        <th>Trạng thái</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="item : ${debtDetails}">
+
+                        <td th:text="${item.soChungTu}"></td>
+
+                        <td th:text="${item.ngayNhap}"></td>
+
+                        <td th:text="${item.maNccCode}"></td>
+
+                        <td th:text="${item.tenNhaCungCap}"></td>
+
+                        <td th:text="${#numbers.formatDecimal(item.tongPhaiTra, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+
+                        <td class="paid-money"
+                            th:text="${#numbers.formatDecimal(item.daThanhToan, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                        </td>
+
+                        <td class="debt-money"
+                            th:text="${#numbers.formatDecimal(item.conPhaiTra, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                        </td>
+
+                        <td>
+                            <span class="status-label"
+                                  th:classappend="${item.trangThai == 'CHUA_THANH_TOAN' ? ' unpaid' :
+                                    (item.trangThai == 'THANH_TOAN_MOT_PHAN' ? ' partial' : ' paid')}"
+                                  th:text="${item.trangThai == 'CHUA_THANH_TOAN' ? 'Chưa thanh toán' :
+                                    (item.trangThai == 'THANH_TOAN_MOT_PHAN' ? 'Thanh toán một phần' : 'Đã thanh toán')}">
+                            </span>
+                        </td>
+
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(debtDetails)}">
+                        <td colspan="8" class="empty">
+                            Không có khoản công nợ nào.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+    <!-- Lịch sử thanh toán -->
+    <div class="table-box">
+
+        <h3>Lịch sử thanh toán nhà cung cấp</h3>
+
+        <p class="table-description">
+            Các lần thanh toán đã được xác nhận trong khoảng thời gian đã chọn.
+        </p>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Số phiếu chi</th>
+                        <th>Ngày thanh toán</th>
+                        <th>Mã nhà cung cấp</th>
+                        <th>Tên nhà cung cấp</th>
+                        <th>Số tiền thanh toán</th>
+                        <th>Mã giao dịch ngân hàng</th>
+                        <th>Trạng thái</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="item : ${paymentDetails}">
+
+                        <td th:text="${item.soPhieuChi}"></td>
+
+                        <td th:text="${item.ngayThanhToan}"></td>
+
+                        <td th:text="${item.maNccCode}"></td>
+
+                        <td th:text="${item.tenNhaCungCap}"></td>
+
+                        <td class="paid-money"
+                            th:text="${#numbers.formatDecimal(item.soTien, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                        </td>
+
+                        <td th:text="${item.maGiaoDichNganHang != null and !#strings.isEmpty(item.maGiaoDichNganHang) ? item.maGiaoDichNganHang : 'Không có'}"></td>
+
+                        <td>
+                            <span class="status-label paid">
+                                Đã xác nhận
+                            </span>
+                        </td>
+
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(paymentDetails)}">
+                        <td colspan="7" class="empty">
+                            Không có lịch sử thanh toán trong khoảng thời gian này.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // ==========================================
+    // BỘ LỌC NGÀY
+    // ==========================================
+
+    const filterForm = document.getElementById("filterForm");
+    const tuNgayInput = document.getElementById("tuNgay");
+    const denNgayInput = document.getElementById("denNgay");
+
+    const filterButtons = document.querySelectorAll(".quick-btn");
+
+    function dinhDangNgay(date) {
+        const nam = date.getFullYear();
+        const thang = String(date.getMonth() + 1).padStart(2, "0");
+        const ngay = String(date.getDate()).padStart(2, "0");
+
+        return `${nam}-${thang}-${ngay}`;
+    }
+
+    function chonNut(loai) {
+        filterButtons.forEach(button => {
+            button.classList.toggle(
+                "active",
+                button.dataset.filter === loai
+            );
+        });
+    }
+
+    function locNhanh(loai) {
+        const homNay = new Date();
+        const denNgay = new Date(homNay);
+        const tuNgay = new Date(homNay);
+
+        switch (loai) {
+            case "today":
+                break;
+
+            case "7days":
+                tuNgay.setDate(homNay.getDate() - 6);
+                break;
+
+            case "month":
+                tuNgay.setDate(1);
+                break;
+
+            case "lastmonth":
+                tuNgay.setDate(1);
+                tuNgay.setMonth(tuNgay.getMonth() - 1);
+                denNgay.setDate(0);
+                break;
+
+            default:
+                return;
+        }
+
+        tuNgayInput.value = dinhDangNgay(tuNgay);
+        denNgayInput.value = dinhDangNgay(denNgay);
+
+        chonNut(loai);
+        filterForm.requestSubmit();
+    }
+
+    tuNgayInput.addEventListener("change", function() {
+        denNgayInput.min = this.value;
+    });
+
+    denNgayInput.addEventListener("change", function() {
+        tuNgayInput.max = this.value;
+    });
+
+    filterForm.addEventListener("submit", function(event) {
+        if (!tuNgayInput.value || !denNgayInput.value) {
+            event.preventDefault();
+            alert("Vui lòng chọn đầy đủ ngày bắt đầu và ngày kết thúc!");
+            return;
+        }
+
+        if (tuNgayInput.value > denNgayInput.value) {
+            event.preventDefault();
+            alert("Ngày bắt đầu phải nhỏ hơn hoặc bằng ngày kết thúc!");
+        }
+    });
+
+    function khoiPhucTrangThai() {
+        const tuNgay = tuNgayInput.value;
+        const denNgay = denNgayInput.value;
+
+        if (!tuNgay || !denNgay) return;
+
+        const homNay = new Date();
+        const ngayHomNay = dinhDangNgay(homNay);
+
+        const ngay7Ngay = new Date(homNay);
+        ngay7Ngay.setDate(homNay.getDate() - 6);
+
+        const ngayDauThang = new Date(
+            homNay.getFullYear(),
+            homNay.getMonth(),
+            1
+        );
+
+        const ngayDauThangTruoc = new Date(
+            homNay.getFullYear(),
+            homNay.getMonth() - 1,
+            1
+        );
+
+        const ngayCuoiThangTruoc = new Date(
+            homNay.getFullYear(),
+            homNay.getMonth(),
+            0
+        );
+
+        if (tuNgay === ngayHomNay && denNgay === ngayHomNay) {
+            chonNut("today");
+        } else if (
+            tuNgay === dinhDangNgay(ngay7Ngay) &&
+            denNgay === ngayHomNay
+        ) {
+            chonNut("7days");
+        } else if (
+            tuNgay === dinhDangNgay(ngayDauThang) &&
+            denNgay === ngayHomNay
+        ) {
+            chonNut("month");
+        } else if (
+            tuNgay === dinhDangNgay(ngayDauThangTruoc) &&
+            denNgay === dinhDangNgay(ngayCuoiThangTruoc)
+        ) {
+            chonNut("lastmonth");
+        } else {
+            chonNut("");
+        }
+    }
+
+    khoiPhucTrangThai();
+
+
+    // ==========================================
+    // ĐỊNH DẠNG TIỀN
+    // ==========================================
+
+    function dinhDangTien(value) {
+        return new Intl.NumberFormat("vi-VN").format(value) + " đ";
+    }
+
+    // Phông chữ và màu chữ chung cho biểu đồ (chỉ ảnh hưởng giao diện)
+    if (typeof Chart !== "undefined") {
+        Chart.defaults.font.family = '"Inter", "Segoe UI", system-ui, Arial, sans-serif';
+        Chart.defaults.color = "#5b6575";
+        Chart.defaults.borderColor = "#eef1f5";
+    }
+
+
+    // ==========================================
+    // BIỂU ĐỒ 1: CƠ CẤU THANH TOÁN
+    // ==========================================
+
+    const statusData = document.getElementById("debtStatusData");
+
+    if (statusData && typeof Chart !== "undefined") {
+
+        const daThanhToan = Number(statusData.dataset.paid) || 0;
+        const conPhaiTra = Number(statusData.dataset.unpaid) || 0;
+
+        new Chart(document.getElementById("debtStatusChart"), {
+            type: "doughnut",
+
+            data: {
+                labels: [
+                    "Đã thanh toán",
+                    "Còn phải trả"
+                ],
+
+                datasets: [{
+                    data: [daThanhToan, conPhaiTra],
+
+                    backgroundColor: [
+                        "#16703f",
+                        "#b0400f"
+                    ],
+
+                    borderWidth: 2,
+                    borderColor: "#ffffff"
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    },
+
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.label + ": "
+                                    + dinhDangTien(context.raw);
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+
+    // ==========================================
+    // BIỂU ĐỒ 2: CÔNG NỢ THEO NHÀ CUNG CẤP
+    // ==========================================
+
+    const supplierElements = document.querySelectorAll(
+        "#supplierDebtData > div"
+    );
+
+    const supplierLabels = [];
+    const supplierDebts = [];
+
+    supplierElements.forEach(item => {
+        supplierLabels.push(item.dataset.name);
+        supplierDebts.push(Number(item.dataset.debt) || 0);
+    });
+
+    if (typeof Chart !== "undefined") {
+
+        new Chart(document.getElementById("supplierDebtChart"), {
+            type: "bar",
+
+            data: {
+                labels: supplierLabels,
+
+                datasets: [{
+                    label: "Còn phải trả",
+
+                    data: supplierDebts,
+
+                    backgroundColor: "#b0400f",
+                    borderColor: "#b0400f",
+                    borderWidth: 1,
+                    borderRadius: 4
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return "Còn phải trả: "
+                                    + dinhDangTien(context.raw);
+                            }
+                        }
+                    }
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+
+                        ticks: {
+                            callback: function(value) {
+                                return new Intl.NumberFormat("vi-VN", {
+                                    notation: "compact"
+                                }).format(value) + " đ";
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+</script>
+
+</body>
+</html>

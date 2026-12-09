@@ -1,0 +1,828 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tổng quan doanh thu | FoodChain</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px;
+            font-family: Arial, sans-serif;
+            background: #f1f3f6;
+            color: #172b4d;
+        }
+
+        .dashboard {
+            max-width: 1450px;
+            margin: auto;
+        }
+
+        /* HEADER */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .header h1 {
+            margin: 0 0 5px;
+            font-size: 25px;
+            color: #172b4d;
+        }
+
+        .subtitle {
+            margin: 0;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        /* FILTER */
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toolbar button,
+        .toolbar input {
+            height: 40px;
+            padding: 0 13px;
+            border: 1px solid #d4dce7;
+            border-radius: 6px;
+            background: white;
+            color: #243b53;
+            font-size: 13px;
+        }
+
+        .toolbar button {
+            cursor: pointer;
+        }
+
+        .toolbar button:hover {
+            background: #edf4fb;
+        }
+
+        .toolbar button.active {
+            background: #195c91;
+            color: white;
+            border-color: #195c91;
+        }
+
+        .toolbar .apply-filter-btn {
+            background: #195c91;
+            color: #fff;
+            border-color: #195c91;
+            font-weight: 600;
+        }
+
+        .toolbar .apply-filter-btn:hover {
+            background: #12466f;
+        }
+
+        .toolbar .export-btn {
+            background: #fff;
+        }
+
+        .toolbar .export-btn:disabled {
+            color: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .toolbar form {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toolbar input[type="number"] {
+            width: 125px;
+        }
+
+        /* CARD */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #e0e6ed;
+            border-radius: 8px;
+            padding: 19px;
+            min-width: 0;
+        }
+
+        .card-label {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 9px;
+        }
+
+        .card-value {
+            font-size: 27px;
+            font-weight: 700;
+            color: #102a43;
+            margin-bottom: 7px;
+            overflow-wrap: anywhere;
+        }
+
+        .card-note {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .positive {
+            color: #07834f;
+        }
+
+        .negative {
+            color: #c2410c;
+        }
+
+        /* CONTENT GRID */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 2.05fr 0.95fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid #e0e6ed;
+            border-radius: 8px;
+            padding: 18px;
+            min-width: 0;
+        }
+
+        .panel h2 {
+            font-size: 16px;
+            margin: 0 0 18px;
+            color: #172b4d;
+        }
+
+        /* CHART */
+        .chart-area {
+            min-height: 260px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-bottom: 1px solid #e5eaf0;
+            color: #94a3b8;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .chart-note {
+            font-size: 12px;
+            color: #64748b;
+            margin: 10px 0 0;
+        }
+
+    /* ALERTS */
+    .alert-item {
+        padding: 12px 0;
+        border-top: 1px solid #e5eaf0;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .alert-item:first-of-type {
+        border-top: none;
+    }
+
+    .alert-item strong {
+        display: block;
+        color: #243b53;
+        margin-bottom: 5px;
+    }
+
+    .alert-item span {
+        color: #64748b;
+    }
+
+    .alert-message {
+        padding: 9px 11px;
+        margin-top: 5px;
+        border-radius: 5px;
+        background: #fff7ed;
+        color: #c2410c;
+    }
+
+    .alert-success {
+        padding: 10px;
+        border-radius: 5px;
+        background: #f0fdf4;
+        color: #15803d;
+        font-size: 13px;
+    }
+
+    .alert-count {
+        display: inline-block;
+        background: #fee2e2;
+        color: #b91c1c;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-weight: 700;
+        margin-left: 5px;
+    }
+        /* RANKING */
+        .ranking {
+            background: white;
+            border: 1px solid #e0e6ed;
+            border-radius: 8px;
+            padding: 18px;
+            overflow-x: auto;
+        }
+
+        .ranking h2 {
+            font-size: 16px;
+            margin: 0 0 16px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 680px;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th, td {
+            padding: 12px 8px;
+            text-align: left;
+            border-bottom: 1px solid #e5eaf0;
+        }
+
+        th {
+            color: #52677f;
+            font-weight: 600;
+        }
+
+        td {
+            color: #243b53;
+        }
+
+        .store-name {
+            font-weight: 600;
+            color: #102a43;
+        }
+
+        .money {
+            font-weight: 600;
+            color: #102a43;
+            white-space: nowrap;
+        }
+
+        .empty {
+            text-align: center;
+            color: #94a3b8;
+            padding: 25px;
+        }
+
+        .footer-note {
+            margin-top: 14px;
+            color: #64748b;
+            font-size: 11px;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #b91c1c;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 1050px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .header {
+                align-items: flex-start;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .card-value {
+                font-size: 24px;
+            }
+
+            .toolbar {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- HEADER -->
+    <header class="header">
+
+        <div>
+            <h1>Tổng quan doanh thu</h1>
+            <p class="subtitle">
+                Phân tích tình hình kinh doanh toàn chuỗi FoodChain
+            </p>
+        </div>
+
+        <!-- BỘ LỌC -->
+        <div class="toolbar">
+
+            <button type="button"
+                    data-range="today"
+                    th:classappend="${tuNgay != null and denNgay != null
+                        and tuNgay.equals(T(java.time.LocalDate).now())
+                        and denNgay.equals(T(java.time.LocalDate).now())} ? ' active' : ''">
+                Hôm nay
+            </button>
+
+            <button type="button"
+                    data-range="7days"
+                    th:classappend="${tuNgay != null and denNgay != null
+                        and tuNgay.equals(T(java.time.LocalDate).now().minusDays(6))
+                        and denNgay.equals(T(java.time.LocalDate).now())} ? ' active' : ''">
+                7 ngày
+            </button>
+
+            <button type="button"
+                    data-range="month"
+                    th:classappend="${tuNgay != null and denNgay != null
+                        and tuNgay.equals(T(java.time.LocalDate).now().withDayOfMonth(1))
+                        and denNgay.equals(T(java.time.LocalDate).now())} ? ' active' : ''">
+                Tháng này
+            </button>
+
+            <button type="button" id="customRange">
+                Tùy chọn ngày
+            </button>
+
+            <form method="get"
+                  th:action="@{/director/reports/revenue}"
+                  id="filterForm">
+
+                <input type="date"
+                       name="tuNgay"
+                       id="tuNgay"
+                       th:value="${tuNgay}"
+                       required>
+
+                <input type="date"
+                       name="denNgay"
+                       id="denNgay"
+                       th:value="${denNgay}"
+                       required>
+
+                <select name="maKhuVuc"
+                        style="height:40px; padding:0 12px;
+                            border:1px solid #d4dce7;
+                            border-radius:6px;
+                            background:white;
+                            min-width:160px;">
+
+                    <option value="">Tất cả khu vực</option>
+
+                    <option th:each="kv : ${khuVucList}"
+                            th:value="${kv.maKhuVuc}"
+                            th:text="${kv.tenKhuVuc}"
+                            th:selected="${maKhuVuc != null
+                                and maKhuVuc.equals(kv.maKhuVuc)}">
+                    </option>
+
+                </select>
+
+                <button type="submit" class="apply-filter-btn">
+                    Áp dụng bộ lọc
+                </button>
+
+            </form>
+        </div>
+
+    </header>
+
+    <!-- THÔNG BÁO LỖI -->
+    <div class="error"
+         th:if="${errorMessage != null}"
+         th:text="${errorMessage}">
+    </div>
+
+    <!-- KPI -->
+    <section class="stats">
+
+        <div class="card">
+            <div class="card-label">Doanh thu</div>
+
+            <div class="card-value">
+                <span th:text="${#numbers.formatDecimal(
+                    tongDoanhThu, 0, 'COMMA', 0, 'POINT'
+                )}">0</span> đ
+            </div>
+
+            <div class="card-note">
+                Doanh thu trong khoảng thời gian đã chọn
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-label">Số hóa đơn</div>
+
+            <div class="card-value"
+                 th:text="${tongHoaDon}">
+                0
+            </div>
+
+            <div class="card-note">
+                Số hóa đơn được ghi nhận
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-label">Trung bình mỗi hóa đơn</div>
+
+            <div class="card-value">
+                <span th:text="${#numbers.formatDecimal(
+                    trungBinhHoaDon, 0, 'COMMA', 0, 'POINT'
+                )}">0</span> đ
+            </div>
+
+            <div class="card-note">
+                Doanh thu trung bình trên mỗi hóa đơn
+            </div>
+        </div>
+
+    <div class="card">
+        <div class="card-label">Cửa hàng đang hoạt động</div>
+
+        <div class="card-value"
+            th:text="${soCuaHangHoatDong}">
+            0
+        </div>
+
+        <div class="card-note">
+            Số cửa hàng có trạng thái hoạt động trong khu vực đã chọn
+        </div>
+    </div>
+
+    </section>
+
+    <!-- BIỂU ĐỒ VÀ CẢNH BÁO -->
+    <section class="content-grid">
+
+        <div class="panel">
+
+            <h2 th:text="${chartTitle}">Biểu đồ doanh thu</h2>
+
+        <div class="chart-area"
+            style="height: 260px; position: relative;">
+
+            <canvas id="revenueChart"></canvas>
+
+            <div th:if="${#lists.isEmpty(doanhThuTheoNgay)}"
+                style="position:absolute; inset:0;
+                        display:flex; align-items:center;
+                        justify-content:center;
+                        color:#94a3b8; background:white;">
+                Chưa có dữ liệu doanh thu trong khoảng thời gian này.
+            </div>
+
+        </div>
+
+        <p class="chart-note" th:text="${chartDescription}">
+            Thống kê doanh thu theo thời gian.
+        </p>
+
+        </div>
+
+
+    <div class="panel">
+
+        <h2>Cần chú ý</h2>
+
+        <!-- CẢNH BÁO 1: GIÁ TRỊ HÓA ĐƠN THẤP -->
+        <div class="alert-item">
+            <strong>
+                <span style="color:#c2410c;">●</span>
+                Giá trị hóa đơn thấp
+            </strong>
+
+            <div th:if="${!#lists.isEmpty(canhBaoHoaDonThap)}">
+                <div class="alert-message"
+                    th:each="canhBao : ${canhBaoHoaDonThap}"
+                    th:text="${canhBao}">
+                </div>
+            </div>
+
+            <div th:if="${#lists.isEmpty(canhBaoHoaDonThap)}"
+                class="alert-success">
+                Không có cửa hàng nào có giá trị hóa đơn trung bình dưới 100.000đ.
+            </div>
+        </div>
+
+        <!-- CẢNH BÁO 2: PHỤ THUỘC DOANH THU -->
+        <div class="alert-item">
+            <strong>
+                <span style="color:#c2410c;">●</span>
+                Phụ thuộc một cửa hàng
+            </strong>
+
+            <div th:if="${!#lists.isEmpty(canhBaoPhuThuoc)}">
+                <div class="alert-message"
+                    th:each="canhBao : ${canhBaoPhuThuoc}"
+                    th:text="${canhBao}">
+                </div>
+            </div>
+
+            <div th:if="${#lists.isEmpty(canhBaoPhuThuoc)}"
+                class="alert-success">
+                Chưa phát hiện cửa hàng nào chiếm từ 40% tổng doanh thu.
+            </div>
+        </div>
+
+        <!-- CẢNH BÁO 3: LÔ HÀNG SẮP HẾT HẠN -->
+        <div class="alert-item">
+        <strong>
+            Hàng sắp hết hạn
+            <span class="alert-count" th:text="${soLoHangSapHetHan}">0</span>
+        </strong>
+
+        <div th:if="${soLoHangSapHetHan > 0}"
+            class="alert-message">
+            Có lô hàng sắp hết hạn trong 15 ngày tới.
+        </div>
+
+        <div th:if="${soLoHangSapHetHan == 0}"
+            class="alert-success">
+            Không có lô hàng sắp hết hạn.
+        </div>
+        </div>
+
+    </div>
+
+
+    </section>
+
+    <!-- XẾP HẠNG CỬA HÀNG -->
+    <section class="ranking">
+
+        <h2>Xếp hạng cửa hàng</h2>
+
+        <table>
+
+            <thead>
+            <tr>
+                <th>Cửa hàng</th>
+                <th>Doanh thu</th>
+                <th>Tỷ trọng</th>
+                <th>Hóa đơn</th>
+                <th>TB/hóa đơn</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <tr th:each="item : ${revenueList}">
+
+                <td class="store-name"
+                    th:text="${item.tenCuaHang}">
+                    Cửa hàng
+                </td>
+
+                <td class="money">
+                    <span th:text="${#numbers.formatDecimal(
+                        item.tongDoanhThu, 0, 'COMMA', 0, 'POINT'
+                    )}">0</span> đ
+                </td>
+
+                <td>
+                    <span th:text="${tyTrongDoanhThu[item.tenCuaHang] != null
+                        ? #numbers.formatDecimal(
+                            tyTrongDoanhThu[item.tenCuaHang],
+                            1, 'COMMA', 2, 'POINT'
+                        )
+                        : '0,00'}">
+                        0,00
+                    </span>%
+                </td>
+
+                <td th:text="${item.soHoaDon}">
+                    0
+                </td>
+
+                <td>
+                    <span th:if="${item.soHoaDon != null
+                                  and item.soHoaDon > 0}"
+                          th:text="${#numbers.formatDecimal(
+                            item.tongDoanhThu.divide(
+                                T(java.math.BigDecimal).valueOf(item.soHoaDon),
+                                2,
+                                T(java.math.RoundingMode).HALF_UP
+                            ), 0, 'COMMA', 0, 'POINT'
+                          )}">
+                    </span>
+                    <span th:if="${item.soHoaDon == null
+                                  or item.soHoaDon == 0}">
+                        0
+                    </span>
+                    đ
+                </td>
+
+            </tr>
+
+            <tr th:if="${#lists.isEmpty(revenueList)}">
+                <td colspan="5" class="empty">
+                    Không có dữ liệu doanh thu trong khoảng thời gian này.
+                </td>
+            </tr>
+
+            </tbody>
+
+        </table>
+
+    </section>
+
+    <p class="footer-note">
+        Dữ liệu báo cáo được tổng hợp từ hoạt động kinh doanh của chuỗi.
+        Các cảnh báo hỗ trợ Giám đốc theo dõi hiệu quả hoạt động
+        và kịp thời phát hiện rủi ro.
+    </p>
+
+</div>
+
+<script>
+    const form = document.getElementById("filterForm");
+    const fromDate = document.getElementById("tuNgay");
+    const toDate = document.getElementById("denNgay");
+
+    function syncDateLimits() {
+        if (fromDate.value) toDate.min = fromDate.value;
+        else toDate.removeAttribute("min");
+
+        if (toDate.value) fromDate.max = toDate.value;
+        else fromDate.removeAttribute("max");
+    }
+
+    function formatDate(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+    }
+
+    function submitFilter() {
+        syncDateLimits();
+
+        if (!fromDate.value || !toDate.value) {
+            alert("Vui lòng chọn đầy đủ ngày bắt đầu và ngày kết thúc.");
+            return;
+        }
+
+        if (fromDate.value > toDate.value) {
+            alert("Ngày bắt đầu không được lớn hơn ngày kết thúc.");
+            return;
+        }
+
+        form.requestSubmit();
+    }
+
+    fromDate.addEventListener("change", syncDateLimits);
+    toDate.addEventListener("change", syncDateLimits);
+    syncDateLimits();
+
+    document.querySelectorAll("[data-range]").forEach(button => {
+        button.addEventListener("click", function () {
+            const today = new Date();
+            const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+            const range = this.dataset.range;
+
+            if (range === "7days") {
+                start.setDate(start.getDate() - 6);
+            } else if (range === "month") {
+                start.setDate(1);
+            }
+
+            fromDate.value = formatDate(start);
+            toDate.value = formatDate(today);
+            submitFilter();
+        });
+    });
+
+    document.getElementById("customRange").addEventListener("click", function () {
+        if (typeof fromDate.showPicker === "function") fromDate.showPicker();
+        else fromDate.focus();
+    });
+
+    form.addEventListener("submit", function (event) {
+        if (!fromDate.value || !toDate.value || fromDate.value > toDate.value) {
+            event.preventDefault();
+            alert("Vui lòng kiểm tra lại khoảng thời gian lọc.");
+        }
+    });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script th:inline="javascript">
+
+    const labels = /*[[${chartLabels}]]*/ [];
+    const values = /*[[${chartValues}]]*/ [];
+
+    const canvas = document.getElementById("revenueChart");
+
+    if (canvas && labels.length > 0) {
+
+        new Chart(canvas, {
+            type: "bar",
+
+            data: {
+                labels: labels,
+
+                datasets: [{
+                    label: "Doanh thu (VNĐ)",
+                    data: values,
+
+                    backgroundColor: "#195c91",
+                    hoverBackgroundColor: "#287fbd",
+
+                    borderRadius: 0,
+                    maxBarThickness: 55
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.raw.toLocaleString("vi-VN")
+                                    + " VNĐ";
+                            }
+                        }
+                    }
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+
+                        ticks: {
+                            callback: function(value) {
+                                return value.toLocaleString("vi-VN");
+                            }
+                        },
+
+                        grid: {
+                            color: "#edf0f3"
+                        }
+                    },
+
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+</script>
+
+</body>
+</html>

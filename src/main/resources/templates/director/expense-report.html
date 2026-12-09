@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Báo cáo chi phí - FoodChain</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --bg: #f3f5f9;
+            --card: #ffffff;
+            --line: #e3e7ee;
+            --line-soft: #eef1f5;
+            --text: #151c28;
+            --muted: #5b6575;
+            --faint: #8a94a3;
+            --primary: #155a91;
+            --primary-dark: #104a77;
+            --primary-tint: #eef3f9;
+            --good: #16703f;
+            --radius: 10px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 36px 40px;
+            background: var(--bg);
+            font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+            color: var(--text);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .report-container {
+            max-width: 1500px;
+            margin: auto;
+        }
+
+        .page-header {
+            margin-bottom: 22px;
+        }
+
+        .page-header h2 {
+            margin: 0 0 4px;
+            color: var(--text);
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .page-header p {
+            color: var(--muted);
+            margin: 0;
+            font-size: 14px;
+        }
+
+        /* Thẻ trắng dùng chung */
+        .filter-box,
+        .summary-card,
+        .chart-card,
+        .table-box {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+        }
+
+        /* Bộ lọc ngày */
+        .filter-box {
+            padding: 16px 20px;
+            margin-bottom: 18px;
+        }
+
+        .filter-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .quick-btn {
+            border: 1px solid var(--line);
+            background: var(--card);
+            color: var(--text);
+            padding: 9px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .quick-btn:hover {
+            background: var(--bg);
+            border-color: #cfd6e0;
+        }
+
+        .quick-btn.active,
+        .quick-btn.active:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .filter-toolbar input {
+            font-family: inherit;
+            font-size: 14px;
+            padding: 9px 12px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--card);
+            color: var(--text);
+        }
+
+        .apply-btn {
+            background: var(--primary);
+            color: white;
+            border: 1px solid var(--primary);
+            padding: 9px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .apply-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .quick-btn:focus-visible,
+        .apply-btn:focus-visible,
+        .filter-toolbar input:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        /* Các thẻ thống kê */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .summary-card {
+            padding: 18px 20px;
+        }
+
+        .summary-card p {
+            color: var(--muted);
+            font-size: 14px;
+            margin: 0 0 8px;
+        }
+
+        .summary-card h3 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            margin: 0;
+            color: var(--text);
+            overflow-wrap: anywhere;
+        }
+
+        .summary-card small {
+            display: block;
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        /* Biểu đồ */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .chart-card {
+            padding: 20px 22px;
+            min-width: 0;
+        }
+
+        .chart-card h3 {
+            color: var(--text);
+            margin: 0 0 6px;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .chart-description {
+            color: var(--muted);
+            font-size: 13px;
+            margin: 0 0 18px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 320px;
+        }
+
+        /* Bảng */
+        .table-box {
+            padding: 20px 22px;
+            margin-bottom: 18px;
+        }
+
+        .table-box h3 {
+            margin: 0 0 6px;
+            color: var(--text);
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .table-description {
+            color: var(--muted);
+            font-size: 13px;
+            margin: 0 0 16px;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+        }
+
+        th {
+            background: transparent;
+            color: var(--muted);
+            padding: 13px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: left;
+            white-space: nowrap;
+            border-bottom: 1px solid var(--line);
+        }
+
+        td {
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--line-soft);
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .total-row {
+            background: var(--primary-tint);
+            font-weight: 700;
+            border-top: 2px solid var(--primary);
+        }
+
+        .total-row td {
+            padding: 16px 12px;
+            color: var(--text);
+            border-bottom: none;
+        }
+
+        .total-row td:first-child {
+            color: var(--primary);
+        }
+
+        .money {
+            font-weight: 600;
+        }
+
+        .valid {
+            color: var(--good);
+            font-weight: 600;
+        }
+
+        .empty {
+            text-align: center;
+            color: var(--faint);
+            padding: 30px;
+        }
+
+        /* Nhãn loại chi */
+        .type-label {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .supplier {
+            background: #dbe8f5;
+            color: #104a77;
+        }
+
+        .operation {
+            background: #e8eef5;
+            color: #3d5a78;
+        }
+
+        .refund {
+            background: #dcf0e4;
+            color: #16703f;
+        }
+
+        .other {
+            background: #f1f3f6;
+            color: #5b6575;
+        }
+
+        .method {
+            color: var(--muted);
+        }
+
+        @media (max-width: 1000px) {
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 16px;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .summary-card h3 {
+                font-size: 24px;
+            }
+
+            .filter-toolbar {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .filter-toolbar button,
+            .filter-toolbar input {
+                width: 100%;
+            }
+
+            .apply-btn {
+                grid-column: 1 / -1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="report-container">
+
+    <!-- Tiêu đề -->
+    <div class="page-header">
+        <h2>BÁO CÁO CHI PHÍ TOÀN CHUỖI</h2>
+        <p>
+            Theo dõi tình hình thực chi và phân tích chi phí
+            của các cửa hàng trong chuỗi.
+        </p>
+    </div>
+
+    <!-- Bộ lọc ngày -->
+    <div class="filter-box">
+
+        <form id="filterForm"
+              th:action="@{/director/reports/expense}"
+              method="get"
+              class="filter-toolbar">
+
+            <button type="button"
+                    class="quick-btn"
+                    data-filter="today"
+                    onclick="locNhanh('today')">
+                Hôm nay
+            </button>
+
+            <button type="button"
+                    class="quick-btn"
+                    data-filter="7days"
+                    onclick="locNhanh('7days')">
+                7 ngày
+            </button>
+
+            <button type="button"
+                    class="quick-btn"
+                    data-filter="month"
+                    onclick="locNhanh('month')">
+                Tháng này
+            </button>
+
+            <button type="button"
+                    class="quick-btn"
+                    data-filter="lastmonth"
+                    onclick="locNhanh('lastmonth')">
+                Tháng trước
+            </button>
+
+            <input type="date"
+                   id="tuNgay"
+                   name="tuNgay"
+                   th:value="${tuNgay}"
+                   required>
+
+            <input type="date"
+                   id="denNgay"
+                   name="denNgay"
+                   th:value="${denNgay}"
+                   required>
+
+            <button type="submit" class="apply-btn">
+                Áp dụng
+            </button>
+
+        </form>
+    </div>
+
+    <!-- Thẻ tổng quan -->
+    <div class="summary-grid">
+
+        <div class="summary-card">
+            <p>Tổng tiền đã chi</p>
+            <h3 th:text="${#numbers.formatDecimal(tongChi, 0, 'COMMA', 0, 'POINT')} + ' đ'"></h3>
+            <small>Toàn bộ 4 loại chi</small>
+        </div>
+
+        <div class="summary-card">
+            <p>Thanh toán nhà cung cấp</p>
+            <h3 th:text="${#numbers.formatDecimal(tongChiNhaCungCap, 0, 'COMMA', 0, 'POINT')} + ' đ'"></h3>
+            <small>Chi trả cho nhà cung cấp</small>
+        </div>
+
+        <div class="summary-card">
+            <p>Chi phí hoạt động</p>
+            <h3 th:text="${#numbers.formatDecimal(tongChiPhiHoatDong, 0, 'COMMA', 0, 'POINT')} + ' đ'"></h3>
+            <small>Chi phí vận hành cửa hàng</small>
+        </div>
+
+    <div class="summary-card">
+        <p>Tổng số phiếu đã chi</p>
+        <h3 th:text="${tongSoPhieuChi} + ' phiếu'"></h3>
+        <small>Số phiếu chi đã thực hiện</small>
+    </div>
+
+    </div>
+
+    <!-- Biểu đồ -->
+    <div class="charts-grid">
+
+        <div class="chart-card">
+            <h3>Cơ cấu các khoản chi</h3>
+            <p class="chart-description">
+                Tỷ trọng 4 loại chi trong tổng số tiền đã thực chi.
+            </p>
+
+            <div class="chart-container">
+                <canvas id="expenseTypeChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <h3>So sánh chi phí giữa các cửa hàng</h3>
+            <p class="chart-description">
+                Tổng số tiền đã chi của từng cửa hàng.
+            </p>
+
+            <div class="chart-container">
+                <canvas id="expenseStoreChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Dữ liệu biểu đồ loại chi -->
+    <div id="expenseTypeData"
+         hidden
+         th:attr="
+            data-supplier=${tongChiNhaCungCap},
+            data-operation=${tongChiPhiHoatDong},
+            data-refund=${tongHoanTien},
+            data-other=${tongChiKhac}
+         ">
+    </div>
+
+    <!-- Dữ liệu biểu đồ cửa hàng -->
+    <div id="expenseStoreData" hidden>
+
+        <div th:each="item : ${expenseList}"
+             th:attr="
+                data-name=${item.tenCuaHang},
+                data-total=${item.tongChi}
+             ">
+        </div>
+
+    </div>
+
+    <!-- Bảng tổng hợp theo cửa hàng -->
+    <div class="table-box">
+
+        <h3>Tổng hợp chi phí theo cửa hàng</h3>
+
+        <p class="table-description">
+            Số liệu được tổng hợp theo khoảng thời gian đã chọn.
+            Đơn vị tiền tệ: VNĐ.
+        </p>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Mã cửa hàng</th>
+                        <th>Tên cửa hàng</th>
+                        <th>Thanh toán nhà cung cấp</th>
+                        <th>Chi phí hoạt động</th>
+                        <th>Hoàn tiền khách hàng</th>
+                        <th>Chi phí khác</th>
+                        <th>Tổng tiền đã chi</th>
+                        <th>Số phiếu đã chi</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="item : ${expenseList}">
+
+                        <td th:text="${item.maCuaHang}"></td>
+
+                        <td th:text="${item.tenCuaHang}"></td>
+
+                        <td th:text="${#numbers.formatDecimal(item.chiNhaCungCap, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+
+                        <td th:text="${#numbers.formatDecimal(item.chiPhiHoatDong, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+
+                        <td th:text="${#numbers.formatDecimal(item.hoanTien, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+
+                        <td th:text="${#numbers.formatDecimal(item.chiKhac, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+
+                        <td class="money"
+                            th:text="${#numbers.formatDecimal(item.tongChi, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                        </td>
+
+                        <td th:text="${item.soPhieuChi}"></td>
+
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(expenseList)}">
+                        <td colspan="8" class="empty">
+                            Không có dữ liệu trong khoảng thời gian này.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+                <tfoot th:if="${!#lists.isEmpty(expenseList)}">
+
+                    <tr class="total-row">
+
+                        <td colspan="2">TỔNG CỘNG TOÀN CHUỖI</td>
+
+                        <td th:text="${#numbers.formatDecimal(tongChiNhaCungCap, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+
+                        <td th:text="${#numbers.formatDecimal(tongChiPhiHoatDong, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+
+                        <td th:text="${#numbers.formatDecimal(tongHoanTien, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+
+                        <td th:text="${#numbers.formatDecimal(tongChiKhac, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+
+                        <td th:text="${#numbers.formatDecimal(tongChi, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+
+                        <td th:text="${tongSoPhieuChi}"></td>
+
+                    </tr>
+
+                </tfoot>
+
+            </table>
+
+        </div>
+    </div>
+
+    <!-- Bảng chi tiết phiếu chi -->
+    <div class="table-box">
+
+        <h3>Chi tiết các phiếu chi</h3>
+
+        <p class="table-description">
+            Danh sách các phiếu đã thực chi trong khoảng thời gian đã chọn.
+        </p>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Số phiếu chi</th>
+                        <th>Ngày thực chi</th>
+                        <th>Cửa hàng</th>
+                        <th>Loại chi</th>
+                        <th>Nội dung chi</th>
+                        <th>Phương thức thanh toán</th>
+                        <th>Số tiền</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="item : ${expenseDetails}">
+
+                        <td th:text="${item.soPhieuChi}"></td>
+
+                        <td th:text="${item.ngayChi}"></td>
+
+                        <td th:text="${item.tenCuaHang}"></td>
+
+                        <td>
+                            <span class="type-label"
+                                  th:classappend="${item.loaiChi == 'NHA_CUNG_CAP' ? ' supplier' :
+                                    (item.loaiChi == 'CHI_PHI_HOAT_DONG' ? ' operation' :
+                                    (item.loaiChi == 'HOAN_TIEN' ? ' refund' : ' other'))}"
+                                  th:text="${item.loaiChi == 'NHA_CUNG_CAP' ? 'Thanh toán nhà cung cấp' :
+                                    (item.loaiChi == 'CHI_PHI_HOAT_DONG' ? 'Chi phí hoạt động' :
+                                    (item.loaiChi == 'HOAN_TIEN' ? 'Hoàn tiền khách hàng' : 'Chi phí khác'))}">
+                            </span>
+                        </td>
+
+                        <td th:text="${item.noiDung}"></td>
+
+                        <td class="method"
+                            th:text="${item.phuongThuc == 'CHUYEN_KHOAN' ? 'Chuyển khoản' : 'Tiền mặt'}">
+                        </td>
+
+                        <td class="money"
+                            th:text="${#numbers.formatDecimal(item.soTien, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                        </td>
+
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(expenseDetails)}">
+                        <td colspan="7" class="empty">
+                            Không có phiếu chi nào trong khoảng thời gian này.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // ==========================================
+    // BỘ LỌC NGÀY
+    // ==========================================
+
+    const filterForm = document.getElementById("filterForm");
+    const tuNgayInput = document.getElementById("tuNgay");
+    const denNgayInput = document.getElementById("denNgay");
+
+    const filterButtons = document.querySelectorAll(".quick-btn");
+
+    function dinhDangNgay(date) {
+        const nam = date.getFullYear();
+        const thang = String(date.getMonth() + 1).padStart(2, "0");
+        const ngay = String(date.getDate()).padStart(2, "0");
+
+        return `${nam}-${thang}-${ngay}`;
+    }
+
+    function chonNut(loai) {
+        filterButtons.forEach(button => {
+            button.classList.toggle(
+                "active",
+                button.dataset.filter === loai
+            );
+        });
+    }
+
+    function locNhanh(loai) {
+        const homNay = new Date();
+        const denNgay = new Date(homNay);
+        const tuNgay = new Date(homNay);
+
+        switch (loai) {
+            case "today":
+                break;
+
+            case "7days":
+                tuNgay.setDate(homNay.getDate() - 6);
+                break;
+
+            case "month":
+                tuNgay.setDate(1);
+                break;
+
+            case "lastmonth":
+                tuNgay.setDate(1);
+                tuNgay.setMonth(tuNgay.getMonth() - 1);
+                denNgay.setDate(0);
+                break;
+
+            default:
+                return;
+        }
+
+        tuNgayInput.value = dinhDangNgay(tuNgay);
+        denNgayInput.value = dinhDangNgay(denNgay);
+
+        chonNut(loai);
+        filterForm.requestSubmit();
+    }
+
+    tuNgayInput.addEventListener("change", function() {
+        denNgayInput.min = this.value;
+    });
+
+    denNgayInput.addEventListener("change", function() {
+        tuNgayInput.max = this.value;
+    });
+
+    filterForm.addEventListener("submit", function(event) {
+        if (!tuNgayInput.value || !denNgayInput.value) {
+            event.preventDefault();
+            alert("Vui lòng chọn đầy đủ ngày bắt đầu và ngày kết thúc!");
+            return;
+        }
+
+        if (tuNgayInput.value > denNgayInput.value) {
+            event.preventDefault();
+            alert("Ngày bắt đầu phải nhỏ hơn hoặc bằng ngày kết thúc!");
+        }
+    });
+
+    function khoiPhucTrangThai() {
+        const tuNgay = tuNgayInput.value;
+        const denNgay = denNgayInput.value;
+
+        if (!tuNgay || !denNgay) return;
+
+        const homNay = new Date();
+        const ngayHomNay = dinhDangNgay(homNay);
+
+        const ngay7Ngay = new Date(homNay);
+        ngay7Ngay.setDate(homNay.getDate() - 6);
+
+        const ngayDauThang = new Date(
+            homNay.getFullYear(),
+            homNay.getMonth(),
+            1
+        );
+
+        const ngayDauThangTruoc = new Date(
+            homNay.getFullYear(),
+            homNay.getMonth() - 1,
+            1
+        );
+
+        const ngayCuoiThangTruoc = new Date(
+            homNay.getFullYear(),
+            homNay.getMonth(),
+            0
+        );
+
+        if (tuNgay === ngayHomNay && denNgay === ngayHomNay) {
+            chonNut("today");
+        } else if (
+            tuNgay === dinhDangNgay(ngay7Ngay) &&
+            denNgay === ngayHomNay
+        ) {
+            chonNut("7days");
+        } else if (
+            tuNgay === dinhDangNgay(ngayDauThang) &&
+            denNgay === ngayHomNay
+        ) {
+            chonNut("month");
+        } else if (
+            tuNgay === dinhDangNgay(ngayDauThangTruoc) &&
+            denNgay === dinhDangNgay(ngayCuoiThangTruoc)
+        ) {
+            chonNut("lastmonth");
+        } else {
+            chonNut("");
+        }
+    }
+
+    khoiPhucTrangThai();
+
+
+    // ==========================================
+    // ĐỊNH DẠNG TIỀN
+    // ==========================================
+
+    function dinhDangTien(value) {
+        return new Intl.NumberFormat("vi-VN").format(value) + " đ";
+    }
+
+    // Phông chữ và màu chữ chung cho biểu đồ (chỉ ảnh hưởng giao diện)
+    if (typeof Chart !== "undefined") {
+        Chart.defaults.font.family = '"Inter", "Segoe UI", system-ui, Arial, sans-serif';
+        Chart.defaults.color = "#5b6575";
+        Chart.defaults.borderColor = "#eef1f5";
+    }
+
+
+    // ==========================================
+    // BIỂU ĐỒ 1: CƠ CẤU 4 LOẠI CHI
+    // ==========================================
+
+    const typeDataElement = document.getElementById("expenseTypeData");
+
+    if (typeDataElement && typeof Chart !== "undefined") {
+
+        const supplier = Number(typeDataElement.dataset.supplier) || 0;
+        const operation = Number(typeDataElement.dataset.operation) || 0;
+        const refund = Number(typeDataElement.dataset.refund) || 0;
+        const other = Number(typeDataElement.dataset.other) || 0;
+
+        const typeChartElement = document.getElementById("expenseTypeChart");
+
+        new Chart(typeChartElement, {
+            type: "doughnut",
+
+            data: {
+                labels: [
+                    "Thanh toán nhà cung cấp",
+                    "Chi phí hoạt động",
+                    "Hoàn tiền khách hàng",
+                    "Chi phí khác"
+                ],
+
+                datasets: [{
+                    data: [supplier, operation, refund, other],
+
+                    backgroundColor: [
+                        "#155a91",
+                        "#6f9bc4",
+                        "#16703f",
+                        "#c7d6e8"
+                    ],
+
+                    borderWidth: 2,
+                    borderColor: "#ffffff"
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    },
+
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const total = context.dataset.data.reduce(
+                                    (sum, value) => sum + value, 0
+                                );
+
+                                const value = context.raw || 0;
+
+                                const percentage = total > 0
+                                    ? (value / total * 100).toFixed(1)
+                                    : 0;
+
+                                return context.label + ": "
+                                    + dinhDangTien(value)
+                                    + " (" + percentage + "%)";
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+
+    // ==========================================
+    // BIỂU ĐỒ 2: SO SÁNH CHI PHÍ CỬA HÀNG
+    // ==========================================
+
+    const storeElements = document.querySelectorAll(
+        "#expenseStoreData > div"
+    );
+
+    const storeLabels = [];
+    const storeTotals = [];
+
+    storeElements.forEach(item => {
+        storeLabels.push(item.dataset.name);
+        storeTotals.push(Number(item.dataset.total) || 0);
+    });
+
+    const storeChartElement = document.getElementById("expenseStoreChart");
+
+    if (storeChartElement && typeof Chart !== "undefined") {
+
+        new Chart(storeChartElement, {
+            type: "bar",
+
+            data: {
+                labels: storeLabels,
+
+                datasets: [{
+                    label: "Tổng tiền đã chi",
+                    data: storeTotals,
+
+                    backgroundColor: "#155a91",
+                    borderColor: "#155a91",
+                    borderWidth: 1,
+                    borderRadius: 4
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return "Tổng chi: "
+                                    + dinhDangTien(context.raw);
+                            }
+                        }
+                    }
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+
+                        ticks: {
+                            callback: function(value) {
+                                return new Intl.NumberFormat("vi-VN", {
+                                    notation: "compact"
+                                }).format(value) + " đ";
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+</script>
+
+</body>
+</html>
