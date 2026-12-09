@@ -1,0 +1,265 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danh sách phiếu nhập kho</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            margin: 0;
+            padding: 30px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        h2 {
+            color: #245b45;
+            margin-top: 0;
+        }
+
+        .back-menu {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 9px 16px;
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .back-menu:hover {
+            background: #545b62;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 16px;
+            border-radius: 5px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-add {
+            background: #26734d;
+            color: white;
+        }
+
+        .btn-add:hover {
+            background: #1e5c3d;
+        }
+
+        .btn-back {
+            background: #ddd;
+            color: #333;
+        }
+
+        .btn-back:hover {
+            background: #ccc;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+
+        .success {
+            background: #e5f5e9;
+            color: #24733d;
+        }
+
+        .error {
+            background: #ffe8e8;
+            color: #b42318;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            min-width: 750px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #eaf3ee;
+            color: #245b45;
+        }
+
+        tr:hover {
+            background: #f8fbf9;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 5px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .pending {
+            background: #fff2cc;
+            color: #946200;
+        }
+
+        .approved {
+            background: #d9f2df;
+            color: #24733d;
+        }
+
+        .cancelled {
+            background: #ffe0e0;
+            color: #b42318;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+        }
+
+        .bottom-actions {
+            margin-top: 20px;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Quay lại menu nhân viên kho -->
+    <a th:href="@{/warehouse-staff}" class="back-menu">
+        ← Quay lại menu nhân viên kho
+    </a>
+
+    <div class="top-bar">
+        <h2>DANH SÁCH PHIẾU NHẬP KHO</h2>
+
+        <a th:href="@{/warehouse-staff/phieu-nhap/tao-moi}"
+           class="btn btn-add">
+            + Lập phiếu nhập
+        </a>
+    </div>
+
+    <!-- Thông báo -->
+    <div th:if="${thongBao}" class="message success"
+         th:text="${thongBao}"></div>
+
+    <div th:if="${loi}" class="message error"
+         th:text="${loi}"></div>
+
+    <!-- Danh sách phiếu nhập -->
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Mã phiếu</th>
+                    <th>Số chứng từ</th>
+                    <th>Mã kho</th>
+                    <th>Ngày nhập</th>
+                    <th>Loại nhập</th>
+                    <th>Tổng tiền</th>
+                    <th>Trạng thái</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr th:each="phieu : ${dsPhieuNhap}">
+                    <td th:text="${phieu.maPhieuNhap}"></td>
+
+                    <td th:text="${phieu.soChungTu}"></td>
+
+                    <td th:text="${phieu.maKho}"></td>
+
+                    <td th:text="${#temporals.format(phieu.ngayNhap, 'dd/MM/yyyy HH:mm:ss')}"></td>
+
+                    <td th:switch="${phieu.loaiNhap}">
+                        <span th:case="'MUA_NCC'">Nhập nhà cung cấp</span>
+                        <span th:case="'DIEU_CHUYEN'">Điều chuyển</span>
+                        <span th:case="'KHAC'">Nhập khác</span>
+                        <span th:case="*"
+                              th:text="${phieu.loaiNhap}"></span>
+                    </td>
+
+                    <td th:text="${#numbers.formatDecimal(phieu.tongTien, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+
+                    <td>
+                        <span th:if="${phieu.trangThai == 'NHAP'}"
+                              class="status pending">
+                            Chờ quản lý duyệt
+                        </span>
+
+                        <span th:if="${phieu.trangThai == 'DA_XAC_NHAN'}"
+                              class="status approved">
+                            Đã xác nhận
+                        </span>
+
+                        <span th:if="${phieu.trangThai == 'HUY'}"
+                              class="status cancelled">
+                            Đã hủy / Từ chối
+                        </span>
+                    </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(dsPhieuNhap)}">
+                    <td colspan="7" class="empty">
+                        Chưa có phiếu nhập kho nào.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="bottom-actions">
+        <a th:href="@{/warehouse-staff/kiem-ke/ke-hoach}"
+           class="btn btn-back">
+            Quay lại kiểm kê
+        </a>
+    </div>
+
+</div>
+
+</body>
+</html>

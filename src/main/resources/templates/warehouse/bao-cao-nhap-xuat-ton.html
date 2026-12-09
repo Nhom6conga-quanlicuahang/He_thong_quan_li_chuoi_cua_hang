@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Báo cáo nhập - xuất - tồn</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .report-container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 24px;
+            background: #fff;
+            border-radius: 10px;
+        }
+
+        .filter-form {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: end;
+            gap: 16px;
+            margin: 24px 0;
+        }
+
+        .filter-form .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .filter-form input,
+        .filter-form select {
+            min-width: 170px;
+            padding: 9px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .filter-form button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 5px;
+            background: #1976d2;
+            color: white;
+            cursor: pointer;
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .report-table th,
+        .report-table td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        .report-table th {
+            background: #f1f4f8;
+        }
+
+        .report-table tbody tr:nth-child(even) {
+            background: #f9fafb;
+        }
+
+        .error-message {
+            color: #c62828;
+            margin: 15px 0;
+        }
+
+        .empty-message {
+            margin-top: 20px;
+            color: #666;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="report-container">
+
+    <a th:href="@{/warehouse}"
+       style="display: inline-block; margin-bottom: 20px; padding: 9px 16px;
+              background: #6c757d; color: white; text-decoration: none;
+              border-radius: 5px;">
+        ← Quay lại menu quản lý kho
+    </a>
+
+    <h2>BÁO CÁO NHẬP - XUẤT - TỒN KHO</h2>
+
+    <!-- Bộ lọc báo cáo -->
+    <form th:action="@{/warehouse/bao-cao/nhap-xuat-ton}"
+          method="get"
+          class="filter-form">
+
+        <div class="form-group">
+            <label>Kho hàng</label>
+            <select name="maKho" required>
+                <option value="">-- Chọn kho --</option>
+
+                <option th:each="kho : ${dsKho}"
+                        th:value="${kho.maKho}"
+                        th:text="${kho.tenKho}"
+                        th:selected="${maKho != null and maKho == kho.maKho}">
+                </option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Từ ngày</label>
+            <input type="date"
+                   name="tuNgay"
+                   th:value="${tuNgay}"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label>Đến ngày</label>
+            <input type="date"
+                   name="denNgay"
+                   th:value="${denNgay}"
+                   required>
+        </div>
+
+        <button type="submit">Xem báo cáo</button>
+    </form>
+
+    <!-- Thông báo lỗi -->
+    <p class="error-message"
+       th:if="${loi}"
+       th:text="${loi}">
+    </p>
+
+    <!-- Bảng kết quả -->
+    <div th:if="${dsBaoCao != null}">
+
+        <h3>Kết quả báo cáo</h3>
+
+        <div class="table-wrapper">
+            <table class="report-table">
+
+                <thead>
+                <tr>
+                    <th>Mã sản phẩm</th>
+                    <th>Tên sản phẩm</th>
+                    <th>Tổng nhập</th>
+                    <th>Tổng xuất</th>
+                    <th>Điều chỉnh</th>
+                    <th>Tồn hiện tại</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="item : ${dsBaoCao}">
+                    <td th:text="${item.maSanPham}"></td>
+                    <td th:text="${item.tenSanPham}"></td>
+                    <td th:text="${#numbers.formatDecimal(item.tongNhap, 1, 'COMMA', 2, 'POINT')}"></td>
+                    <td th:text="${#numbers.formatDecimal(item.tongXuat, 1, 'COMMA', 2, 'POINT')}"></td>
+                    <td th:text="${#numbers.formatDecimal(item.tongDieuChinh, 1, 'COMMA', 2, 'POINT')}"></td>
+                    <td th:text="${#numbers.formatDecimal(item.tonHienTai, 1, 'COMMA', 2, 'POINT')}"></td>
+                </tr>
+                </tbody>
+
+            </table>
+        </div>
+
+        <p class="empty-message"
+           th:if="${#lists.isEmpty(dsBaoCao)}">
+            Không có dữ liệu nhập, xuất, tồn trong kho này.
+        </p>
+
+    </div>
+
+</div>
+
+</body>
+</html>

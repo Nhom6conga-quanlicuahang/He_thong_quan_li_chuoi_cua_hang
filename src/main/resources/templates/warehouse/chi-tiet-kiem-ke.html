@@ -1,0 +1,205 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi tiết phiếu kiểm kê</title>
+
+    <style>
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 24px;
+            background: #fff;
+            border-radius: 10px;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 9px 16px;
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .back-button:hover {
+            background: #545b62;
+        }
+
+        section {
+            margin: 20px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background: #f1f4f8;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #f9fafb;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        input {
+            padding: 9px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 9px 16px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            background: #1976d2;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .approve-button {
+            background: #2e7d32;
+        }
+
+        .reject-button {
+            background: #c62828;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a th:href="@{/warehouse}" class="back-button">
+        ← Quay lại menu quản lý kho
+    </a>
+
+    <h1>CHI TIẾT PHIẾU KIỂM KÊ</h1>
+
+    <div th:if="${thongBao}" style="color: green; margin: 10px 0;">
+        <span th:text="${thongBao}"></span>
+    </div>
+
+    <div th:if="${loi}" style="color: red; margin: 10px 0;">
+        <span th:text="${loi}"></span>
+    </div>
+
+    <section>
+        <h2>Thông tin phiếu</h2>
+
+        <p><strong>Số phiếu:</strong>
+            <span th:text="${phieuKiemKe.soPhieu}"></span>
+        </p>
+
+        <p><strong>Mã kho:</strong>
+            <span th:text="${phieuKiemKe.maKho}"></span>
+        </p>
+
+        <p><strong>Ngày kiểm kê:</strong>
+            <span th:text="${#temporals.format(phieuKiemKe.ngayKiemKe, 'dd/MM/yyyy HH:mm')}"></span>
+        </p>
+
+        <p><strong>Trạng thái:</strong>
+            <span th:text="${phieuKiemKe.trangThai}"></span>
+        </p>
+
+        <p><strong>Ghi chú:</strong>
+            <span th:text="${phieuKiemKe.ghiChu != null ? phieuKiemKe.ghiChu : 'Không có'}"></span>
+        </p>
+    </section>
+
+    <hr>
+
+    <section>
+        <h2>Kết quả kiểm kê</h2>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Mã sản phẩm</th>
+                        <th>Mã lô hàng</th>
+                        <th>Số lượng hệ thống</th>
+                        <th>Số lượng thực tế</th>
+                        <th>Chênh lệch</th>
+                        <th>Lý do</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="ct, stat : ${dsChiTiet}">
+                        <td th:text="${stat.count}"></td>
+                        <td th:text="${ct.maSanPham}"></td>
+                        <td th:text="${ct.maLoHang != null ? ct.maLoHang : 'Không có'}"></td>
+                        <td th:text="${ct.soLuongHeThong}"></td>
+                        <td th:text="${ct.soLuongThucTe}"></td>
+                        <td th:text="${ct.soLuongThucTe.subtract(ct.soLuongHeThong)}"></td>
+                        <td th:text="${ct.lyDoChenhLech != null && !ct.lyDoChenhLech.isBlank() ? ct.lyDoChenhLech : 'Không có'}"></td>
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(dsChiTiet)}">
+                        <td colspan="7">Chưa có kết quả kiểm kê.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section th:if="${phieuKiemKe.trangThai == 'CHO_DUYET'}">
+
+        <hr>
+        <h2>Xử lý phiếu kiểm kê</h2>
+
+        <form id="formXuLy" method="post">
+
+            <label>Mã nhân viên duyệt:</label>
+            <input type="text"
+                   id="maNhanVienCode"
+                   name="maNhanVienCode"
+                   required
+                   placeholder="Ví dụ: NV001">
+
+            <br><br>
+
+            <button type="submit"
+                    class="approve-button"
+                    th:formaction="@{/warehouse/kiem-ke/chi-tiet/{id}/duyet(id=${phieuKiemKe.maKiemKe})}">
+                Duyệt phiếu
+            </button>
+
+            <button type="submit"
+                    class="reject-button"
+                    th:formaction="@{/warehouse/kiem-ke/chi-tiet/{id}/tu-choi(id=${phieuKiemKe.maKiemKe})}"
+                    onclick="return confirm('Bạn có chắc chắn muốn từ chối phiếu này?')">
+                Từ chối phiếu
+            </button>
+
+        </form>
+
+    </section>
+
+</div>
+
+</body>
+</html>

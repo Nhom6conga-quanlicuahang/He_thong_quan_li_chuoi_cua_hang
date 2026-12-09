@@ -1,0 +1,452 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lập phiếu nhập kho</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            margin: 0;
+            padding: 30px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #245b45;
+        }
+
+        h3 {
+            color: #245b45;
+            margin-bottom: 18px;
+        }
+
+        .back-menu {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 9px 16px;
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .back-menu:hover {
+            background: #545b62;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #26734d;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 700px;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background: #eaf3ee;
+            color: #245b45;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #f9fafb;
+        }
+
+        .section {
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        .btn-add {
+            background: #e8f1ec;
+            color: #245b45;
+        }
+
+        .btn-add:hover {
+            background: #d5e8dc;
+        }
+
+        .btn-remove {
+            background: #ffe8e8;
+            color: #c0392b;
+        }
+
+        .btn-remove:hover {
+            background: #ffd5d5;
+        }
+
+        .btn-submit {
+            background: #26734d;
+            color: white;
+        }
+
+        .btn-submit:hover {
+            background: #1e5c3d;
+        }
+
+        .btn-back {
+            background: #ddd;
+            color: #333;
+            text-decoration: none;
+            display: inline-block;
+            padding: 10px 16px;
+            border-radius: 5px;
+            margin-top: 15px;
+        }
+
+        .btn-back:hover {
+            background: #ccc;
+        }
+
+        .message {
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+
+        .error {
+            background: #ffe8e8;
+            color: #b42318;
+        }
+
+        .note {
+            color: #666;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .section-info {
+            background: #f8fbf9;
+            border: 1px solid #d5e4da;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 700px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Quay lại menu nhân viên kho -->
+    <a th:href="@{/warehouse-staff}" class="back-menu">
+        ← Quay lại menu nhân viên kho
+    </a>
+
+    <h2>LẬP PHIẾU NHẬP KHO</h2>
+
+    <div th:if="${loi}" class="message error"
+         th:text="${loi}"></div>
+
+    <form th:action="@{/warehouse-staff/phieu-nhap/tao-moi}"
+          method="post">
+
+        <!-- 1. Thông tin phiếu nhập -->
+        <div class="section">
+            <h3>1. Thông tin phiếu nhập</h3>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Kho nhận hàng</label>
+                    <select name="maKho" id="khoSelect" required>
+                        <option value="">-- Chọn kho --</option>
+                        <option th:each="kho : ${dsKho}"
+                                th:value="${kho.maKho}"
+                                th:text="${kho.tenKho}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Nhà cung cấp</label>
+                    <select name="maNhaCungCap">
+                        <option value="">-- Chọn nhà cung cấp --</option>
+                        <option th:each="ncc : ${dsNhaCungCap}"
+                                th:value="${ncc.maNhaCungCap}"
+                                th:text="${ncc.tenNhaCungCap}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Nhân viên lập phiếu</label>
+                    <select name="maNhanVien" required>
+                        <option th:each="nv : ${dsNhanVien}"
+                                th:value="${nv.maNhanVien}"
+                                th:text="${nv.maNhanVienCode + ' - ' + nv.hoTen}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Loại nhập</label>
+                    <select name="loaiNhap" required>
+                        <option value="MUA_NCC">Nhập từ nhà cung cấp</option>
+                        <option value="DIEU_CHUYEN">Nhập điều chuyển</option>
+                        <option value="KHAC">Nhập khác</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Số chứng từ</label>
+                    <input type="text"
+                           value="Hệ thống tự động cấp khi lưu phiếu"
+                           readonly>
+                    <p class="note">
+                        Số chứng từ được tạo tự động theo định dạng PN001-2026.
+                    </p>
+                </div>
+
+                <div class="form-group">
+                    <label>Ghi chú</label>
+                    <textarea name="ghiChu" rows="3"
+                              maxlength="500"></textarea>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 2. Danh sách sản phẩm nhập -->
+        <div class="section">
+            <h3>2. Danh sách sản phẩm nhập</h3>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Sản phẩm</th>
+                            <th>Mã lô hàng</th>
+                            <th>Số lượng</th>
+                            <th>Đơn giá</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="productTable">
+
+                        <tr>
+                            <td>
+                                <select name="maSanPham"
+                                        class="product-select" required>
+                                    <option value="">-- Chọn sản phẩm --</option>
+                                    <option th:each="sp : ${dsSanPham}"
+                                            th:value="${sp.maSanPham}"
+                                            th:text="${sp.tenSanPham}">
+                                    </option>
+                                </select>
+                            </td>
+
+                            <td>
+                                <select name="maLoHang" class="lot-select">
+                                    <option value="">-- Không chọn lô --</option>
+
+                                    <option th:each="lo : ${dsLoHang}"
+                                            th:value="${lo.maLoHang}"
+                                            th:text="${lo.maLoCode}"
+                                            th:attr="data-kho=${lo.maKho},
+                                                    data-san-pham=${lo.maSanPham}">
+                                    </option>
+                                </select>
+                            </td>
+
+                            <td>
+                                <input type="number" name="soLuong"
+                                       min="0.001" step="0.001" required>
+                            </td>
+
+                            <td>
+                                <input type="number" name="donGia"
+                                       min="0" step="0.01" required>
+                            </td>
+
+                            <td>
+                                <button type="button" class="btn-remove"
+                                        onclick="xoaDong(this)">
+                                    Xóa
+                                </button>
+                            </td>
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+
+            <button type="button" class="btn-add"
+                    onclick="themDong()">
+                + Thêm sản phẩm
+            </button>
+
+            <p class="note">
+                Chọn kho và sản phẩm trước để hiển thị các lô hàng phù hợp.
+            </p>
+        </div>
+
+        <!-- 3. Hoàn tất phiếu nhập -->
+        <div class="section">
+            <h3>3. Hoàn tất phiếu nhập</h3>
+
+            <div class="section-info">
+                <p>
+                    Sau khi gửi, phiếu được lưu ở trạng thái
+                    <strong>NHAP – Chờ quản lý duyệt</strong>.
+                    Tồn kho chưa được cập nhật tại bước này.
+                </p>
+            </div>
+
+            <button type="submit" class="btn-submit">
+                Gửi phiếu nhập
+            </button>
+
+            <a th:href="@{/warehouse-staff/phieu-nhap/danh-sach}"
+               class="btn-back">
+                Quay lại danh sách
+            </a>
+        </div>
+
+    </form>
+</div>
+
+<script>
+    function locLoHang() {
+        const maKho = document.getElementById("khoSelect").value;
+
+        document.querySelectorAll("#productTable tr").forEach(row => {
+            const sanPham = row.querySelector(".product-select");
+            const loHang = row.querySelector(".lot-select");
+
+            const maSanPham = sanPham.value;
+            const giaTriCu = loHang.value;
+
+            loHang.querySelectorAll("option").forEach(option => {
+                if (option.value === "") {
+                    option.hidden = false;
+                    return;
+                }
+
+                const dungKho = option.dataset.kho === maKho;
+                const dungSanPham =
+                    option.dataset.sanPham === maSanPham;
+
+                option.hidden = !(dungKho && dungSanPham);
+            });
+
+            if (giaTriCu && loHang.selectedOptions[0]?.hidden) {
+                loHang.value = "";
+            }
+        });
+    }
+
+    document.getElementById("khoSelect")
+        .addEventListener("change", locLoHang);
+
+    document.getElementById("productTable")
+        .addEventListener("change", function(event) {
+            if (event.target.classList.contains("product-select")) {
+                locLoHang();
+            }
+        });
+
+    function themDong() {
+        const tbody = document.getElementById("productTable");
+        const dongDau = tbody.querySelector("tr");
+        const dongMoi = dongDau.cloneNode(true);
+
+        dongMoi.querySelectorAll("input").forEach(input => {
+            input.value = "";
+        });
+
+        dongMoi.querySelectorAll("select").forEach(select => {
+            select.selectedIndex = 0;
+        });
+
+        tbody.appendChild(dongMoi);
+        locLoHang();
+    }
+
+    function xoaDong(button) {
+        const tbody = document.getElementById("productTable");
+
+        if (tbody.querySelectorAll("tr").length <= 1) {
+            alert("Phiếu nhập phải có ít nhất một sản phẩm!");
+            return;
+        }
+
+        button.closest("tr").remove();
+    }
+</script>
+
+</body>
+</html>

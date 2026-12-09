@@ -1,0 +1,336 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý lô hàng</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            margin: 0;
+            padding: 30px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        h2, h3 {
+            color: #245b45;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 9px 16px;
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .back-button:hover {
+            background: #545b62;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+
+        .success {
+            background: #e5f5e9;
+            color: #24733d;
+        }
+
+        .error {
+            background: #ffe8e8;
+            color: #b42318;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1100px;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #eaf3ee;
+        }
+
+        .status {
+            padding: 5px 9px;
+            border-radius: 5px;
+            font-size: 13px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .active {
+            background: #e5f5e9;
+            color: #24733d;
+        }
+
+        .inactive {
+            background: #ffe8e8;
+            color: #b42318;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 8px 13px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .btn-update {
+            background: #26734d;
+            color: white;
+        }
+
+        .btn-update:hover {
+            background: #1e5c3d;
+        }
+
+        .btn-save {
+            background: #26734d;
+            color: white;
+        }
+
+        .btn-save:hover {
+            background: #1e5c3d;
+        }
+
+        .btn-cancel {
+            background: #777;
+            color: white;
+        }
+
+        .btn-cancel:hover {
+            background: #555;
+        }
+
+        .edit-form {
+            background: #f8fbf9;
+            border: 1px solid #cbded2;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(200px, 1fr));
+            gap: 18px;
+            margin: 20px 0;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .form-group input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 15px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a th:href="@{/warehouse}" class="back-button">
+        ← Quay lại menu quản lý kho
+    </a>
+
+    <h2>QUẢN LÝ LÔ HÀNG</h2>
+
+    <p>Theo dõi thông tin lô hàng, ngày sản xuất và hạn sử dụng.</p>
+
+    <div th:if="${thongBao}"
+         class="message success"
+         th:text="${thongBao}"></div>
+
+    <div th:if="${loi}"
+         class="message error"
+         th:text="${loi}"></div>
+
+    <!-- FORM CẬP NHẬT -->
+    <div class="edit-form" th:if="${loHangDangSua != null}">
+
+        <h3>CẬP NHẬT THÔNG TIN LÔ HÀNG</h3>
+
+        <p>
+            Mã lô hàng:
+            <strong th:text="${loHangDangSua.maLoHang}"></strong>
+        </p>
+
+        <p>
+            Mã lô:
+            <strong th:text="${loHangDangSua.maLoCode}"></strong>
+        </p>
+
+        <form th:action="@{/warehouse/lo-hang/cap-nhat/{id}(id=${loHangDangSua.maLoHang})}"
+              method="post">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Ngày sản xuất</label>
+                    <input type="date"
+                           name="ngaySanXuat"
+                           th:value="${loHangDangSua.ngaySanXuat}">
+                </div>
+
+                <div class="form-group">
+                    <label>Hạn sử dụng</label>
+                    <input type="date"
+                           name="hanSuDung"
+                           th:value="${loHangDangSua.hanSuDung}">
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-save">
+                    Lưu thay đổi
+                </button>
+
+                <a th:href="@{/warehouse/lo-hang}"
+                   class="btn btn-cancel">
+                    Hủy
+                </a>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- DANH SÁCH LÔ HÀNG -->
+    <h3>DANH SÁCH LÔ HÀNG</h3>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+            <tr>
+                <th>Mã lô hàng</th>
+                <th>Mã lô</th>
+                <th>Mã sản phẩm</th>
+                <th>Mã kho</th>
+                <th>Ngày sản xuất</th>
+                <th>Hạn sử dụng</th>
+                <th>Ngày nhập</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <tr th:each="lo : ${dsLoHang}">
+
+                <td th:text="${lo.maLoHang}"></td>
+                <td th:text="${lo.maLoCode}"></td>
+                <td th:text="${lo.maSanPham}"></td>
+                <td th:text="${lo.maKho}"></td>
+
+                <td>
+                    <span th:if="${lo.ngaySanXuat != null}"
+                          th:text="${#temporals.format(lo.ngaySanXuat, 'dd/MM/yyyy')}"></span>
+                    <span th:if="${lo.ngaySanXuat == null}">Chưa cập nhật</span>
+                </td>
+
+                <td>
+                    <span th:if="${lo.hanSuDung != null}"
+                          th:text="${#temporals.format(lo.hanSuDung, 'dd/MM/yyyy')}"></span>
+                    <span th:if="${lo.hanSuDung == null}">Chưa cập nhật</span>
+                </td>
+
+                <td th:text="${lo.ngayNhap != null ? #temporals.format(lo.ngayNhap, 'dd/MM/yyyy') : '—'}"></td>
+
+                <td>
+                    <span th:if="${lo.trangThai == 'DANG_SU_DUNG'}"
+                          class="status active">Đang sử dụng</span>
+
+                    <span th:unless="${lo.trangThai == 'DANG_SU_DUNG'}"
+                          class="status inactive"
+                          th:text="${lo.trangThai}"></span>
+                </td>
+
+                <td>
+                    <a class="btn btn-update"
+                       th:href="@{/warehouse/lo-hang(editId=${lo.maLoHang})}">
+                        Cập nhật
+                    </a>
+                </td>
+
+            </tr>
+
+            <tr th:if="${#lists.isEmpty(dsLoHang)}">
+                <td colspan="9" class="empty">
+                    Hiện chưa có lô hàng nào.
+                </td>
+            </tr>
+
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,282 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lịch sử biến động tồn kho</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+        .ban {
+            color: #1976d2;
+            font-weight: bold;
+        }
+
+        .hao-hut {
+            color: #d32f2f;
+            font-weight: bold;
+        }
+
+        .hang-hong {
+            color: #e58a00;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: 30px auto;
+            padding: 24px;
+            background: white;
+            border-radius: 10px;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 9px 16px;
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .back-button:hover {
+            background: #545b62;
+        }
+
+        .filter-form {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: end;
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .form-group select,
+        .form-group input {
+            min-width: 160px;
+            padding: 9px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 10px 18px;
+            background: #1976d2;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #125ca5;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background: #f1f4f8;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #f9fafb;
+        }
+
+        .nhap {
+            color: #16803c;
+            font-weight: bold;
+        }
+
+        .xuat {
+            color: #d32f2f;
+            font-weight: bold;
+        }
+
+        .dieu-chinh {
+            color: #e58a00;
+            font-weight: bold;
+        }
+
+        .error {
+            color: #d32f2f;
+            margin: 15px 0;
+        }
+
+        @media (max-width: 700px) {
+            .container {
+                margin: 10px;
+                padding: 15px;
+            }
+
+            .filter-form {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .form-group select,
+            .form-group input {
+                width: 100%;
+                box-sizing: border-box;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a th:href="@{/warehouse}" class="back-button">
+        ← Quay lại menu quản lý kho
+    </a>
+
+    <h2>LỊCH SỬ BIẾN ĐỘNG TỒN KHO</h2>
+
+    <!-- Bộ lọc -->
+    <form th:action="@{/warehouse/lich-su-ton-kho}"
+          method="get"
+          class="filter-form">
+
+        <div class="form-group">
+            <label>Kho hàng</label>
+            <select name="maKho" required>
+                <option value="">-- Chọn kho --</option>
+                <option th:each="kho : ${dsKho}"
+                        th:value="${kho.maKho}"
+                        th:text="${kho.tenKho}"
+                        th:selected="${maKho != null and maKho == kho.maKho}">
+                </option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Loại biến động</label>
+            <select name="loaiBienDong">
+                <option value="">Tất cả</option>
+                <option value="NHAP"
+                        th:selected="${loaiBienDong == 'NHAP'}">
+                    Nhập kho
+                </option>
+                <option value="XUAT"
+                        th:selected="${loaiBienDong == 'XUAT'}">
+                    Xuất kho
+                </option>
+                <option value="DIEU_CHINH"
+                        th:selected="${loaiBienDong == 'DIEU_CHINH'}">
+                    Điều chỉnh
+                </option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Từ ngày</label>
+            <input type="date" name="tuNgay" th:value="${tuNgay}">
+        </div>
+
+        <div class="form-group">
+            <label>Đến ngày</label>
+            <input type="date" name="denNgay" th:value="${denNgay}">
+        </div>
+
+        <button type="submit">Tìm kiếm</button>
+    </form>
+
+    <p class="error" th:if="${loi}" th:text="${loi}"></p>
+
+    <!-- Bảng lịch sử -->
+    <div th:if="${dsLichSu != null}" class="table-wrapper">
+
+        <table>
+            <thead>
+            <tr>
+                <th>Mã biến động</th>
+                <th>Mã sản phẩm</th>
+                <th>Mã lô hàng</th>
+                <th>Loại biến động</th>
+                <th>Số lượng thay đổi</th>
+                <th>Tồn sau biến động</th>
+                <th>Loại chứng từ</th>
+                <th>Mã chứng từ</th>
+                <th>Thời điểm</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="item : ${dsLichSu}">
+                <td th:text="${item.maBienDong}"></td>
+                <td th:text="${item.maSanPham}"></td>
+                <td th:text="${item.maLoHang != null ? item.maLoHang : '-'}"></td>
+
+                <td>
+                    <span th:if="${item.loaiBienDong == 'NHAP'}"
+                        class="nhap">Nhập kho</span>
+
+                    <span th:if="${item.loaiBienDong == 'XUAT'}"
+                        class="xuat">Xuất kho</span>
+
+                    <span th:if="${item.loaiBienDong == 'BAN'}"
+                        class="ban">Bán hàng</span>
+
+                    <span th:if="${item.loaiBienDong == 'HAO_HUT'}"
+                        class="hao-hut">Hao hụt</span>
+
+                    <span th:if="${item.loaiBienDong == 'HANG_HONG'}"
+                        class="hang-hong">Hàng hỏng</span>
+
+                    <span th:if="${item.loaiBienDong == 'DIEU_CHINH'}"
+                        class="dieu-chinh">Điều chỉnh</span>
+
+                    <span th:if="${item.loaiBienDong != 'NHAP'
+                        and item.loaiBienDong != 'XUAT'
+                        and item.loaiBienDong != 'BAN'
+                        and item.loaiBienDong != 'HAO_HUT'
+                        and item.loaiBienDong != 'HANG_HONG'
+                        and item.loaiBienDong != 'DIEU_CHINH'}"
+                        th:text="${item.loaiBienDong}">
+                    </span>
+                </td>
+
+                <td th:text="${item.soLuongThayDoi}"></td>
+                <td th:text="${item.tonSau}"></td>
+                <td th:text="${item.loaiChungTu}"></td>
+                <td th:text="${item.maChungTu}"></td>
+                <td th:text="${item.thoiDiem != null
+                    ? #temporals.format(item.thoiDiem, 'dd/MM/yyyy HH:mm:ss')
+                    : '-'}"></td>
+            </tr>
+            </tbody>
+        </table>
+
+        <p th:if="${#lists.isEmpty(dsLichSu)}">
+            Không tìm thấy lịch sử biến động tồn kho.
+        </p>
+
+    </div>
+
+</div>
+
+</body>
+</html>

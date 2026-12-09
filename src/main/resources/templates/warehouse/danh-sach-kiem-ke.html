@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danh sách kế hoạch kiểm kê</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            margin: 0;
+            padding: 30px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 25px;
+            background: white;
+            border-radius: 10px;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 9px 16px;
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .back-button:hover {
+            background: #545b62;
+        }
+
+        .add-button {
+            display: inline-block;
+            margin: 10px 0;
+            padding: 10px 16px;
+            background: #26734d;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .add-button:hover {
+            background: #1d593b;
+        }
+
+        h1 {
+            color: #245b45;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            min-width: 900px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background: #eaf3ee;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #f9fafb;
+        }
+
+        .detail-link {
+            color: #1976d2;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .detail-link:hover {
+            text-decoration: underline;
+        }
+
+        .empty {
+            padding: 20px;
+            color: #777;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a th:href="@{/warehouse}" class="back-button">
+        ← Quay lại menu quản lý kho
+    </a>
+
+    <h1>DANH SÁCH KẾ HOẠCH KIỂM KÊ</h1>
+
+    <p>
+        <a th:href="@{/warehouse/kiem-ke/ke-hoach}" class="add-button">
+            + Lập kế hoạch kiểm kê mới
+        </a>
+    </p>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Mã kiểm kê</th>
+                    <th>Số phiếu</th>
+                    <th>Mã kho</th>
+                    <th>Ngày kiểm kê</th>
+                    <th>Mã người tạo</th>
+                    <th>Trạng thái</th>
+                    <th>Ghi chú</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr th:each="phieu : ${dsPhieuKiemKe}">
+                    <td th:text="${phieu.maKiemKe}"></td>
+                    <td th:text="${phieu.soPhieu}"></td>
+                    <td th:text="${phieu.maKho}"></td>
+                    <td th:text="${#temporals.format(phieu.ngayKiemKe, 'dd/MM/yyyy HH:mm')}"></td>
+                    <td th:text="${phieu.maTaoBoi}"></td>
+                    <td th:text="${phieu.trangThai}"></td>
+                    <td th:text="${phieu.ghiChu}"></td>
+                    <td>
+                        <a th:href="@{/warehouse/kiem-ke/chi-tiet/{id}(id=${phieu.maKiemKe})}"
+                           class="detail-link">
+                            Xem chi tiết
+                        </a>
+                    </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(dsPhieuKiemKe)}">
+                    <td colspan="8" class="empty">
+                        Chưa có kế hoạch kiểm kê nào.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+</body>
+</html>

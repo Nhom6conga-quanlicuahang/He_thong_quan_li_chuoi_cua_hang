@@ -1,0 +1,300 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thực hiện kiểm kê</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            margin: 0;
+            padding: 30px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: auto;
+            padding: 25px;
+            background: white;
+            border-radius: 10px;
+        }
+
+        h1, h3 {
+            color: #245b45;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 9px 16px;
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .back-button:hover {
+            background: #545b62;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+
+        .success {
+            background: #e5f5e9;
+            color: #24733d;
+        }
+
+        .error {
+            background: #ffe8e8;
+            color: #b42318;
+        }
+
+        .info-section {
+            background: #f8fbf9;
+            border: 1px solid #d5e4da;
+            border-radius: 8px;
+            padding: 15px 20px;
+            margin: 20px 0;
+        }
+
+        .info-section p {
+            margin: 10px 0;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1000px;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background: #eaf3ee;
+            color: #245b45;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #f9fafb;
+        }
+
+        td input {
+            width: 100%;
+            min-width: 100px;
+            box-sizing: border-box;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 18px;
+            background: #26734d;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover:not(:disabled) {
+            background: #1e5c3d;
+        }
+
+        button:disabled {
+            background: #aaa;
+            cursor: not-allowed;
+        }
+
+        .cancel-button {
+            display: inline-block;
+            padding: 10px 18px;
+            background: #777;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .cancel-button:hover {
+            background: #555;
+        }
+
+        .empty {
+            padding: 25px;
+            color: #777;
+            text-align: center;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a th:href="@{/warehouse-staff}" class="back-button">
+        ← Quay lại menu nhân viên kho
+    </a>
+
+    <h1>THỰC HIỆN KIỂM KÊ</h1>
+
+    <!-- Thông báo -->
+    <div th:if="${thongBao}"
+         class="message success">
+        <span th:text="${thongBao}"></span>
+    </div>
+
+    <div th:if="${loi}"
+         class="message error">
+        <span th:text="${loi}"></span>
+    </div>
+
+    <!-- Thông tin phiếu kiểm kê -->
+    <div class="info-section">
+
+        <h3>THÔNG TIN PHIẾU KIỂM KÊ</h3>
+
+        <p>
+            <strong>Mã phiếu:</strong>
+            <span th:text="${phieuKiemKe.soPhieu}"></span>
+        </p>
+
+        <p>
+            <strong>Mã kho:</strong>
+            <span th:text="${phieuKiemKe.maKho}"></span>
+        </p>
+
+        <p>
+            <strong>Ngày kiểm kê:</strong>
+            <span th:text="${#temporals.format(phieuKiemKe.ngayKiemKe, 'dd/MM/yyyy HH:mm')}"></span>
+        </p>
+
+        <p>
+            <strong>Ghi chú:</strong>
+            <span th:text="${phieuKiemKe.ghiChu}"></span>
+        </p>
+
+    </div>
+
+    <hr>
+
+    <h3>DANH SÁCH SẢN PHẨM CẦN KIỂM KÊ</h3>
+
+    <form th:action="@{/warehouse-staff/kiem-ke/chi-tiet/{id}/ket-qua(id=${phieuKiemKe.maKiemKe})}"
+          method="post">
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Mã sản phẩm</th>
+                        <th>Tên sản phẩm</th>
+                        <th>Mã lô hàng</th>
+                        <th>Số lượng hệ thống</th>
+                        <th>Số lượng thực tế</th>
+                        <th>Lý do chênh lệch</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="sp, stat : ${dsSanPham}">
+                        <td th:text="${stat.count}"></td>
+
+                        <td>
+                            <span th:text="${sp[1]}"></span>
+                            <input type="hidden"
+                                   name="maSanPham"
+                                   th:value="${sp[1]}">
+                        </td>
+
+                        <td th:text="${sp[2]}"></td>
+
+                        <td>
+                            <span th:text="${sp[4] != null ? sp[4] : 'Không có mã lô'}"></span>
+                            <input type="hidden"
+                                   name="maLoHang"
+                                   th:value="${sp[3] != null ? sp[3] : ''}">
+                        </td>
+
+                        <td th:text="${sp[5]}"></td>
+
+                        <td>
+                            <input type="number"
+                                   name="soLuongThucTe"
+                                   min="0"
+                                   step="0.001"
+                                   required>
+                        </td>
+
+                        <td>
+                            <input type="text"
+                                   name="lyDoChenhLech"
+                                   placeholder="Nhập lý do nếu có">
+                        </td>
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(dsSanPham)}">
+                        <td colspan="7" class="empty">
+                            Kho hiện chưa có sản phẩm tồn kho.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+        <div class="actions">
+
+            <button type="submit"
+                    th:disabled="${#lists.isEmpty(dsSanPham)}">
+                Gửi kết quả kiểm kê
+            </button>
+
+            <a th:href="@{/warehouse-staff/kiem-ke/ke-hoach}"
+               class="cancel-button">
+                Quay lại danh sách
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+</body>
+</html>

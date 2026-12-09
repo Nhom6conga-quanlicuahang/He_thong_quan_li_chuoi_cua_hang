@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kế hoạch kiểm kê - Nhân viên kho</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            margin: 0;
+            padding: 30px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 25px;
+            background: white;
+            border-radius: 10px;
+        }
+
+        h1 {
+            color: #245b45;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 9px 16px;
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .back-button:hover {
+            background: #545b62;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background: #eaf3ee;
+            color: #245b45;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #f9fafb;
+        }
+
+        .action-link {
+            display: inline-block;
+            padding: 8px 12px;
+            background: #26734d;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .action-link:hover {
+            background: #1e5c3d;
+        }
+
+        .empty {
+            padding: 25px;
+            color: #777;
+            text-align: center;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a th:href="@{/warehouse-staff}" class="back-button">
+        ← Quay lại menu nhân viên kho
+    </a>
+
+    <h1>DANH SÁCH KẾ HOẠCH KIỂM KÊ</h1>
+
+    <p class="description">
+        Danh sách các kế hoạch đang chờ nhân viên kho thực hiện.
+    </p>
+
+    <div class="table-wrapper">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Mã phiếu</th>
+                    <th>Mã kho</th>
+                    <th>Ngày kiểm kê</th>
+                    <th>Ghi chú</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr th:each="phieu, stat : ${dsKeHoach}">
+                    <td th:text="${stat.count}"></td>
+                    <td th:text="${phieu.soPhieu}"></td>
+                    <td th:text="${phieu.maKho}"></td>
+                    <td th:text="${#temporals.format(phieu.ngayKiemKe, 'dd/MM/yyyy HH:mm')}"></td>
+                    <td th:text="${phieu.ghiChu}"></td>
+                    <td th:text="${phieu.trangThai}"></td>
+                    <td>
+                        <a th:href="@{/warehouse-staff/kiem-ke/chi-tiet/{id}(id=${phieu.maKiemKe})}"
+                           class="action-link">
+                            Thực hiện kiểm kê
+                        </a>
+                    </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(dsKeHoach)}">
+                    <td colspan="7" class="empty">
+                        Hiện chưa có kế hoạch kiểm kê nào.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>

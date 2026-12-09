@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý kho</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6f9;
+            padding: 30px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #245c43;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #777;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section h2 {
+            font-size: 19px;
+            margin-bottom: 15px;
+            color: #245c43;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 18px;
+        }
+
+        .menu-item {
+            display: block;
+            padding: 22px;
+            background: white;
+            border-radius: 10px;
+            text-decoration: none;
+            color: #333;
+            border: 1px solid #e5e5e5;
+            transition: 0.2s;
+        }
+
+        .menu-item:hover {
+            transform: translateY(-3px);
+            border-color: #39845e;
+            box-shadow: 0 4px 12px #00000012;
+        }
+
+        .menu-item h3 {
+            color: #245c43;
+            font-size: 17px;
+            margin-bottom: 9px;
+        }
+
+        .menu-item p {
+            font-size: 14px;
+            color: #777;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="header">
+        <h1>QUẢN LÝ KHO</h1>
+        <p>Quản lý và giám sát hoạt động kho hàng của hệ thống.</p>
+    </div>
+
+    <div class="section">
+        <h2>1. Quản lý tồn kho</h2>
+
+        <div class="menu-grid">
+            <a th:href="@{/warehouse/ton-kho}" class="menu-item">
+                <h3>Quản lý tồn kho</h3>
+                <p>Theo dõi số lượng hàng hóa hiện có tại các kho.</p>
+            </a>
+
+            <a th:href="@{/warehouse/ton-kho/canh-bao}" class="menu-item">
+                <h3>Cảnh báo tồn kho</h3>
+                <p>Theo dõi các sản phẩm dưới ngưỡng tồn kho tối thiểu.</p>
+            </a>
+
+            <a th:href="@{/warehouse/ton-kho/sap-het-han}" class="menu-item">
+                <h3>Cảnh báo hạn sử dụng</h3>
+                <p>Kiểm tra các sản phẩm sắp hết hạn hoặc cần xử lý.</p>
+            </a>
+
+            <a th:href="@{/warehouse/lo-hang}" class="menu-item">
+                <h3>Quản lý lô hàng</h3>
+                <p>Theo dõi và cập nhật thông tin các lô hàng.</p>
+            </a>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>2. Kiểm kê kho</h2>
+
+        <div class="menu-grid">
+            <a th:href="@{/warehouse/kiem-ke/ke-hoach}" class="menu-item">
+                <h3>Lập kế hoạch kiểm kê</h3>
+                <p>Tạo kế hoạch kiểm kê hàng hóa tại các kho.</p>
+            </a>
+
+            <a th:href="@{/warehouse/kiem-ke/danh-sach}" class="menu-item">
+                <h3>Danh sách kiểm kê</h3>
+                <p>Theo dõi các kế hoạch và phiếu kiểm kê.</p>
+            </a>
+
+            <a th:href="@{/warehouse/kiem-ke/cho-duyet}" class="menu-item">
+                <h3>Duyệt kết quả kiểm kê</h3>
+                <p>Xem xét và phê duyệt kết quả kiểm kê từ nhân viên.</p>
+            </a>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>3. Phê duyệt phiếu kho</h2>
+
+        <div class="menu-grid">
+            <a th:href="@{/warehouse/phieu-nhap/cho-duyet}" class="menu-item">
+                <h3>Duyệt phiếu nhập</h3>
+                <p>Xem xét và phê duyệt các phiếu nhập kho.</p>
+            </a>
+
+            <a th:href="@{/warehouse/phieu-xuat/cho-duyet}" class="menu-item">
+                <h3>Duyệt phiếu xuất</h3>
+                <p>Xem xét và phê duyệt các phiếu xuất kho.</p>
+            </a>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>4. Báo cáo và lịch sử</h2>
+
+        <div class="menu-grid">
+            <a th:href="@{/warehouse/bao-cao/nhap-xuat-ton}" class="menu-item">
+                <h3>Báo cáo nhập - xuất - tồn</h3>
+                <p>Tổng hợp tình hình nhập, xuất và tồn kho.</p>
+            </a>
+
+            <a th:href="@{/warehouse/lich-su-ton-kho}" class="menu-item">
+                <h3>Lịch sử biến động tồn kho</h3>
+                <p>Tra cứu lịch sử nhập, xuất và điều chỉnh hàng hóa.</p>
+            </a>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

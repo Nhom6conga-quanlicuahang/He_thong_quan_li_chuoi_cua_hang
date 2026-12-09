@@ -1,0 +1,954 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lập phiếu xuất kho</title>
+
+    <script src="https://unpkg.com/html5-qrcode"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            margin: 0;
+            padding: 30px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        h2 {
+            color: #245b45;
+            margin-top: 0;
+        }
+
+        h3 {
+            color: #245b45;
+            margin-bottom: 18px;
+        }
+
+        .back-menu {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 9px 16px;
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .back-menu:hover {
+            background: #545b62;
+        }
+
+        .section {
+            margin-top: 25px;
+            padding: 20px;
+            background: #fafcfb;
+            border: 1px solid #e1e9e3;
+            border-radius: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-family: Arial, sans-serif;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #26734d;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        .message {
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+
+        .success {
+            background: #e5f5e9;
+            color: #24733d;
+        }
+
+        .error {
+            background: #ffe8e8;
+            color: #b42318;
+        }
+
+        .warning {
+            display: none;
+            color: #946200;
+            background: #fff8e6;
+            border: 1px solid #f1d58a;
+            border-radius: 5px;
+            padding: 12px;
+            margin: 15px 0;
+        }
+
+        .note {
+            color: #666;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .scan-area {
+            background: #f8fbf9;
+            padding: 18px;
+            border-radius: 8px;
+            border: 1px dashed #9bbba5;
+        }
+
+        .scan-input {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .scan-input input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .scan-input button {
+            margin-top: 0;
+        }
+
+        #khungCamera {
+            width: 100%;
+            max-width: 450px;
+            margin-top: 15px;
+        }
+
+        #trangThaiCamera {
+            color: #666;
+            font-size: 14px;
+        }
+
+        #ketQuaQuetMaVach {
+            margin-top: 10px;
+            padding: 12px;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .san-pham {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 18px;
+            margin-bottom: 15px;
+        }
+
+        .san-pham hr {
+            border: none;
+            border-top: 1px solid #eee;
+            margin-top: 18px;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 15px;
+        }
+
+        .btn-primary {
+            background: #26734d;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1e5c3d;
+        }
+
+        .btn-secondary {
+            background: #e8f1ec;
+            color: #245b45;
+        }
+
+        .btn-secondary:hover {
+            background: #d5e8dc;
+        }
+
+        .btn-danger {
+            background: #ffe8e8;
+            color: #c0392b;
+        }
+
+        .btn-danger:hover {
+            background: #ffd5d5;
+        }
+
+        .btn-camera {
+            background: #e8eef8;
+            color: #315a91;
+        }
+
+        .btn-camera:hover {
+            background: #d8e4f5;
+        }
+
+        .btn-submit {
+            background: #26734d;
+            color: white;
+            font-weight: bold;
+            padding: 12px 22px;
+        }
+
+        .btn-submit:hover {
+            background: #1e5c3d;
+        }
+
+        .btn-back {
+            background: #ddd;
+            color: #333;
+            text-decoration: none;
+            display: inline-block;
+            padding: 12px 18px;
+            border-radius: 5px;
+            margin-top: 15px;
+        }
+
+        .btn-back:hover {
+            background: #ccc;
+        }
+
+        .form-actions {
+            margin-top: 25px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 15px;
+            }
+
+            .product-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .scan-input {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a th:href="@{/warehouse-staff}" class="back-menu">
+        ← Quay lại menu nhân viên kho
+    </a>
+
+    <h2 id="tieuDe">LẬP PHIẾU XUẤT KHO</h2>
+
+    <p th:if="${thongBao}" th:text="${thongBao}"
+       class="message success"></p>
+
+    <p th:if="${loi}" th:text="${loi}"
+       class="message error"></p>
+
+    <form th:action="@{/warehouse-staff/phieu-xuat/tao-moi}"
+          method="post">
+
+        <!-- 1. Thông tin phiếu xuất -->
+        <div class="section">
+
+            <h3>1. Thông tin phiếu xuất</h3>
+
+            <div class="form-group">
+                <label>Kho xuất:</label>
+                <select name="maKho" id="maKho" required>
+                    <option value="">-- Chọn kho --</option>
+                    <option th:each="kho : ${dsKho}"
+                            th:value="${kho.maKho}"
+                            th:text="${kho.tenKho}">
+                    </option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Nhân viên lập phiếu:</label>
+                <select name="maNhanVien" required>
+                    <option value="">-- Chọn nhân viên --</option>
+                    <option th:each="nv : ${dsNhanVien}"
+                            th:value="${nv.maNhanVien}"
+                            th:text="${nv.maNhanVien + ' - ' + nv.hoTen}">
+                    </option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Loại xuất:</label>
+                <select name="loaiXuat" id="loaiXuat" required>
+                    <option value="">-- Chọn loại xuất --</option>
+                    <option value="BAN_HANG">Bán hàng</option>
+                    <option value="DIEU_CHUYEN">Điều chuyển</option>
+                    <option value="HANG_HONG">Hàng hỏng</option>
+                    <option value="HET_HAN">Hết hạn</option>
+                    <option value="KHAC">Khác</option>
+                </select>
+            </div>
+
+            <div id="thongTinLoaiXuat" class="warning">
+                <p>
+                    Phiếu ghi nhận hàng hỏng sẽ được gửi đến quản lý để duyệt.
+                    Tồn kho chỉ được cập nhật sau khi phiếu được duyệt.
+                </p>
+            </div>
+
+            <div class="form-group">
+                <label id="nhanLyDo">Lý do xuất:</label>
+                <textarea id="lyDo" name="lyDo" maxlength="500"
+                          placeholder="Nhập lý do xuất kho"
+                          rows="3"></textarea>
+            </div>
+
+        </div>
+
+        <!-- 2. Quét mã vạch -->
+        <div class="section">
+
+            <h3>2. QUÉT MÃ VẠCH SẢN PHẨM</h3>
+
+            <p>
+                Chọn kho xuất trước, sau đó dùng máy quét mã vạch
+                hoặc nhập mã sản phẩm vào ô bên dưới.
+            </p>
+
+            <div class="scan-area">
+
+                <div class="scan-input">
+                    <input type="text"
+                           id="maVach"
+                           placeholder="Quét hoặc nhập mã vạch sản phẩm"
+                           autocomplete="off">
+
+                    <button type="button"
+                            class="btn-primary"
+                            onclick="traCuuMaVach()">
+                        Tra cứu sản phẩm
+                    </button>
+
+                    <button type="button"
+                            class="btn-camera"
+                            onclick="batCamera()">
+                        📷 Quét bằng camera
+                    </button>
+
+                    <button type="button"
+                            class="btn-danger"
+                            onclick="tatCamera()">
+                        Tắt camera
+                    </button>
+                </div>
+
+                <div id="khungCamera"></div>
+
+                <p id="trangThaiCamera"></p>
+
+                <div id="ketQuaQuetMaVach"></div>
+
+            </div>
+
+        </div>
+
+        <!-- 3. Danh sách sản phẩm xuất -->
+        <div class="section">
+
+            <h3 id="tieuDeSanPham">3. Danh sách sản phẩm xuất</h3>
+
+            <div id="danhSachSanPham">
+
+                <div class="san-pham">
+
+                    <div class="product-grid">
+
+                        <div class="form-group">
+                            <label>Sản phẩm:</label>
+                            <select name="maSanPham"
+                                    class="chon-san-pham"
+                                    required disabled>
+                                <option value="">-- Chọn kho trước --</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Lô hàng:</label>
+                            <select name="maLoHang" class="chon-lo-hang">
+                                <option value="">-- Chọn sản phẩm trước --</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Số lượng tồn:</label>
+                            <span class="so-luong-ton">--</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Số lượng:</label>
+                            <input type="number" name="soLuong"
+                                   min="0.001" step="0.001" required>
+                        </div>
+
+                    </div>
+
+                    <button type="button"
+                            class="btn-danger"
+                            onclick="xoaSanPham(this)">
+                        Xóa sản phẩm
+                    </button>
+
+                    <hr>
+                </div>
+
+            </div>
+
+            <button type="button"
+                    class="btn-secondary"
+                    onclick="themSanPham()">
+                + Thêm sản phẩm
+            </button>
+
+        </div>
+
+        <!-- 4. Hoàn tất -->
+        <div class="section">
+
+            <h3>4. Hoàn tất phiếu xuất</h3>
+
+            <p>
+                Sau khi lập phiếu, phiếu sẽ được gửi đến quản lý
+                để kiểm tra và duyệt. Tồn kho chỉ được cập nhật
+                sau khi phiếu được duyệt.
+            </p>
+
+            <div class="form-actions">
+
+                <button type="submit"
+                        id="nutGui"
+                        class="btn-submit">
+                    Lập phiếu xuất
+                </button>
+
+                <a th:href="@{/warehouse-staff/phieu-xuat/danh-sach}"
+                   class="btn-back">
+                    Quay lại danh sách phiếu xuất
+                </a>
+
+            </div>
+
+        </div>
+
+    </form>
+</div>
+
+<script>
+let dsTonKho = [];
+
+const maKhoSelect = document.getElementById("maKho");
+const danhSach = document.getElementById("danhSachSanPham");
+const loaiXuatSelect = document.getElementById("loaiXuat");
+const lyDoInput = document.getElementById("lyDo");
+const maVachInput = document.getElementById("maVach");
+const ketQuaQuet = document.getElementById("ketQuaQuetMaVach");
+
+// Thay đổi giao diện theo loại xuất
+loaiXuatSelect.addEventListener("change", function () {
+
+    const laHangHong = this.value === "HANG_HONG";
+
+    document.getElementById("tieuDe").textContent =
+        laHangHong ? "GHI NHẬN HÀNG HỎNG" : "LẬP PHIẾU XUẤT KHO";
+
+    document.getElementById("tieuDeSanPham").textContent =
+        laHangHong
+            ? "3. Danh sách sản phẩm hỏng"
+            : "3. Danh sách sản phẩm xuất";
+
+    document.getElementById("nhanLyDo").textContent =
+        laHangHong ? "Lý do hàng hỏng:" : "Lý do xuất:";
+
+    lyDoInput.placeholder = laHangHong
+        ? "Nhập nguyên nhân hàng hóa bị hỏng"
+        : "Nhập lý do xuất kho";
+
+    lyDoInput.required = laHangHong;
+
+    document.getElementById("thongTinLoaiXuat").style.display =
+        laHangHong ? "block" : "none";
+
+    document.getElementById("nutGui").textContent =
+        laHangHong ? "Gửi ghi nhận hàng hỏng" : "Lập phiếu xuất";
+});
+
+// Khi chọn kho
+maKhoSelect.addEventListener("change", async function () {
+
+    const maKho = this.value;
+
+    dsTonKho = [];
+
+    ketQuaQuet.style.display = "none";
+
+    document.querySelectorAll(".san-pham").forEach(dong => {
+
+        const sanPham = dong.querySelector(".chon-san-pham");
+        const loHang = dong.querySelector(".chon-lo-hang");
+
+        sanPham.innerHTML =
+            '<option value="">-- Đang tải sản phẩm --</option>';
+
+        sanPham.disabled = true;
+
+        loHang.innerHTML =
+            '<option value="">-- Chọn sản phẩm trước --</option>';
+
+        dong.querySelector(".so-luong-ton").textContent = "--";
+    });
+
+    if (!maKho) {
+
+        document.querySelectorAll(".chon-san-pham").forEach(select => {
+            select.innerHTML =
+                '<option value="">-- Chọn kho trước --</option>';
+        });
+
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            `/warehouse-staff/phieu-xuat/ton-kho/${maKho}`
+        );
+
+        if (!response.ok) {
+            throw new Error("Không thể tải tồn kho!");
+        }
+
+        dsTonKho = await response.json();
+
+        capNhatTatCaSanPham();
+
+    } catch (error) {
+
+        alert("Lỗi khi tải danh sách tồn kho!");
+        console.error(error);
+    }
+});
+
+// Cập nhật danh sách sản phẩm cho tất cả các dòng
+function capNhatTatCaSanPham() {
+
+    document.querySelectorAll(".san-pham").forEach(dong => {
+
+        const select = dong.querySelector(".chon-san-pham");
+        const sanPhamCu = select.value;
+
+        const danhSachSP = [
+            ...new Map(
+                dsTonKho.map(item => [
+                    item.maSanPham,
+                    item
+                ])
+            ).values()
+        ];
+
+        select.innerHTML =
+            '<option value="">-- Chọn sản phẩm --</option>';
+
+        danhSachSP.forEach(sp => {
+
+            const option = document.createElement("option");
+
+            option.value = sp.maSanPham;
+            option.textContent =
+                sp.maSanPham + " - " + sp.tenSanPham;
+
+            select.appendChild(option);
+        });
+
+        select.disabled = danhSachSP.length === 0;
+
+        if (danhSachSP.length === 0) {
+
+            select.innerHTML =
+                '<option value="">-- Kho chưa có sản phẩm tồn --</option>';
+        }
+
+        if (sanPhamCu) {
+            select.value = sanPhamCu;
+            capNhatLoHang(select);
+        }
+    });
+}
+
+// Khi chọn sản phẩm hoặc lô hàng
+document.addEventListener("change", function (event) {
+
+    if (event.target.classList.contains("chon-san-pham")) {
+        capNhatLoHang(event.target);
+    }
+
+    if (event.target.classList.contains("chon-lo-hang")) {
+        capNhatSoLuongTon(event.target);
+    }
+});
+
+// Lọc lô hàng theo kho và sản phẩm
+function capNhatLoHang(selectSanPham) {
+
+    const dong = selectSanPham.closest(".san-pham");
+    const maSanPham = selectSanPham.value;
+    const selectLo = dong.querySelector(".chon-lo-hang");
+
+    selectLo.innerHTML =
+        '<option value="">-- Chọn lô hàng --</option>';
+
+    dong.querySelector(".so-luong-ton").textContent = "--";
+
+    if (!maSanPham) return;
+
+    const dsLo = dsTonKho.filter(item =>
+        String(item.maSanPham) === String(maSanPham)
+    );
+
+    dsLo.forEach(lo => {
+
+        const option = document.createElement("option");
+
+        option.value = lo.maLoHang ?? "";
+
+        option.textContent = lo.maLoCode
+            ? lo.maLoCode + " - Tồn: " + lo.soLuongTon
+            : "Không xác định lô - Tồn: " + lo.soLuongTon;
+
+        option.dataset.soLuongTon = lo.soLuongTon;
+
+        selectLo.appendChild(option);
+    });
+
+    // Sản phẩm không quản lý theo lô
+    if (dsLo.length === 1 && dsLo[0].maLoHang == null) {
+        selectLo.selectedIndex = 1;
+        capNhatSoLuongTon(selectLo);
+    }
+}
+
+// Hiển thị số lượng tồn
+function capNhatSoLuongTon(selectLo) {
+
+    const dong = selectLo.closest(".san-pham");
+    const option = selectLo.selectedOptions[0];
+
+    dong.querySelector(".so-luong-ton").textContent =
+        option && option.dataset.soLuongTon
+            ? option.dataset.soLuongTon
+            : "--";
+}
+
+// Thêm dòng sản phẩm
+function themSanPham() {
+
+    const dongDau = danhSach.querySelector(".san-pham");
+    const dongMoi = dongDau.cloneNode(true);
+
+    dongMoi.querySelector(".chon-san-pham").value = "";
+
+    dongMoi.querySelector(".chon-lo-hang").innerHTML =
+        '<option value="">-- Chọn sản phẩm trước --</option>';
+
+    dongMoi.querySelector(".so-luong-ton").textContent = "--";
+
+    dongMoi.querySelector("input[name='soLuong']").value = "";
+
+    danhSach.appendChild(dongMoi);
+
+    if (maKhoSelect.value) {
+        capNhatTatCaSanPham();
+    }
+}
+
+// Xóa dòng sản phẩm
+function xoaSanPham(button) {
+
+    if (danhSach.querySelectorAll(".san-pham").length > 1) {
+        button.closest(".san-pham").remove();
+    } else {
+        alert("Phiếu phải có ít nhất một sản phẩm!");
+    }
+}
+
+// Hiển thị thông tin sản phẩm tìm được
+function hienThiThongTinSanPham(sp) {
+
+    ketQuaQuet.style.display = "block";
+    ketQuaQuet.style.border = "1px solid #198754";
+    ketQuaQuet.style.backgroundColor = "#f0fff4";
+
+    ketQuaQuet.innerHTML = `
+        <strong>Tìm thấy sản phẩm!</strong>
+        <p>Mã sản phẩm: ${sp.maSanPham ?? ""}</p>
+        <p>Mã vạch: ${sp.maVach ?? ""}</p>
+        <p>Tên sản phẩm: ${sp.tenSanPham ?? ""}</p>
+        <p>Trạng thái: ${sp.trangThai ?? ""}</p>
+        <p>Quản lý theo lô: ${sp.quanLyLo ? "Có" : "Không"}</p>
+        <p>Theo dõi hạn sử dụng:
+            ${sp.theoDoiHanSuDung ? "Có" : "Không"}
+        </p>
+    `;
+}
+
+// Tra cứu mã vạch
+async function traCuuMaVach() {
+
+    const maVach = maVachInput.value.trim();
+
+    if (!maVach) {
+        alert("Vui lòng quét hoặc nhập mã vạch!");
+        maVachInput.focus();
+        return;
+    }
+
+    if (!maKhoSelect.value) {
+        alert("Vui lòng chọn kho xuất trước!");
+        maKhoSelect.focus();
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            `/warehouse-staff/quet-ma-vach?maVach=${encodeURIComponent(maVach)}`
+        );
+
+        const sp = await response.json();
+
+        if (!response.ok || !sp.success) {
+
+            ketQuaQuet.style.display = "block";
+            ketQuaQuet.style.border = "1px solid red";
+            ketQuaQuet.style.backgroundColor = "#fff5f5";
+
+            ketQuaQuet.textContent =
+                sp.message || "Không tìm thấy sản phẩm.";
+
+            return;
+        }
+
+        hienThiThongTinSanPham(sp);
+
+        // Kiểm tra sản phẩm có tồn tại trong kho đã chọn không
+        const sanPhamTrongKho = dsTonKho.filter(item =>
+            String(item.maSanPham) === String(sp.maSanPham)
+        );
+
+        if (sanPhamTrongKho.length === 0) {
+
+            ketQuaQuet.innerHTML += `
+                <p style="color: red;">
+                    Sản phẩm chưa có số lượng tồn trong kho đã chọn,
+                    không thể thêm vào phiếu xuất.
+                </p>
+            `;
+
+            return;
+        }
+
+        // Tìm dòng sản phẩm còn trống
+        let dong = [...danhSach.querySelectorAll(".san-pham")]
+            .find(item =>
+                !item.querySelector(".chon-san-pham").value
+            );
+
+        // Nếu không còn dòng trống thì tự thêm dòng mới
+        if (!dong) {
+            themSanPham();
+
+            dong = [...danhSach.querySelectorAll(".san-pham")].at(-1);
+        }
+
+        const selectSanPham = dong.querySelector(".chon-san-pham");
+
+        selectSanPham.value = sp.maSanPham;
+
+        // Cập nhật danh sách lô hàng
+        capNhatLoHang(selectSanPham);
+
+        // Nếu chỉ có một lô thì tự chọn
+        if (sanPhamTrongKho.length === 1) {
+
+            const selectLo = dong.querySelector(".chon-lo-hang");
+
+            if (selectLo.options.length > 1) {
+                selectLo.selectedIndex = 1;
+                capNhatSoLuongTon(selectLo);
+            }
+        }
+
+        // Đưa con trỏ đến ô số lượng
+        dong.querySelector("input[name='soLuong']").focus();
+
+        // Xóa mã vừa quét để tiếp tục quét sản phẩm khác
+        maVachInput.value = "";
+
+    } catch (error) {
+
+        console.error(error);
+        alert("Không thể tra cứu mã vạch. Vui lòng thử lại!");
+    }
+}
+
+// Máy quét USB thường gửi Enter sau khi đọc mã
+maVachInput.addEventListener("keydown", function(event) {
+
+    if (event.key === "Enter") {
+        event.preventDefault();
+        traCuuMaVach();
+    }
+});
+
+// Tự động focus vào ô mã vạch khi mở trang
+window.addEventListener("load", function() {
+    maVachInput.focus();
+});
+
+
+let boQuetCamera = null;
+
+// Bật camera
+async function batCamera() {
+
+    if (typeof Html5Qrcode === "undefined") {
+        alert("Không tải được thư viện quét mã vạch!");
+        return;
+    }
+
+    if (boQuetCamera) {
+        return;
+    }
+
+    const trangThai = document.getElementById("trangThaiCamera");
+
+    try {
+
+        boQuetCamera = new Html5Qrcode("khungCamera");
+
+        trangThai.textContent = "Đang khởi động camera...";
+
+        await boQuetCamera.start(
+            { facingMode: "environment" },
+            {
+                fps: 10,
+                qrbox: { width: 250, height: 150 },
+                formatsToSupport: [
+                    Html5QrcodeSupportedFormats.EAN_13,
+                    Html5QrcodeSupportedFormats.EAN_8,
+                    Html5QrcodeSupportedFormats.UPC_A,
+                    Html5QrcodeSupportedFormats.UPC_E,
+                    Html5QrcodeSupportedFormats.CODE_128,
+                    Html5QrcodeSupportedFormats.CODE_39,
+                    Html5QrcodeSupportedFormats.ITF
+                ]
+            },
+            async (maVach) => {
+
+                // Nhận được mã vạch
+                maVachInput.value = maVach;
+
+                trangThai.textContent =
+                    "Đã nhận diện mã vạch: " + maVach;
+
+                await tatCamera();
+
+                // Tự động tra cứu sản phẩm
+                await traCuuMaVach();
+
+            },
+            () => {}
+        );
+
+        trangThai.textContent =
+            "Đưa mã vạch vào giữa khung hình camera.";
+
+    } catch (error) {
+
+        console.error(error);
+
+        trangThai.textContent =
+            "Không thể mở camera. Hãy kiểm tra quyền truy cập camera.";
+
+        boQuetCamera = null;
+    }
+}
+
+// Tắt camera
+async function tatCamera() {
+
+    if (boQuetCamera) {
+
+        try {
+            await boQuetCamera.stop();
+            boQuetCamera.clear();
+
+        } catch (error) {
+            console.error("Lỗi khi tắt camera:", error);
+        }
+
+        boQuetCamera = null;
+    }
+
+    document.getElementById("trangThaiCamera").textContent =
+        "Camera đã tắt.";
+}
+
+</script>
+
+</body>
+</html>

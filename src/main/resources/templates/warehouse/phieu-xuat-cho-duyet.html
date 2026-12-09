@@ -1,0 +1,258 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phiếu xuất chờ duyệt</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            margin: 0;
+            padding: 30px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        h2 {
+            color: #245b45;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 9px 16px;
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .back-button:hover {
+            background: #545b62;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+
+        .success {
+            background: #e5f5e9;
+            color: #24733d;
+        }
+
+        .error {
+            background: #ffe8e8;
+            color: #b42318;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1200px;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #eaf3ee;
+        }
+
+        .status {
+            background: #fff2cc;
+            color: #946200;
+            padding: 5px 9px;
+            border-radius: 5px;
+            font-size: 13px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .btn {
+            padding: 7px 11px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            color: white;
+            margin: 2px;
+        }
+
+        .btn-approve {
+            background: #26734d;
+        }
+
+        .btn-approve:hover {
+            background: #1d593b;
+        }
+
+        .btn-reject {
+            background: #c0392b;
+        }
+
+        .btn-reject:hover {
+            background: #962d22;
+        }
+
+        .btn-detail {
+            color: #245b45;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .btn-detail:hover {
+            text-decoration: underline;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a th:href="@{/warehouse}" class="back-button">
+        ← Quay lại menu quản lý kho
+    </a>
+
+    <h2>DANH SÁCH PHIẾU XUẤT CHỜ DUYỆT</h2>
+
+    <div th:if="${thongBao}"
+         class="message success"
+         th:text="${thongBao}"></div>
+
+    <div th:if="${loi}"
+         class="message error"
+         th:text="${loi}"></div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+            <tr>
+                <th>Mã phiếu</th>
+                <th>Số chứng từ</th>
+                <th>Tên kho</th>
+                <th>Nhân viên xuất</th>
+                <th>Ngày xuất</th>
+                <th>Loại xuất</th>
+                <th>Lý do</th>
+                <th>Trạng thái</th>
+                <th>Chi tiết</th>
+                <th>Thao tác</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <tr th:each="phieu : ${dsPhieuXuat}">
+
+                <td th:text="${phieu.maPhieuXuat}"></td>
+
+                <td th:text="${phieu.soChungTu}"></td>
+
+                <td th:text="${phieu.tenKho}"></td>
+
+                <td th:text="${phieu.tenNhanVien}"></td>
+
+                <td th:text="${#temporals.format(phieu.ngayXuat, 'dd/MM/yyyy HH:mm:ss')}"></td>
+
+                <td th:switch="${phieu.loaiXuat}">
+                    <span th:case="'BAN_HANG'">Bán hàng</span>
+                    <span th:case="'DIEU_CHUYEN'">Điều chuyển</span>
+                    <span th:case="'HANG_HONG'"
+                          style="color: #c0392b; font-weight: bold;">
+                        Hàng hỏng
+                    </span>
+                    <span th:case="'HET_HAN'"
+                          style="color: #d35400; font-weight: bold;">
+                        Hết hạn
+                    </span>
+                    <span th:case="'KHAC'">Xuất khác</span>
+                    <span th:case="*" th:text="${phieu.loaiXuat}"></span>
+                </td>
+
+                <td th:text="${phieu.lyDo != null ? phieu.lyDo : 'Không có'}"></td>
+
+                <td>
+                    <span class="status">Chờ quản lý duyệt</span>
+                </td>
+
+                <td>
+                    <a class="btn-detail"
+                       th:href="@{/warehouse/phieu-xuat/chi-tiet/{id}(id=${phieu.maPhieuXuat})}">
+                        Xem chi tiết
+                    </a>
+                </td>
+
+                <td>
+                    <form th:action="@{/warehouse/phieu-xuat/duyet/{id}(id=${phieu.maPhieuXuat})}"
+                          method="post"
+                          style="display:inline"
+                          onsubmit="return confirm('Bạn chắc chắn muốn duyệt phiếu xuất này?')">
+
+                        <button type="submit" class="btn btn-approve">
+                            Duyệt
+                        </button>
+                    </form>
+
+                    <form th:action="@{/warehouse/phieu-xuat/tu-choi/{id}(id=${phieu.maPhieuXuat})}"
+                          method="post"
+                          style="display:inline"
+                          onsubmit="return confirm('Bạn chắc chắn muốn từ chối phiếu xuất này?')">
+
+                        <button type="submit" class="btn btn-reject">
+                            Từ chối
+                        </button>
+                    </form>
+                </td>
+
+            </tr>
+
+            <tr th:if="${#lists.isEmpty(dsPhieuXuat)}">
+                <td colspan="10" class="empty">
+                    Hiện không có phiếu xuất nào chờ duyệt.
+                </td>
+            </tr>
+
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+</body>
+</html>

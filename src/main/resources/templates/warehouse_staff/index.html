@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nhân viên kho</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6f9;
+            padding: 30px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #245c43;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #777;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section h2 {
+            font-size: 19px;
+            margin-bottom: 15px;
+            color: #245c43;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 18px;
+        }
+
+        .menu-item {
+            display: block;
+            padding: 22px;
+            background: white;
+            border-radius: 10px;
+            text-decoration: none;
+            color: #333;
+            border: 1px solid #e5e5e5;
+            transition: 0.2s;
+        }
+
+        .menu-item:hover {
+            transform: translateY(-3px);
+            border-color: #39845e;
+            box-shadow: 0 4px 12px #00000012;
+        }
+
+        .menu-item h3 {
+            color: #245c43;
+            font-size: 17px;
+            margin-bottom: 9px;
+        }
+
+        .menu-item p {
+            font-size: 14px;
+            color: #777;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="header">
+        <h1>NHÂN VIÊN KHO</h1>
+        <p>Thực hiện các nghiệp vụ nhập, xuất và kiểm kê hàng hóa.</p>
+    </div>
+
+    <div class="section">
+        <h2>1. Quản lý phiếu nhập kho</h2>
+
+        <div class="menu-grid">
+            <a th:href="@{/warehouse-staff/phieu-nhap/tao-moi}"
+               class="menu-item">
+                <h3>Tạo phiếu nhập kho</h3>
+                <p>Lập phiếu nhập hàng hóa vào kho.</p>
+            </a>
+
+            <a th:href="@{/warehouse-staff/phieu-nhap/danh-sach}"
+               class="menu-item">
+                <h3>Danh sách phiếu nhập</h3>
+                <p>Theo dõi các phiếu nhập đã lập.</p>
+            </a>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>2. Quản lý phiếu xuất kho</h2>
+
+        <div class="menu-grid">
+            <a th:href="@{/warehouse-staff/phieu-xuat/tao-moi}"
+               class="menu-item">
+                <h3>Tạo phiếu xuất kho</h3>
+                <p>Lập phiếu xuất hàng, bao gồm hàng hỏng và các loại xuất khác.</p>
+            </a>
+
+            <a th:href="@{/warehouse-staff/phieu-xuat/danh-sach}"
+               class="menu-item">
+                <h3>Danh sách phiếu xuất</h3>
+                <p>Theo dõi trạng thái các phiếu xuất đã lập.</p>
+            </a>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>3. Kiểm kê kho</h2>
+
+        <div class="menu-grid">
+            <a th:href="@{/warehouse-staff/kiem-ke/ke-hoach}"
+               class="menu-item">
+                <h3>Kế hoạch kiểm kê</h3>
+                <p>Xem các kế hoạch kiểm kê được quản lý giao.</p>
+            </a>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,308 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lập kế hoạch kiểm kê</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            margin: 0;
+            padding: 30px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            padding: 25px;
+            background: white;
+            border-radius: 10px;
+        }
+
+        h1, h3 {
+            color: #245b45;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 9px 16px;
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .back-button:hover {
+            background: #545b62;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            max-width: 450px;
+            box-sizing: border-box;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        textarea {
+            max-width: 600px;
+            resize: vertical;
+        }
+
+        button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            color: white;
+            margin-right: 8px;
+        }
+
+        .submit-button {
+            background: #26734d;
+        }
+
+        .submit-button:hover {
+            background: #1d593b;
+        }
+
+        .reset-button {
+            background: #6c757d;
+        }
+
+        .reset-button:hover {
+            background: #545b62;
+        }
+
+        .success-message {
+            color: green;
+            margin: 10px 0;
+        }
+
+        .error-message {
+            color: red;
+            margin: 10px 0;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background: #eaf3ee;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #f9fafb;
+        }
+
+        #thongBaoTonKho {
+            color: #666;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a th:href="@{/warehouse}" class="back-button">
+        ← Quay lại menu quản lý kho
+    </a>
+
+    <h1>LẬP KẾ HOẠCH KIỂM KÊ</h1>
+
+    <!-- Thông báo kết quả -->
+    <p th:if="${thongBao}"
+       th:text="${thongBao}"
+       class="success-message">
+    </p>
+
+    <p th:if="${loi}"
+       th:text="${loi}"
+       class="error-message">
+    </p>
+
+    <!-- Form lập kế hoạch -->
+    <form th:action="@{/warehouse/kiem-ke/ke-hoach}"
+          method="post">
+
+        <div class="form-group">
+            <label for="maKho">Kho kiểm kê:</label>
+
+            <select id="maKho" name="maKho" required>
+                <option value="">-- Chọn kho --</option>
+
+                <option th:each="kho : ${dsKho}"
+                        th:value="${kho.maKho}"
+                        th:text="${kho.tenKho}">
+                </option>
+            </select>
+        </div>
+
+        <!-- Bảng sản phẩm trong kho -->
+        <h3>DANH SÁCH SẢN PHẨM KIỂM KÊ</h3>
+
+        <p id="thongBaoTonKho">
+            Vui lòng chọn kho để xem danh sách sản phẩm.
+        </p>
+
+        <div class="table-wrapper">
+            <table id="bangSanPham" style="display: none;">
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Mã sản phẩm</th>
+                        <th>Tên sản phẩm</th>
+                        <th>Mã lô hàng</th>
+                        <th>Số lượng tồn hệ thống</th>
+                    </tr>
+                </thead>
+
+                <tbody id="danhSachSanPham">
+                </tbody>
+            </table>
+        </div>
+
+        <br>
+
+        <div class="form-group">
+            <label for="maNhanVienCode">Mã nhân viên lập:</label>
+
+            <input type="text"
+                   id="maNhanVienCode"
+                   name="maNhanVienCode"
+                   placeholder="Ví dụ: NV010"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label for="ghiChu">Ghi chú:</label>
+
+            <textarea id="ghiChu"
+                      name="ghiChu"
+                      rows="4"
+                      maxlength="500"
+                      placeholder="Nhập ghi chú nếu có..."></textarea>
+        </div>
+
+        <button type="submit" class="submit-button">
+            Lập kế hoạch kiểm kê
+        </button>
+
+        <button type="reset" class="reset-button">
+            Nhập lại
+        </button>
+
+    </form>
+
+</div>
+
+<script>
+    const selectKho = document.getElementById("maKho");
+    const bangSanPham = document.getElementById("bangSanPham");
+    const danhSachSanPham = document.getElementById("danhSachSanPham");
+    const thongBaoTonKho = document.getElementById("thongBaoTonKho");
+
+    // Khi người dùng chọn kho
+    selectKho.addEventListener("change", async function () {
+
+        const maKho = this.value;
+
+        danhSachSanPham.innerHTML = "";
+        bangSanPham.style.display = "none";
+
+        if (!maKho) {
+            thongBaoTonKho.textContent =
+                "Vui lòng chọn kho để xem danh sách sản phẩm.";
+            return;
+        }
+
+        thongBaoTonKho.textContent = "Đang tải danh sách sản phẩm...";
+
+        try {
+            const response = await fetch(
+                `/warehouse/kiem-ke/san-pham?maKho=${encodeURIComponent(maKho)}`
+            );
+
+            if (!response.ok) {
+                throw new Error("Không thể lấy dữ liệu tồn kho.");
+            }
+
+            const dsSanPham = await response.json();
+
+            if (dsSanPham.length === 0) {
+                thongBaoTonKho.textContent =
+                    "Kho này hiện chưa có sản phẩm tồn kho.";
+                return;
+            }
+
+            dsSanPham.forEach((sp, index) => {
+
+                const row = document.createElement("tr");
+
+                const values = [
+                    index + 1,
+                    sp[1],
+                    sp[2],
+                    sp[4] || "Không có mã lô",
+                    sp[5]
+                ];
+
+                values.forEach(value => {
+                    const cell = document.createElement("td");
+                    cell.textContent = value;
+                    row.appendChild(cell);
+                });
+
+                danhSachSanPham.appendChild(row);
+            });
+
+            thongBaoTonKho.textContent =
+                "Tìm thấy " + dsSanPham.length + " sản phẩm trong kho.";
+
+            bangSanPham.style.display = "table";
+
+        } catch (error) {
+            thongBaoTonKho.textContent =
+                "Lỗi khi tải danh sách sản phẩm: " + error.message;
+        }
+    });
+</script>
+
+</body>
+</html>
