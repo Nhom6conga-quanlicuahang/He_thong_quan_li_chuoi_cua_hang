@@ -16,7 +16,7 @@ import java.util.Comparator;
 import java.util.List;
 
 @Controller
-@RequestMapping("/director/reports")
+@RequestMapping("/director")
 public class DirectorBranchComparisonController {
 
     private final DirectorBranchComparisonService service;
@@ -100,7 +100,8 @@ public class DirectorBranchComparisonController {
         model.addAttribute("duDuLieuGiaVon", duDuLieuGiaVon);
         model.addAttribute("soChiNhanhThieuGiaVon",
                 soChiNhanhThieuGiaVon);
-
+        model.addAttribute("currentPage", "branch-comparison");
+        model.addAttribute("pageTitle", "So sánh hiệu quả tài chính chi nhánh");
         return "director/branch-comparison";
     }
 }

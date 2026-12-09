@@ -62,7 +62,9 @@ public class DirectorReportController {
         model.addAttribute("tuNgay", tuNgay);
         model.addAttribute("denNgay", denNgay);
         model.addAttribute("maKhuVuc", maKhuVuc);
-
+        // Thông tin layout dùng chung của phân hệ Giám đốc
+        model.addAttribute("currentPage", "revenue");
+        model.addAttribute("pageTitle", "Tổng quan doanh thu");
         try {
             // 1. Danh sách khu vực
             model.addAttribute(

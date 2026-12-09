@@ -4,37 +4,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>So sánh hiệu quả tài chính chi nhánh</title>
-
+    <link rel="stylesheet" th:href="@{/css/shared.css}">
+    <link rel="stylesheet" th:href="@{/css/director.css}">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-    <style>
-        :root {
-            --bg: #f3f5f9;
-            --card: #ffffff;
-            --line: #e3e7ee;
-            --line-soft: #eef1f5;
-            --text: #151c28;
-            --muted: #5b6575;
-            --faint: #8a94a3;
-            --primary: #155a91;
-            --primary-dark: #104a77;
-            --primary-tint: #eef3f9;
-            --good: #16703f;
-            --bad: #b0400f;
-            --radius: 10px;
-        }
-
+<style>
         * {
             box-sizing: border-box;
         }
 
         body {
             margin: 0;
-            padding: 36px 40px;
-            background: var(--bg);
-            color: var(--text);
-            font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
-            -webkit-font-smoothing: antialiased;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: var(--bg-body);
+            color: #172b4d;
         }
 
         .container {
@@ -47,162 +31,157 @@
         }
 
         .header h2 {
-            margin: 0 0 4px;
-            color: var(--text);
-            font-size: 26px;
-            font-weight: 700;
-            letter-spacing: -0.01em;
+            margin: 0 0 5px;
+            font-size: 25px;
+            color: #172b4d;
         }
 
         .header p {
             margin: 0;
-            color: var(--muted);
+            color: #64748b;
             font-size: 14px;
         }
 
-        /* Thẻ trắng dùng chung */
-        .filter-box,
-        .panel,
-        .stat-card {
-            background: var(--card);
-            border: 1px solid var(--line);
-            border-radius: var(--radius);
-            padding: 20px 22px;
-        }
-
-        /* Bộ lọc */
+        /* BỘ LỌC: hàng nút trần, dồn sang phải */
         .filter-box {
+            display: flex;
+            justify-content: flex-end;
+            background: transparent;
+            border: none;
+            padding: 0;
             margin-bottom: 18px;
         }
 
-        .quick-filters {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-bottom: 16px;
-        }
-
-        button {
-            font-family: inherit;
-            font-size: 14px;
-            border: 1px solid var(--line);
-            border-radius: 8px;
-            padding: 9px 16px;
-            background: var(--card);
-            color: var(--text);
-            font-weight: 500;
-            cursor: pointer;
-            transition: background 0.15s ease, border-color 0.15s ease;
-        }
-
-        button:hover {
-            background: var(--bg);
-            border-color: #cfd6e0;
-        }
-
-        button:focus-visible,
-        input[type="date"]:focus-visible {
-            outline: 2px solid var(--primary);
-            outline-offset: 2px;
-        }
-
+        .quick-filters,
         .date-form {
             display: flex;
             flex-wrap: wrap;
-            align-items: end;
-            gap: 14px;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            margin: 0;
         }
 
-        .date-form label {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            font-size: 14px;
-            color: var(--muted);
-        }
-
-        input[type="date"] {
+        .filter-box button,
+        .filter-box input[type="date"] {
+            height: 40px;
+            padding: 0 13px;
+            border: 1px solid #d4dce7;
+            border-radius: 6px;
+            background: white;
+            color: #243b53;
             font-family: inherit;
-            font-size: 14px;
-            padding: 9px 12px;
-            border: 1px solid var(--line);
-            border-radius: 8px;
-            background: var(--card);
-            color: var(--text);
+            font-size: 13px;
         }
 
-        .apply-btn,
-        .apply-btn:hover {
-            background: var(--primary);
-            border-color: var(--primary);
-            color: white;
-            padding: 9px 20px;
+        .filter-box button {
+            cursor: pointer;
+        }
+
+        .filter-box button:hover {
+            background: #edf4fb;
+        }
+
+        .filter-box .apply-btn {
+            background: #195c91;
+            color: #fff;
+            border-color: #195c91;
             font-weight: 600;
         }
 
-        .apply-btn:hover {
-            background: var(--primary-dark);
-            border-color: var(--primary-dark);
+        .filter-box .apply-btn:hover {
+            background: #12466f;
         }
 
-        /* KPI */
+        .filter-box button:focus-visible,
+        .filter-box input[type="date"]:focus-visible {
+            outline: 2px solid #195c91;
+            outline-offset: 2px;
+        }
+
+        /* CẢNH BÁO */
+        .warning {
+            background: #fff7ed;
+            color: #c2410c;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 15px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        /* THẺ KPI (giống .stats / .card) */
         .stats {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 16px;
-            margin-bottom: 18px;
+            gap: 15px;
+            margin-bottom: 15px;
         }
 
         .stat-card {
-            padding: 18px 20px;
+            background: white;
+            border: 1px solid #e0e6ed;
+            border-radius: 8px;
+            padding: 19px;
+            min-width: 0;
         }
 
         .stat-title {
-            color: var(--muted);
-            font-size: 14px;
-            margin-bottom: 8px;
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 9px;
         }
 
         .stat-value {
-            font-size: 28px;
+            font-size: 27px;
             font-weight: 700;
-            letter-spacing: -0.01em;
+            color: #102a43;
             overflow-wrap: anywhere;
         }
 
         .stat-value.muted {
             font-size: 20px;
             font-weight: 600;
+            color: #94a3b8;
         }
 
-        /* Khối nội dung */
+        /* KHỐI NỘI DUNG (giống .panel) */
         .panel {
-            margin-bottom: 18px;
+            background: white;
+            border: 1px solid #e0e6ed;
+            border-radius: 8px;
+            padding: 18px;
+            margin-bottom: 15px;
+            min-width: 0;
         }
 
         .panel h3 {
-            margin: 0 0 16px;
             font-size: 16px;
-            font-weight: 700;
-            color: var(--text);
+            margin: 0 0 18px;
+            color: #172b4d;
         }
 
+        /* BIỂU ĐỒ (giống .content-grid)
+           Doanh thu & lợi nhuận ở cột rộng, chi phí ở cột hẹp */
         .chart-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
+            grid-template-columns: 2.05fr 0.95fr;
+            gap: 15px;
+            margin-bottom: 15px;
         }
 
         .chart-grid .panel {
-            min-width: 0;
+            margin-bottom: 0;
         }
 
         .chart-container {
             position: relative;
-            height: 340px;
+            height: 280px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e5eaf0;
         }
 
-        /* Bảng */
+        /* BẢNG (giống .ranking) */
         .table-wrapper {
             width: 100%;
             overflow-x: auto;
@@ -210,97 +189,80 @@
 
         table {
             width: 100%;
-            border-collapse: collapse;
             min-width: 950px;
+            border-collapse: collapse;
+            font-size: 13px;
         }
 
         th, td {
-            padding: 14px 12px;
-            border-bottom: 1px solid var(--line-soft);
+            padding: 12px 8px;
             text-align: left;
+            border-bottom: 1px solid #e5eaf0;
             white-space: nowrap;
         }
 
         th {
-            background: transparent;
-            color: var(--muted);
-            font-size: 13px;
+            color: #52677f;
             font-weight: 600;
-            border-bottom: 1px solid var(--line);
         }
 
         td {
-            font-size: 13px;
-        }
-
-        tbody tr:hover {
-            background: #f8fafc;
-        }
-
-        tfoot th {
-            background: var(--primary-tint);
-            color: var(--text);
-            font-size: 13px;
-            font-weight: 700;
-            padding: 16px 12px;
-            border-top: 2px solid var(--primary);
-            border-bottom: none;
-        }
-
-        tfoot th:first-child {
-            color: var(--primary);
-        }
-
-        tfoot th.muted {
-            color: var(--faint);
+            color: #243b53;
         }
 
         .number {
             text-align: right;
         }
 
+        /* DÒNG TỔNG CỘNG */
+        tfoot th {
+            background: #f5f8fb;
+            color: #102a43;
+            font-weight: 700;
+            border-top: 2px solid #195c91;
+            border-bottom: none;
+        }
+
+        tfoot th:first-child {
+            color: #195c91;
+        }
+
+        tfoot th.muted {
+            color: #94a3b8;
+        }
+
         .positive {
-            color: var(--good);
+            color: #07834f;
             font-weight: 600;
         }
 
         .negative {
-            color: var(--bad);
+            color: #c2410c;
             font-weight: 600;
-        }
-
-        .warning {
-            padding: 14px 18px;
-            margin-bottom: 18px;
-            border-radius: var(--radius);
-            background: #fff6ee;
-            border: 1px solid #f2cfb4;
-            color: #8a3a0e;
-            font-size: 14px;
-            line-height: 1.6;
         }
 
         .rank {
             display: inline-block;
-            padding: 4px 10px;
-            border-radius: 20px;
-            background: var(--primary-tint);
-            color: var(--primary);
+            padding: 2px 8px;
+            border-radius: 12px;
+            background: #edf4fb;
+            color: #195c91;
             font-size: 12px;
             font-weight: 700;
         }
 
         .muted {
-            color: var(--faint);
+            color: #94a3b8;
         }
 
         .empty {
             text-align: center;
-            padding: 28px;
-            color: var(--faint);
+            color: #94a3b8;
+            padding: 25px;
         }
 
-        @media (max-width: 900px) {
+        /* MÀN HÌNH NHỎ */
+        @media (max-width: 1050px) {
             .stats {
                 grid-template-columns: repeat(2, 1fr);
             }
@@ -310,11 +272,7 @@
             }
         }
 
-        @media (max-width: 550px) {
-            body {
-                padding: 16px;
-            }
-
+        @media (max-width: 600px) {
             .stats {
                 grid-template-columns: 1fr;
             }
@@ -323,14 +281,13 @@
                 font-size: 24px;
             }
 
-            .quick-filters {
-                display: grid;
-                grid-template-columns: repeat(2, 1fr);
+            .filter-box,
+            .quick-filters,
+            .date-form {
+                justify-content: flex-start;
             }
 
-            .date-form label,
-            input[type="date"],
-            .apply-btn {
+            .quick-filters {
                 width: 100%;
             }
         }
@@ -338,12 +295,16 @@
 </head>
 
 <body>
-<div class="container">
+<div class="app-container">
 
-    <div class="header">
-        <h2>So sánh hiệu quả tài chính giữa các chi nhánh</h2>
-        <p>Phân tích doanh thu, giá vốn, chi phí và lợi nhuận theo từng cửa hàng.</p>
-    </div>
+    <aside th:replace="~{director/layout/director-layout :: directorSidebar}"></aside>
+
+    <div class="main-wrapper">
+
+        <header th:replace="~{director/layout/director-layout :: directorHeader}"></header>
+
+        <main class="content-body">
+            <div class="container">
 
     <!-- Bộ lọc ngày -->
 
@@ -588,6 +549,9 @@
         </div>
     </div>
 
+            </div>
+        </main>
+    </div>
 </div>
 
 <script>

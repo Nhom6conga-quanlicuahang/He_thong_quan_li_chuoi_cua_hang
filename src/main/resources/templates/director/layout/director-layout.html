@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+
+<!-- SIDEBAR -->
+<aside class="sidebar" th:fragment="directorSidebar">
+
+    <div class="brand-box">
+        <div class="brand-badge">ĐN</div>
+        <div>
+            <div class="brand-title">DANANG FRESH CHAIN</div>
+            <div class="brand-sub">Nhóm 6 con gà • 24CNTT1</div>
+        </div>
+    </div>
+
+    <div class="nav-section-title">PHÂN HỆ GIÁM ĐỐC</div>
+
+    <ul class="nav-list">
+
+        <li>
+            <a class="nav-item"
+               th:classappend="${currentPage == 'revenue'} ? ' active'"
+               th:href="@{/director/reports/revenue}">
+                <span class="nav-code">01</span>
+                <span>Báo cáo doanh thu</span>
+            </a>
+        </li>
+
+        <li>
+            <a class="nav-item"
+               th:classappend="${currentPage == 'profit'} ? ' active'"
+               th:href="@{/director/reports/profit}">
+                <span class="nav-code">02</span>
+                <span>Báo cáo lợi nhuận</span>
+            </a>
+        </li>
+
+        <li>
+            <a class="nav-item"
+               th:classappend="${currentPage == 'expense'} ? ' active'"
+               th:href="@{/director/reports/expense}">
+                <span class="nav-code">03</span>
+                <span>Báo cáo chi phí</span>
+            </a>
+        </li>
+
+        <li>
+            <a class="nav-item"
+               th:classappend="${currentPage == 'supplier-debt'} ? ' active'"
+               th:href="@{/director/reports/supplier-debt}">
+                <span class="nav-code">04</span>
+                <span>Công nợ nhà cung cấp</span>
+            </a>
+        </li>
+
+        <li>
+            <a class="nav-item"
+               th:classappend="${currentPage == 'branch-comparison'} ? ' active'"
+               th:href="@{/director/branch-comparison}">
+                <span class="nav-code">05</span>
+                <span>So sánh chi nhánh</span>
+            </a>
+        </li>
+
+        <li>
+            <a class="nav-item"
+               th:classappend="${currentPage == 'monitoring'} ? ' active'"
+               th:href="@{/director/monitoring}">
+                <span class="nav-code">06</span>
+                <span>Giám sát hoạt động</span>
+            </a>
+        </li>
+
+        <li>
+            <a class="nav-item"
+               th:classappend="${currentPage == 'approvals'} ? ' active'"
+               th:href="@{/director/approvals}">
+                <span class="nav-code">07</span>
+                <span>Phê duyệt đề xuất</span>
+            </a>
+        </li>
+
+    </ul>
+</aside>
+
+
+<!-- HEADER -->
+<header class="topbar" th:fragment="directorHeader">
+
+    <div class="page-heading">
+        <h1 th:text="${pageTitle ?: 'Giám đốc chuỗi cửa hàng'}">
+            Giám đốc chuỗi cửa hàng
+        </h1>
+
+        <p>Hệ thống quản lý chuỗi cửa hàng thực phẩm Đà Nẵng</p>
+    </div>
+
+    <div class="topbar-controls">
+        <div class="user-chip">Giám đốc chuỗi</div>
+
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="director-logout-btn">
+                <span>Đăng xuất</span>
+            </button>
+        </form>
+    </div>
+
+</header>
+
+</html>

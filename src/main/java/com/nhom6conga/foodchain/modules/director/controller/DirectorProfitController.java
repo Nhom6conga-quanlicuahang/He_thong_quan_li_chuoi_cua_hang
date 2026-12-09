@@ -164,6 +164,8 @@ public class DirectorProfitController {
                 "tongDongThieuGiaVon",
                 tongDongThieuGiaVon);
 
+        model.addAttribute("currentPage", "profit");
+        model.addAttribute("pageTitle", "Báo cáo lợi nhuận");
         return "director/profit-report";
     }
 }

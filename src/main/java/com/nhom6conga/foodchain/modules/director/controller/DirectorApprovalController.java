@@ -31,6 +31,7 @@ public class DirectorApprovalController {
         );
 
         model.addAttribute("selectedStatus", status);
+        model.addAttribute("currentPage", "approvals");
         model.addAttribute("pageTitle", "Phê duyệt đề xuất");
 
         return "director/approvals";

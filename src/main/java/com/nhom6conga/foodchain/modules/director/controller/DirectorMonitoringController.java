@@ -162,7 +162,7 @@ List<StoreMonitoringDTO> top5Kho = storeList.stream()
                     StoreMonitoringDTO::getNhanVienDaNghi
             );
 
-            long tong = dangLam + tamNghi;
+            long tong = dangLam + tamNghi + daNghi;
 
             long tyLeDangLam = tong == 0
                     ? 0
@@ -181,6 +181,8 @@ List<StoreMonitoringDTO> top5Kho = storeList.stream()
         });
 
         // Dữ liệu chung cho giao diện
+        model.addAttribute("currentPage", "monitoring");
+        model.addAttribute("pageTitle", "Giám sát hoạt động toàn chuỗi");
         model.addAttribute("ngayBaoCao", today);
         model.addAttribute("gioCapNhat", updatedAt);
 
@@ -237,13 +239,18 @@ List<StoreMonitoringDTO> top5Kho = storeList.stream()
         return "director/monitoring";
     }
 
-    private void addAlert(
-            List<Map<String, Object>> alerts,
-            String type,
-            String title,
-            long count,
-            String description,
-            String level) {
+        private void addAlert(
+                List<Map<String, Object>> alerts,
+                String type,
+                String title,
+                long count,
+                String description,
+                String level) {
+
+        // Chỉ thêm cảnh báo khi số lượng lớn hơn 0
+        if (count <= 0) {
+                return;
+        }
 
         Map<String, Object> alert = new LinkedHashMap<>();
 
@@ -254,8 +261,7 @@ List<StoreMonitoringDTO> top5Kho = storeList.stream()
         alert.put("level", level);
 
         alerts.add(alert);
-    }
-
+        }
     private long countStatus(
             List<StoreMonitoringDTO> list,
             String status) {

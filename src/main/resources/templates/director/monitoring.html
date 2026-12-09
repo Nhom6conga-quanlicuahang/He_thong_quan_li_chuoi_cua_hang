@@ -4,6 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <title>Giám sát cửa hàng, kho và nhân sự</title>
+<link rel="stylesheet" th:href="@{/css/shared.css}">
+<link rel="stylesheet" th:href="@{/css/director.css}">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
 <link rel="stylesheet"
@@ -27,39 +29,7 @@
     box-sizing:border-box;
 }
 
-@media (prefers-color-scheme:dark) {
-    :root:not([data-theme="light"]) {
-        --bg:#12171c;
-        --surface:#1b222a;
-        --ink:#e8edf2;
-        --muted:#93a0ad;
-        --line:#2b343e;
-        --red:#ff8a7d;
-        --red-bg:#3d1f1c;
-        --amber:#f2b24c;
-        --amber-bg:#3a2d12;
-        --green:#6fd3a1;
-        --green-bg:#17301f;
-        --grey-bg:#2a323b;
-        --accent:#5fc3cc;
-    }
-}
 
-:root[data-theme="dark"] {
-    --bg:#12171c;
-    --surface:#1b222a;
-    --ink:#e8edf2;
-    --muted:#93a0ad;
-    --line:#2b343e;
-    --red:#ff8a7d;
-    --red-bg:#3d1f1c;
-    --amber:#f2b24c;
-    --amber-bg:#3a2d12;
-    --green:#6fd3a1;
-    --green-bg:#17301f;
-    --grey-bg:#2a323b;
-    --accent:#5fc3cc;
-}
 
 * { box-sizing:border-box; }
 
@@ -67,20 +37,18 @@ html {
     scroll-padding-top:env(safe-area-inset-top,0px);
 }
 
-body {
-    margin:0;
-    background:var(--bg);
-    color:var(--ink);
-    font-family:"Be Vietnam Pro",system-ui,-apple-system,
-                "Segoe UI",Arial,sans-serif;
-    font-size:14px;
-    line-height:1.5;
-}
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: var(--bg-body);
+            color: #172b4d;
+        }
 
 .wrap {
-    max-width:1180px;
-    margin:0 auto;
-    padding:22px 18px 40px;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 22px 24px 40px;
 }
 
 header {
@@ -406,29 +374,59 @@ select,input {
 
     .hb { grid-template-columns:100px 1fr 24px; }
 }
+.monitoring-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.monitoring-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    color: var(--text-muted);
+}
+
+.monitoring-info strong {
+    color: var(--text-main);
+}
 </style>
 </head>
 
 <body>
-<div class="wrap">
+<div class="app-container">
 
-<header>
-    <div>
-        <h1>Giám sát cửa hàng, kho và nhân sự</h1>
-        <p class="sub">
+    <aside th:replace="~{director/layout/director-layout :: directorSidebar}"></aside>
+
+    <div class="main-wrapper">
+
+        <header th:replace="~{director/layout/director-layout :: directorHeader}"></header>
+
+        <main class="content-body">
+            <div class="wrap">
+
+
+<div class="monitoring-toolbar">
+    <div class="monitoring-info">
+        <span>
             Toàn chuỗi · ngày
-            <span th:text="${#temporals.format(ngayBaoCao,'dd/MM/yyyy')}"></span>
-            · cập nhật lúc
-            <span id="clock"
-                  th:text="${#temporals.format(gioCapNhat,'HH:mm')}"></span>
-        </p>
+            <strong th:text="${#temporals.format(ngayBaoCao,'dd/MM/yyyy')}"></strong>
+        </span>
+
+        <span>
+            Cập nhật lúc
+            <strong id="clock"
+                    th:text="${#temporals.format(gioCapNhat,'HH:mm')}"></strong>
+        </span>
     </div>
 
     <button class="btn" type="button" id="refresh">
         Làm mới dữ liệu
     </button>
-</header>
-
+</div>
 <!-- CẢNH BÁO -->
 <section aria-label="Cần xử lý ngay">
     <div class="alerts" id="alerts">
@@ -848,6 +846,9 @@ select,input {
     Số liệu trên dashboard tổng hợp trạng thái hiện có trong cơ sở dữ liệu.
 </p>
 
+            </div>
+        </main>
+    </div>
 </div>
 
 <script>

@@ -1,0 +1,106 @@
+
+/* =====================================================
+   DIRECTOR MODULE
+   CSS RIÊNG CHO PHÂN HỆ GIÁM ĐỐC
+   Không chỉnh sửa shared.css
+   ===================================================== */
+
+/* Liên kết menu */
+.sidebar .nav-item {
+    text-decoration: none;
+    justify-content: flex-start;
+    gap: 10px;
+}
+
+/* Mã số chức năng */
+.sidebar .nav-code {
+    min-width: 28px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+/* Hiệu ứng menu */
+.sidebar .nav-item:hover {
+    color: var(--primary);
+}
+
+/* Menu đang được chọn */
+.sidebar .nav-item.active {
+    background: var(--primary-light);
+    color: var(--primary);
+    font-weight: 700;
+}
+
+/* Khu vực bộ lọc của trang báo cáo */
+.toolbar-section {
+    margin-bottom: 20px;
+}
+
+.toolbar {
+    justify-content: flex-end;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+    .sidebar {
+        width: 100%;
+        max-height: 320px;
+        overflow-y: auto;
+    }
+
+    .content-body {
+        padding: 16px;
+    }
+}
+
+@media (max-width: 600px) {
+    .toolbar {
+        justify-content: flex-start;
+    }
+
+    .toolbar form {
+        width: 100%;
+    }
+}
+/* Sidebar cố định khi cuộn trang */
+.app-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+
+    width: 260px;
+    height: 100vh;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    z-index: 1000;
+}
+
+/* Nội dung bên phải chừa chỗ cho sidebar */
+.main-wrapper {
+    margin-left: 260px;
+    width: calc(100% - 260px);
+    min-width: 0;
+}
+
+.director-logout-btn {
+    padding: 9px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--primary);
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.director-logout-btn:hover {
+    background: var(--primary-light);
+}

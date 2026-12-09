@@ -118,7 +118,8 @@ public class DirectorExpenseController {
 
         model.addAttribute("tongChi", tongChi);
         model.addAttribute("tongSoPhieuChi", tongSoPhieuChi);
-
+        model.addAttribute("currentPage", "expense");
+        model.addAttribute("pageTitle", "Báo cáo chi phí toàn chuỗi");
         return "director/expense-report";
     }
 }

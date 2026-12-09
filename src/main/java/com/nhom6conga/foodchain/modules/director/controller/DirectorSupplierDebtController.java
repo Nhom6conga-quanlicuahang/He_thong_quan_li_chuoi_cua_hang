@@ -110,7 +110,8 @@ public class DirectorSupplierDebtController {
         model.addAttribute("tongPhieuNhap", tongPhieuNhap);
         model.addAttribute("tongKhoanNo", tongKhoanNo);
         model.addAttribute("soNhaCungCapConNo", soNhaCungCapConNo);
-
+        model.addAttribute("currentPage", "supplier-debt");
+        model.addAttribute("pageTitle", "Báo cáo công nợ nhà cung cấp");
         return "director/supplier-debt-report";
     }
 }

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="vi"
       xmlns:th="http://www.thymeleaf.org">
@@ -6,7 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Phê duyệt đề xuất</title>
-
+    <link rel="stylesheet" th:href="@{/css/shared.css}">
+    <link rel="stylesheet" th:href="@{/css/director.css}">
     <style>
         * {
             box-sizing: border-box;
@@ -14,15 +14,16 @@
 
         body {
             margin: 0;
-            padding: 28px;
-            background: #f5f7fb;
-            color: #263247;
+            padding: 0;
+            background: var(--bg-body);
+            color: var(--text-main);
             font-family: Arial, sans-serif;
         }
 
         .container {
-            max-width: 1250px;
+            max-width: 1500px;
             margin: auto;
+            padding: 24px;
         }
 
         .header {
@@ -187,10 +188,6 @@
         }
 
         @media (max-width: 650px) {
-            body {
-                padding: 15px;
-            }
-
             h1 {
                 font-size: 22px;
             }
@@ -199,17 +196,21 @@
 </head>
 
 <body>
-<div class="container">
+<div class="app-container">
 
-    <div class="header">
-        <div>
-            <h1>Phê duyệt đề xuất</h1>
-            <div class="subtitle">
-                Theo dõi và xử lý các đề xuất từ toàn chuỗi cửa hàng.
-            </div>
-        </div>
-    </div>
+    <aside th:replace="~{director/layout/director-layout :: directorSidebar}"></aside>
 
+    <div class="main-wrapper">
+
+        <header th:replace="~{director/layout/director-layout :: directorHeader}"></header>
+
+        <main class="content-body">
+
+            <div class="approval-container">
+
+    <p class="subtitle">
+        Theo dõi và xử lý các đề xuất từ toàn chuỗi cửa hàng.
+    </p>
     <div th:if="${successMessage}"
          class="notice success"
          th:text="${successMessage}">
@@ -401,6 +402,9 @@
         </table>
     </div>
 
+            </div>
+        </main>
+    </div>
 </div>
 </body>
 </html>

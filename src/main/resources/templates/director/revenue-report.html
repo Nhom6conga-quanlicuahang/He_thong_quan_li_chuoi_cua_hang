@@ -6,7 +6,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tổng quan doanh thu | FoodChain</title>
-
+    
+    <link rel="stylesheet" th:href="@{/css/shared.css}">
+    <link rel="stylesheet" th:href="@{/css/director.css}">
     <style>
         * {
             box-sizing: border-box;
@@ -14,9 +16,9 @@
 
         body {
             margin: 0;
-            padding: 24px;
+            padding: 0;
             font-family: Arial, sans-serif;
-            background: #f1f3f6;
+            background: var(--bg-body);
             color: #172b4d;
         }
 
@@ -319,9 +321,7 @@
         }
 
         @media (max-width: 600px) {
-            body {
-                padding: 12px;
-            }
+
 
             .header {
                 align-items: flex-start;
@@ -342,93 +342,103 @@
     </style>
 </head>
 
+
 <body>
 
-<div class="dashboard">
+<div class="app-container">
 
-    <!-- HEADER -->
-    <header class="header">
+    <!-- SIDEBAR DÙNG CHUNG -->
+    <aside th:replace="~{director/layout/director-layout :: directorSidebar}">
+    </aside>
 
-        <div>
-            <h1>Tổng quan doanh thu</h1>
-            <p class="subtitle">
-                Phân tích tình hình kinh doanh toàn chuỗi FoodChain
-            </p>
-        </div>
+    <!-- KHU VỰC LÀM VIỆC -->
+    <div class="main-wrapper">
 
-        <!-- BỘ LỌC -->
-        <div class="toolbar">
+        <!-- HEADER DÙNG CHUNG -->
+        <header th:replace="~{director/layout/director-layout :: directorHeader}">
+        </header>
 
-            <button type="button"
-                    data-range="today"
-                    th:classappend="${tuNgay != null and denNgay != null
-                        and tuNgay.equals(T(java.time.LocalDate).now())
-                        and denNgay.equals(T(java.time.LocalDate).now())} ? ' active' : ''">
-                Hôm nay
-            </button>
+        <!-- NỘI DUNG TRANG DOANH THU -->
+        <main class="content-body">
 
-            <button type="button"
-                    data-range="7days"
-                    th:classappend="${tuNgay != null and denNgay != null
-                        and tuNgay.equals(T(java.time.LocalDate).now().minusDays(6))
-                        and denNgay.equals(T(java.time.LocalDate).now())} ? ' active' : ''">
-                7 ngày
-            </button>
+            <div class="dashboard">
 
-            <button type="button"
-                    data-range="month"
-                    th:classappend="${tuNgay != null and denNgay != null
-                        and tuNgay.equals(T(java.time.LocalDate).now().withDayOfMonth(1))
-                        and denNgay.equals(T(java.time.LocalDate).now())} ? ' active' : ''">
-                Tháng này
-            </button>
+                <!-- BỘ LỌC DOANH THU -->
+                <section class="toolbar-section">
 
-            <button type="button" id="customRange">
-                Tùy chọn ngày
-            </button>
+                    <div class="toolbar">
 
-            <form method="get"
-                  th:action="@{/director/reports/revenue}"
-                  id="filterForm">
+                        <button type="button"
+                                data-range="today"
+                                th:classappend="${tuNgay != null and denNgay != null
+                                    and tuNgay.equals(T(java.time.LocalDate).now())
+                                    and denNgay.equals(T(java.time.LocalDate).now())} ? ' active' : ''">
+                            Hôm nay
+                        </button>
 
-                <input type="date"
-                       name="tuNgay"
-                       id="tuNgay"
-                       th:value="${tuNgay}"
-                       required>
+                        <button type="button"
+                                data-range="7days"
+                                th:classappend="${tuNgay != null and denNgay != null
+                                    and tuNgay.equals(T(java.time.LocalDate).now().minusDays(6))
+                                    and denNgay.equals(T(java.time.LocalDate).now())} ? ' active' : ''">
+                            7 ngày
+                        </button>
 
-                <input type="date"
-                       name="denNgay"
-                       id="denNgay"
-                       th:value="${denNgay}"
-                       required>
+                        <button type="button"
+                                data-range="month"
+                                th:classappend="${tuNgay != null and denNgay != null
+                                    and tuNgay.equals(T(java.time.LocalDate).now().withDayOfMonth(1))
+                                    and denNgay.equals(T(java.time.LocalDate).now())} ? ' active' : ''">
+                            Tháng này
+                        </button>
 
-                <select name="maKhuVuc"
-                        style="height:40px; padding:0 12px;
-                            border:1px solid #d4dce7;
-                            border-radius:6px;
-                            background:white;
-                            min-width:160px;">
+                        <button type="button" id="customRange">
+                            Tùy chọn ngày
+                        </button>
 
-                    <option value="">Tất cả khu vực</option>
+                        <form method="get"
+                              th:action="@{/director/reports/revenue}"
+                              id="filterForm">
 
-                    <option th:each="kv : ${khuVucList}"
-                            th:value="${kv.maKhuVuc}"
-                            th:text="${kv.tenKhuVuc}"
-                            th:selected="${maKhuVuc != null
-                                and maKhuVuc.equals(kv.maKhuVuc)}">
-                    </option>
+                            <input type="date"
+                                   name="tuNgay"
+                                   id="tuNgay"
+                                   th:value="${tuNgay}"
+                                   required>
 
-                </select>
+                            <input type="date"
+                                   name="denNgay"
+                                   id="denNgay"
+                                   th:value="${denNgay}"
+                                   required>
 
-                <button type="submit" class="apply-filter-btn">
-                    Áp dụng bộ lọc
-                </button>
+                            <select name="maKhuVuc"
+                                    style="height:40px; padding:0 12px;
+                                        border:1px solid #d4dce7;
+                                        border-radius:6px;
+                                        background:white;
+                                        min-width:160px;">
 
-            </form>
-        </div>
+                                <option value="">Tất cả khu vực</option>
 
-    </header>
+                                <option th:each="kv : ${khuVucList}"
+                                        th:value="${kv.maKhuVuc}"
+                                        th:text="${kv.tenKhuVuc}"
+                                        th:selected="${maKhuVuc != null
+                                            and maKhuVuc.equals(kv.maKhuVuc)}">
+                                </option>
+
+                            </select>
+
+                            <button type="submit" class="apply-filter-btn">
+                                Áp dụng bộ lọc
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </section>
 
     <!-- THÔNG BÁO LỖI -->
     <div class="error"
@@ -676,6 +686,10 @@
         và kịp thời phát hiện rủi ro.
     </p>
 
+            </div>
+        </main>
+
+    </div>
 </div>
 
 <script>
