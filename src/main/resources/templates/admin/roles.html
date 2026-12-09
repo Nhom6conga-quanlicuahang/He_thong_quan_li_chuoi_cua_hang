@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Vai trò và quyền | FoodChain</title>
+    <link rel="stylesheet" th:href="@{/css/foodchain.css}">
+    <script th:src="@{/js/foodchain.js}" defer></script>
+</head>
+<body>
+<div class="fc-shell">
+    <aside th:replace="~{layout/sidebar :: sidebar}"></aside>
+    <div class="fc-main-column">
+        <header th:replace="~{layout/header :: header}"></header>
+        <main class="fc-content">
+            <h1>Vai trò và quyền</h1>
+            <p class="fc-alert" th:if="${successMessage}" th:text="${successMessage}"></p>
+            <p class="fc-alert fc-alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></p>
+
+            <section class="fc-card-grid">
+                <article class="fc-card" th:each="role : ${roles}">
+                    <h2 th:text="${role.tenVaiTro}">Tên vai trò</h2>
+                    <p><code th:text="${role.maVaiTroCode}">ROLE_CODE</code></p>
+                    <p th:if="${role.moTa != null}" th:text="${role.moTa}"></p>
+                    <p>
+                        Trạng thái: <strong th:text="${role.trangThai}">HOAT_DONG</strong>
+                        <span th:if="${role.heThong}"> · Vai trò hệ thống</span>
+                    </p>
+                    <h3>Quyền được gán</h3>
+                    <p th:text="${role.danhSachQuyen}">Danh sách quyền</p>
+                    <a th:if="${role.maVaiTroCode != 'SUPER_ADMIN'}"
+                       th:href="@{/admin/roles/{id}/permissions(id=${role.maVaiTro})}">
+                        Chỉnh sửa quyền
+                    </a>
+                </article>
+            </section>
+        </main>
+        <footer th:replace="~{layout/footer :: footer}"></footer>
+    </div>
+</div>
+</body>
+</html>

@@ -4,31 +4,40 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Tạo tài khoản | FoodChain</title>
+    <link rel="stylesheet" th:href="@{/css/foodchain.css}">
+    <script th:src="@{/js/foodchain.js}" defer></script>
 </head>
 <body>
-    <h1>Tạo tài khoản</h1>
+<div class="fc-shell">
+    <aside th:replace="~{layout/sidebar :: sidebar}"></aside>
+    <div class="fc-main-column">
+        <header th:replace="~{layout/header :: header}"></header>
+        <main class="fc-content">
+            <section class="fc-card">
+                <h1>Tạo tài khoản</h1>
+                <p class="fc-alert fc-alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></p>
 
-    <p th:if="${errorMessage}" th:text="${errorMessage}"></p>
-
-    <form th:action="@{/admin/accounts}" method="post">
-        <label for="tenDangNhap">Tên đăng nhập</label>
-        <input id="tenDangNhap" name="tenDangNhap" required>
-
-        <label for="matKhau">Mật khẩu tạm</label>
-        <input id="matKhau" name="matKhau" type="password"
-               minlength="8" required>
-
-        <p>Nhập đúng một trong hai mã bên dưới.</p>
-
-        <label for="maNhanVien">Mã nhân viên</label>
-        <input id="maNhanVien" name="maNhanVien" type="number" min="1" step="1">
-
-        <label for="maKhachHang">Mã khách hàng</label>
-        <input id="maKhachHang" name="maKhachHang" type="number" min="1" step="1">
-
-        <button type="submit">Tạo tài khoản</button>
-    </form>
-
-    <p><a th:href="@{/admin/accounts}">Quay lại danh sách</a></p>
+                <form class="fc-form" th:action="@{/admin/accounts}" method="post">
+                    <label for="tenDangNhap">Tên đăng nhập
+                        <input id="tenDangNhap" name="tenDangNhap" required>
+                    </label>
+                    <label for="matKhau">Mật khẩu tạm
+                        <input id="matKhau" name="matKhau" type="password" minlength="8" required>
+                    </label>
+                    <p>Nhập đúng một trong hai mã bên dưới.</p>
+                    <label for="maNhanVien">Mã nhân viên
+                        <input id="maNhanVien" name="maNhanVien" type="number" min="1" step="1">
+                    </label>
+                    <label for="maKhachHang">Mã khách hàng
+                        <input id="maKhachHang" name="maKhachHang" type="number" min="1" step="1">
+                    </label>
+                    <button class="fc-button" type="submit">Tạo tài khoản</button>
+                </form>
+                <p><a th:href="@{/admin/accounts}">Quay lại danh sách</a></p>
+            </section>
+        </main>
+        <footer th:replace="~{layout/footer :: footer}"></footer>
+    </div>
+</div>
 </body>
 </html>

@@ -4,81 +4,63 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Quản lý tài khoản | FoodChain</title>
+    <link rel="stylesheet" th:href="@{/css/foodchain.css}">
+    <script th:src="@{/js/foodchain.js}" defer></script>
 </head>
 <body>
-    <h1>Quản lý tài khoản</h1>
+<div class="fc-shell">
+    <aside th:replace="~{layout/sidebar :: sidebar}"></aside>
+    <div class="fc-main-column">
+        <header th:replace="~{layout/header :: header}"></header>
+        <main class="fc-content">
+            <h1>Quản lý tài khoản</h1>
+            <p class="fc-alert" th:if="${successMessage}" th:text="${successMessage}"></p>
+            <p class="fc-alert fc-alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></p>
+            <p><a class="fc-button" th:href="@{/admin/accounts/new}">Thêm tài khoản</a></p>
 
-    <p th:if="${successMessage}" th:text="${successMessage}"></p>
-    <p th:if="${errorMessage}" th:text="${errorMessage}"></p>
-
-    <p>
-        Đang đăng nhập:
-        <strong th:text="${username}">admin</strong>
-    </p>
-
-    <form th:action="@{/logout}" method="post">
-        <button type="submit">Đăng xuất</button>
-    </form>
-
-    <p><a th:href="@{/admin/accounts/new}">Thêm tài khoản</a></p>
-
-    <table>
-        <thead>
-            <tr>
-                <th>Mã</th>
-                <th>Tên đăng nhập</th>
-                <th>Trạng thái</th>
-                <th>Thao tác</th>
-                <th>Đặt lại mật khẩu</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr th:each="account : ${accounts}">
-                <td th:text="${account.maTaiKhoan}"></td>
-                <td th:text="${account.tenDangNhap}"></td>
-                <td th:text="${account.trangThai}"></td>
-
-                <td>
-                    <form
-                        th:if="${account.trangThai == 'HOAT_DONG' or account.trangThai == 'BI_KHOA'}"
-                        th:action="@{/admin/accounts/{id}/status(id=${account.maTaiKhoan})}"
-                        method="post">
-                        <button
-                            type="submit"
-                            th:text="${account.trangThai == 'HOAT_DONG' ? 'Khóa' : 'Mở khóa'}">
-                        </button>
-                    </form>
-
-                    <a
-                        th:if="${account.trangThai == 'CHO_KICH_HOAT'}"
-                        th:href="@{/admin/accounts/{id}/role(id=${account.maTaiKhoan})}">
-                        Gán vai trò
-                    </a>
-                </td>
-
-                <td>
-                    <form
-                        th:action="@{/admin/accounts/{id}/reset-password(id=${account.maTaiKhoan})}"
-                        method="post">
-                        <input
-                            type="password"
-                            name="matKhauMoi"
-                            placeholder="Mật khẩu mới"
-                            minlength="8"
-                            required>
-                        <input
-                            type="password"
-                            name="xacNhanMatKhau"
-                            placeholder="Nhập lại mật khẩu"
-                            minlength="8"
-                            required>
-                        <button type="submit">Đặt lại</button>
-                    </form>
-                </td>
-            </tr>
-        </tbody>
-    </table>
-
-    <p><a th:href="@{/admin}">Quay lại trang Admin</a></p>
+            <div class="fc-table-wrap">
+                <table class="fc-table">
+                    <thead>
+                    <tr>
+                        <th>Mã</th>
+                        <th>Tên đăng nhập</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                        <th>Đặt lại mật khẩu</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="account : ${accounts}">
+                        <td th:text="${account.maTaiKhoan}"></td>
+                        <td th:text="${account.tenDangNhap}"></td>
+                        <td th:text="${account.trangThai}"></td>
+                        <td>
+                            <form th:if="${account.trangThai == 'HOAT_DONG' or account.trangThai == 'BI_KHOA'}"
+                                  th:action="@{/admin/accounts/{id}/status(id=${account.maTaiKhoan})}"
+                                  method="post">
+                                <button class="fc-button" type="submit"
+                                        th:text="${account.trangThai == 'HOAT_DONG' ? 'Khóa' : 'Mở khóa'}"></button>
+                            </form>
+                            <a th:if="${account.trangThai == 'CHO_KICH_HOAT'}"
+                               th:href="@{/admin/accounts/{id}/role(id=${account.maTaiKhoan})}">Gán vai trò</a>
+                        </td>
+                        <td>
+                            <form th:action="@{/admin/accounts/{id}/reset-password(id=${account.maTaiKhoan})}"
+                                  method="post">
+                                <input type="password" name="matKhauMoi" placeholder="Mật khẩu mới"
+                                       minlength="8" required>
+                                <input type="password" name="xacNhanMatKhau" placeholder="Nhập lại mật khẩu"
+                                       minlength="8" required>
+                                <button class="fc-button" type="submit">Đặt lại</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+        <footer th:replace="~{layout/footer :: footer}"></footer>
+    </div>
+</div>
 </body>
 </html>
