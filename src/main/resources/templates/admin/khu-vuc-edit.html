@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sửa khu vực | FoodChain</title>
+    <link rel="stylesheet" th:href="@{/css/foodchain.css}">
+    <script th:src="@{/js/foodchain.js}" defer></script>
+</head>
+<body>
+<div class="fc-shell">
+    <aside th:replace="~{layout/sidebar :: sidebar}"></aside>
+
+    <div class="fc-main-column">
+        <header th:replace="~{layout/header :: header}"></header>
+
+        <main class="fc-content">
+            <section class="fc-card">
+                <h1>Sửa khu vực</h1>
+
+                <p class="fc-alert fc-alert-error"
+                   th:if="${errorMessage}"
+                   th:text="${errorMessage}"></p>
+
+                <form class="fc-form"
+                      th:action="@{/admin/areas/{id}/edit(id=${khuVuc.maKhuVuc})}"
+                      method="post">
+                    <label for="tenKhuVuc">Tên khu vực
+                        <input id="tenKhuVuc" name="tenKhuVuc"
+                               maxlength="120"
+                               th:value="${khuVuc.tenKhuVuc}" required>
+                    </label>
+
+                    <label for="moTa">Mô tả
+                        <input id="moTa" name="moTa" maxlength="500"
+                               th:value="${khuVuc.moTa}">
+                    </label>
+
+                    <button class="fc-button" type="submit">Lưu thay đổi</button>
+                    <a th:href="@{/admin/areas}">Hủy</a>
+                </form>
+            </section>
+        </main>
+
+        <footer th:replace="~{layout/footer :: footer}"></footer>
+    </div>
+</div>
+</body>
+</html>

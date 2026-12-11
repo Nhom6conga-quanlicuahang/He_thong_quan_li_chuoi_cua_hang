@@ -1,0 +1,78 @@
+﻿<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lịch sử sao lưu | FoodChain</title>
+    <link rel="stylesheet" th:href="@{/css/foodchain.css}">
+    <script th:src="@{/js/foodchain.js}" defer></script>
+</head>
+<body>
+<div class="fc-shell">
+    <aside th:replace="~{layout/sidebar :: sidebar}"></aside>
+
+    <div class="fc-main-column">
+        <header th:replace="~{layout/header :: header}"></header>
+
+        <main class="fc-content">
+            <h1>Lịch sử sao lưu</h1>
+            <p class="fc-alert" th:if="${successMessage}"
+               th:text="${successMessage}"></p>
+            <p class="fc-alert fc-alert-error" th:if="${errorMessage}"
+               th:text="${errorMessage}"></p>
+
+            <p>100 lần sao lưu gần nhất.</p>
+            <form th:action="@{/admin/backups/create}" method="post">
+                <button class="fc-button" type="submit">Tạo bản sao lưu</button>
+            </form>
+
+            <div class="fc-table-wrap">
+                <table class="fc-table">
+                    <thead>
+                    <tr>
+                        <th>Mã</th>
+                        <th>Tên tệp</th>
+                        <th>Đường dẫn</th>
+                        <th>Loại</th>
+                        <th>Trạng thái</th>
+                        <th>Người thực hiện</th>
+                        <th>Thời gian</th>
+                        <th>Ghi chú</th>
+                        <th>Phục hồi</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="banGhi : ${lichSuSaoLuu}">
+                        <td th:text="${banGhi.maSaoLuu}"></td>
+                        <td th:text="${banGhi.tenTepSaoLuu}"></td>
+                        <td th:text="${banGhi.duongDan}"></td>
+                        <td th:text="${banGhi.loaiSaoLuu}"></td>
+                        <td th:text="${banGhi.trangThai}"></td>
+                        <td th:text="${banGhi.thucHienBoi != null ? banGhi.thucHienBoi : '-'}"></td>
+                        <td th:text="${banGhi.thoiGian}"></td>
+                        <td th:text="${banGhi.ghiChu != null ? banGhi.ghiChu : '-'}"></td>
+                        <td>
+                             <form th:if="${banGhi.trangThai == 'THANH_CONG'}"
+                                  th:action="@{/admin/backups/{id}/restore(id=${banGhi.maSaoLuu})}"
+                                 method="post"
+                                onsubmit="return confirm('Thao tác này sẽ xóa và tạo lại database foodchain. Bạn chắc chắn muốn tiếp tục?');">
+                                    <button class="fc-button" type="submit">Phục hồi</button>
+                            </form>
+                                <span th:if="${banGhi.trangThai != 'THANH_CONG'}">—</span>
+                            </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(lichSuSaoLuu)}">
+                        <td colspan="9">Chưa có lịch sử sao lưu.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p><a th:href="@{/admin}">Quay lại trang Admin</a></p>
+        </main>
+
+        <footer th:replace="~{layout/footer :: footer}"></footer>
+    </div>
+</div>
+</body>
+</html>
