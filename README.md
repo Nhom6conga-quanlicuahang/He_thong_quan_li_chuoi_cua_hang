@@ -307,6 +307,34 @@ Cấu hình Spring Boot ban đầu	Tài	Huyền phối hợp
 Giao diện dùng chung	Phúc	Cả nhóm thống nhất
 Kiểm thử chức năng	Từng thành viên	Các thành viên liên quan
 Tích hợp toàn hệ thống	Cả nhóm	Tài hỗ trợ kỹ thuật, Huyền quản lý Database
+
+6.1. Bảng quy ước phân hệ, Entity dùng chung và tệp chia sẻ
+
+| Thành viên | Nhánh Git | Package Java & Templates | URL Prefix | Role DB (`ROLE_*`) | Entity/Bảng tự quản lý | Entity PHẢI dùng lại (không tạo mới) | Lưu ý phối hợp |
+|---|---|---|---|---|---|---|---|
+| Phan Thị Thanh Huyền *(Database + Admin)* | `feature/admin-database` | `modules/admin/`, `modules/store/` *(phần cửa hàng gốc)*, `templates/admin/` | `/admin/**` | `SUPER_ADMIN` | `TaiKhoan`, `VaiTro`, `Quyen`, `TaiKhoanVaiTro`, `ChuoiCuaHang`, `KhuVuc`, `DanhMucSanPham`, `DonViTinh`, `LichSaoLuu`, `NhatKyHoatDong`, `CuaHang` *(ở `modules/store/`)* | — | Phụ trách DB chung (`database/`), `SecurityConfig` và điều phối Entity dùng chung. |
+| Lý Thị Dung *(Giám đốc + Chuỗi)* | `feature/director-chain` | `modules/director/`, `modules/chain/`, `templates/director/`, `templates/chain/` | `/director/**`, `/chain/**` | `CHAIN_MANAGER`, `AREA_MANAGER` | `ChuongTrinhKhuyenMai`, `KmSanPham`, `LichSuGiaBan`, `PhieuDieuChuyen`, `CtDieuChuyen`, `DeXuatPheDuyet` *(chốt với Tài)*, `HoaDon` *(chốt 1 bản với Phúc)* | `CuaHang` (`modules/store`), `KhuVuc` (`modules/admin`), `SanPham`, `NhaCungCap`, `TonKho` (`modules/warehouse`) | Không tạo lại `CuaHang`, `KhuVuc` trong `modules/director/entity/`; kéo `develop` mới nhất trước khi mở PR. |
+| Huỳnh Cát Thanh Trúc *(Quản lý kho + NV kho)* | `feature/warehouse-warehouse_staff` *(hoặc `feature/warehouse`)* | `modules/warehouse/`, `modules/warehouse_staff/`, `templates/warehouse/`, `templates/warehouse_staff/` | `/warehouse/**`, `/warehouse-staff/**` | `WAREHOUSE_STAFF` | `Kho`, `TonKho`, `LoHang`, `BienDongTonKho`, `PhieuNhap`, `CtPhieuNhap`, `PhieuXuat`, `CtPhieuXuat`, `PhieuKiemKe`, `CtKiemKe`, `PhieuHangHong`, `CtHangHong`, `SanPham`, `NhaCungCap`, `NhanVien` | `CuaHang` (`modules/store`), `DanhMucSanPham`, `DonViTinh`, `TaiKhoan` (`modules/admin`) | Các module khác dùng lại `SanPham`, `NhanVien`, `Kho`, `TonKho`, `NhaCungCap`, `PhieuHangHong` từ `modules/warehouse/entity/`. |
+| Huỳnh Anh Tài *(Quản lý cửa hàng)* | `feature/store` | `modules/store/`, `templates/store/` | `/store/**` *(hoặc `/cua-hang/**`)* | `STORE_MANAGER` | `CaLamViec`, `CaLamThucTe`, `DeNghiNhapHang`, `CtDeNghiNhap` *(thống nhất với Dung/Trúc)* | `CuaHang` (`modules/store`), `KhuVuc` (`modules/admin`), `NhanVien`, `SanPham`, `Kho`, `TonKho`, `PhieuHangHong` (`modules/warehouse`), `HoaDon` | Dùng trực tiếp `CuaHang`, `CuaHangRepository`, `CuaHangService` có sẵn trong `modules/store/`; không tạo package `store` trùng ở ngoài `modules/`. |
+| Đồng Ngọc Phúc *(Khách hàng + Thu ngân + UI chung)* | `feature/customer-cashier` | `modules/customer/`, `modules/cashier/`, `templates/customer/`, `templates/cashier/`, `templates/layout/`, `static/` | `/customer/**`, `/cashier/**` | `CUSTOMER`, `CASHIER` | `KhachHang`, `SoDuDiem`, `HangThanhVien`, `LichSuDiem`, `Voucher`, `VoucherKhachHang`, `SuDungVoucher`, `DanhGiaSanPham`, `HinhAnhDanhGia`, `CtHoaDon`, `ThanhToan`, `PhieuTraHang`, `CtTraHang`, `PhieuHoanTien`, `HoaDon` *(chốt 1 bản với Dung)* | `CuaHang` (`modules/store`), `TaiKhoan` (`modules/admin`), `SanPham` (`modules/warehouse`) | Thống nhất dùng chung 1 bộ Thymeleaf layout (`header`, `sidebar`, `footer`) và CSS/JS chung với các module khác. |
+| Nguyễn Đức Hoàng *(Kế toán)* | `feature/accounting` | `modules/accounting/`, `templates/accounting/` | `/accounting/**` | `ACCOUNTANT` | `PhieuThu`, `PhieuChi`, `DeNghiChiPhi`, `CongNoNcc`, `ThanhToanNcc`, `KeHoachDoanhThu` *(chốt với Dung)* | `CuaHang` (`modules/store`), `TaiKhoan` (`modules/admin`), `NhaCungCap` (`modules/warehouse`), `HoaDon` | Không tạo lại `CuaHang`, `NhaCungCap`, `HoaDon`, `TaiKhoan`; đối chiếu tên bảng/cột trong `database/schema.sql`. |
+
+Quy ước chống trùng Entity (JPA/Hibernate):
+- Trong Spring Boot + Hibernate, mỗi bảng trong MySQL chỉ được có đúng 1 class `@Entity` duy nhất trong toàn bộ project (dù nằm khác package).
+- Khi cần dữ liệu từ bảng do module khác quản lý, import trực tiếp Entity và Repository của module gốc đó (ví dụ `com.nhom6conga.foodchain.modules.store.entity.CuaHang`) hoặc dùng DTO + query trên repository riêng, tuyệt đối không tạo class `@Entity` trùng tên bảng.
+
+Quy ước tệp dùng chung:
+
+| Tệp / Thư mục | Người quản lý chính | Quy ước sử dụng |
+|---|---|---|
+| `database/schema.sql`, `database/data/**` | Huyền | Mọi thay đổi bảng/cột/khóa ngoại phải báo Huyền cập nhật vào file SQL chung; không tự tạo bảng riêng. |
+| `pom.xml` | Huyền + Tài | Không tự nâng/hạ phiên bản hoặc xóa dependency có sẵn; cần thêm thư viện mới phải thống nhất với nhóm. |
+| `src/main/resources/application.properties` | Huyền + Tài | Giữ nguyên biến `${DB_USER}` và `${DB_PASS}`; không commit mật khẩu cá nhân hay đổi sang tên biến khác (`DB_USERNAME`). Máy cá nhân cấu hình qua `.env`. |
+| `security/SecurityConfig.java`, `HomeController.java` | Huyền | Các thành viên dùng đúng URL prefix của phân hệ mình; Huyền cập nhật phân quyền và điều hướng sau khi các module tích hợp vào `develop`. |
+| `common/` (`constant/`, `exception/`, `util/`) | Cả nhóm | Thống nhất trước khi sửa; dùng chung hằng vai trò, hằng trạng thái và tiện ích lấy thông tin tài khoản/cửa hàng đang đăng nhập. |
+| `templates/layout/`, `static/css/`, `static/js/` | Phúc *(cả nhóm thống nhất)* | Dùng chung bộ fragment Thymeleaf (`header`, `sidebar`, `footer`) và CSS/JS chung; CSS riêng của từng phân hệ đặt file riêng (ví dụ `director.css`, `warehouse.css`). |
+| Quy trình nhánh `feature/*` -> `develop` -> `main` | Cả nhóm | Luôn `git pull origin develop` về nhánh cá nhân và chạy kiểm thử ổn định trước khi tạo/cập nhật PR. Không push trực tiếp vào `main`.
+
 7. Quy tắc code chung
 7.1. Quy tắc kiến trúc
 Mỗi module tổ chức theo cấu trúc:
