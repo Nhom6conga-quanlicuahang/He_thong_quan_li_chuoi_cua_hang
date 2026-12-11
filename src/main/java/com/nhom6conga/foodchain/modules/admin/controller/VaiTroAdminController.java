@@ -40,6 +40,36 @@ public class VaiTroAdminController {
         return "admin/roles";
     }
 
+    @PostMapping
+    public String createRole(
+            @RequestParam String maVaiTroCode,
+            @RequestParam String tenVaiTro,
+            @RequestParam(required = false) String moTa,
+            RedirectAttributes redirectAttributes) {
+        try {
+            vaiTroAdminService.taoVaiTro(maVaiTroCode, tenVaiTro, moTa);
+            redirectAttributes.addFlashAttribute(
+                    "successMessage", "Đã tạo vai trò mới.");
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        return "redirect:/admin/roles";
+    }
+
+    @PostMapping("/{id}/status")
+    public String toggleRoleStatus(
+            @PathVariable Long id,
+            RedirectAttributes redirectAttributes) {
+        try {
+            vaiTroAdminService.doiTrangThai(id);
+            redirectAttributes.addFlashAttribute(
+                    "successMessage", "Đã cập nhật trạng thái vai trò.");
+        } catch (IllegalArgumentException | EntityNotFoundException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        return "redirect:/admin/roles";
+    }
+
     @GetMapping("/{id}/permissions")
     public String editPermissions(
             @PathVariable Long id,
