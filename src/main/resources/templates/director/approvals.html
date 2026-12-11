@@ -15,9 +15,27 @@
         body {
             margin: 0;
             padding: 0;
-            background: var(--bg-body);
-            color: var(--text-main);
-            font-family: Arial, sans-serif;
+            background: var(--bg-body, #f3f5f9);
+            color: var(--text-main, #151c28);
+            font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Bảng màu dùng riêng cho trang này */
+        .approval-container {
+            --a-card: #ffffff;
+            --a-line: #e3e7ee;
+            --a-line-soft: #eef1f5;
+            --a-text: #151c28;
+            --a-muted: #5b6575;
+            --a-faint: #8a94a3;
+            --a-primary: #155a91;
+            --a-primary-dark: #104a77;
+            --a-good: #16703f;
+            --a-bad: #b0400f;
+            --a-radius: 10px;
+
+            color: var(--a-text);
         }
 
         .container {
@@ -32,67 +50,121 @@
             align-items: center;
             gap: 15px;
             flex-wrap: wrap;
-            margin-bottom: 24px;
+            margin-bottom: 22px;
         }
 
         h1 {
-            margin: 0 0 8px;
-            font-size: 27px;
+            margin: 0 0 4px;
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
         }
 
         .subtitle {
-            color: #758197;
+            color: var(--a-muted, #5b6575);
             font-size: 14px;
+            margin: 0 0 18px;
         }
 
-        .filter {
+        /* Bộ lọc */
+        .approval-container .filter {
             display: flex;
             gap: 10px;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
+            padding: 16px 20px;
+            background: var(--a-card);
+            border: 1px solid var(--a-line);
+            border-radius: var(--a-radius);
         }
 
-        select, button {
-            padding: 10px 14px;
-            border: 1px solid #dce2eb;
+        .approval-container select,
+        .approval-container button {
+            font-family: inherit;
+            padding: 9px 16px;
+            border: 1px solid var(--a-line);
             border-radius: 8px;
             font-size: 14px;
         }
 
-        select {
-            background: white;
+        .approval-container select {
+            background: var(--a-card);
+            color: var(--a-text);
         }
+        .approval-container input[type="date"] {
+        background: var(--a-card);
+        color: var(--a-text);
+        font-family: inherit;
+        padding: 9px 12px;
+        border: 1px solid var(--a-line);
+        border-radius: 8px;
+        font-size: 14px;
+    }
 
-        button {
+    .approval-container .filter {
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .approval-container .reset-filter {
+        color: var(--a-primary);
+        font-size: 14px;
+        text-decoration: none;
+        padding: 9px 12px;
+    }
+
+    .approval-container .reset-filter:hover {
+        text-decoration: underline;
+    }
+
+        .approval-container button {
             cursor: pointer;
             font-weight: 600;
+            transition: background 0.15s ease;
         }
 
-        .filter button {
-            background: #263b65;
+        .approval-container .filter button {
+            background: var(--a-primary);
+            border-color: var(--a-primary);
             color: white;
         }
 
+        .approval-container .filter button:hover {
+            background: var(--a-primary-dark);
+            border-color: var(--a-primary-dark);
+        }
+
+        .approval-container select:focus-visible,
+        .approval-container button:focus-visible {
+            outline: 2px solid var(--a-primary);
+            outline-offset: 2px;
+        }
+
+        /* Thông báo */
         .notice {
-            padding: 13px 16px;
-            border-radius: 8px;
-            margin-bottom: 15px;
+            padding: 14px 18px;
+            border-radius: var(--a-radius, 10px);
+            margin-bottom: 16px;
+            font-size: 14px;
         }
 
         .success {
-            background: #e8f7ed;
-            color: #207443;
+            background: #dcf0e4;
+            border: 1px solid #b9dfc9;
+            color: #16703f;
         }
 
         .error {
-            background: #fff0f0;
-            color: #b42318;
+            background: #fff6ee;
+            border: 1px solid #f2cfb4;
+            color: #8a3a0e;
         }
 
+        /* Bảng */
         .table-wrap {
             overflow-x: auto;
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 3px 15px #182b4d0a;
+            background: var(--a-card, #fff);
+            border: 1px solid var(--a-line, #e3e7ee);
+            border-radius: var(--a-radius, 10px);
         }
 
         table {
@@ -102,22 +174,31 @@
         }
 
         th, td {
-            padding: 15px 13px;
-            border-bottom: 1px solid #edf0f5;
+            padding: 14px 13px;
+            border-bottom: 1px solid var(--a-line-soft, #eef1f5);
             text-align: left;
             vertical-align: top;
             font-size: 13px;
         }
 
         th {
-            background: #f8f9fc;
-            color: #647087;
-            font-weight: 700;
+            background: transparent;
+            color: var(--a-muted, #5b6575);
+            font-weight: 600;
+            border-bottom: 1px solid var(--a-line, #e3e7ee);
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
         }
 
         .code {
             font-weight: 700;
-            color: #315caa;
+            color: var(--a-primary, #155a91);
         }
 
         .title {
@@ -126,72 +207,450 @@
         }
 
         .muted {
-            color: #8791a3;
+            color: var(--a-muted, #5b6575);
             font-size: 12px;
             line-height: 1.5;
         }
 
+        /* Nhãn trạng thái */
         .status {
             display: inline-block;
-            padding: 5px 9px;
+            padding: 4px 10px;
             border-radius: 20px;
-            font-size: 11px;
-            font-weight: 700;
+            font-size: 12px;
+            font-weight: 600;
             white-space: nowrap;
         }
 
         .pending {
-            background: #fff3d9;
-            color: #a66b00;
+            background: #fdf0d5;
+            color: #8a5a00;
         }
 
         .approved {
-            background: #e4f6eb;
-            color: #21834a;
+            background: #dcf0e4;
+            color: #16703f;
         }
 
         .rejected {
-            background: #ffebeb;
-            color: #c03535;
+            background: #fbe6da;
+            color: #8a3a0e;
         }
 
         .other {
-            background: #edf0f5;
-            color: #637083;
+            background: #eef1f5;
+            color: #5b6575;
         }
 
+        /* Thao tác */
         .actions {
             display: flex;
-            gap: 7px;
+            gap: 8px;
         }
 
         .actions form {
             margin: 0;
         }
 
-        .btn-approve {
+        .approval-container .btn-approve {
             color: white;
-            background: #198754;
-            border: none;
+            background: var(--a-good);
+            border-color: var(--a-good);
+            padding: 7px 14px;
+            font-size: 13px;
         }
 
-        .btn-reject {
-            color: white;
-            background: #dc3545;
-            border: none;
+        .approval-container .btn-approve:hover {
+            background: #115a32;
+        }
+
+        .approval-container .btn-reject {
+            color: var(--a-bad);
+            background: var(--a-card);
+            border-color: var(--a-bad);
+            padding: 7px 14px;
+            font-size: 13px;
+        }
+
+        .approval-container .btn-reject:hover {
+            background: #fbe6da;
         }
 
         .empty {
             padding: 45px;
             text-align: center;
-            color: #8993a4;
+            color: var(--a-faint, #8a94a3);
         }
 
         @media (max-width: 650px) {
+            .approval-container .filter input {
+                width: 100%;
+            }
             h1 {
                 font-size: 22px;
             }
+
+            .approval-container .filter {
+                flex-direction: column;
+            }
+
+            .approval-container .filter select,
+            .approval-container .filter button {
+                width: 100%;
+            }
         }
+        .approval-stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: var(--a-card);
+            border: 1px solid var(--a-line);
+            border-radius: 10px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .stat-label {
+            color: var(--a-muted);
+            font-size: 13px;
+        }
+
+        .stat-card strong {
+            font-size: 26px;
+        }
+
+        .stat-card small {
+            color: var(--a-faint);
+            font-size: 12px;
+        }
+
+        .pending-card strong { color: #b7791f; }
+        .approved-card strong { color: #16703f; }
+        .rejected-card strong { color: #b0400f; }
+        .total-card strong { color: var(--a-primary); }
+
+        @media (max-width: 800px) {
+            .approval-stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        /* Nút xem chi tiết */
+.approval-container .btn-detail {
+    background: #edf4fb;
+    color: #155a91;
+    border: 1px solid #c7dced;
+    padding: 7px 12px;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.approval-container .btn-detail:hover {
+    background: #dcebf8;
+}
+
+/* Khung chi tiết */
+.detail-row td {
+    background: #f8fafc;
+    padding: 20px;
+}
+
+.approval-detail {
+    border: 1px solid var(--a-line);
+    border-radius: 10px;
+    background: #fff;
+    padding: 20px;
+}
+
+.detail-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.detail-heading h3 {
+    margin: 0;
+    font-size: 17px;
+}
+
+.detail-close {
+    background: #fff;
+    color: #5b6575;
+    border: 1px solid var(--a-line);
+    padding: 6px 12px;
+}
+
+/* THÔNG TIN CHI TIẾT */
+.detail-section {
+    margin-bottom: 24px;
+}
+
+.detail-section-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--a-text);
+    margin: 0 0 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--a-line);
+}
+
+.detail-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 40px;
+}
+
+.detail-field {
+    display: grid;
+    grid-template-columns: minmax(110px, 140px) 1fr;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--a-line-soft);
+    min-width: 0;
+}
+
+.detail-field .field-label {
+    color: var(--a-muted);
+    font-size: 13px;
+}
+
+.detail-field .field-value {
+    color: var(--a-text);
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.detail-items-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 24px 0 12px;
+}
+
+.detail-items-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--a-line);
+    border-radius: 8px;
+}
+
+.detail-items {
+    min-width: 550px;
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.detail-items th,
+.detail-items td {
+    padding: 12px;
+    border-bottom: 1px solid var(--a-line-soft);
+    font-size: 13px;
+    text-align: left;
+}
+
+.detail-items th {
+    background: #f1f5f9;
+    color: var(--a-muted);
+    font-weight: 600;
+}
+
+.detail-items tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.detail-empty,
+.detail-loading,
+.detail-error {
+    padding: 16px 0;
+    color: var(--a-muted);
+    font-size: 13px;
+}
+
+.detail-error {
+    color: #b0400f;
+}
+
+@media (max-width: 650px) {
+    .detail-fields {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 800px) {
+    .detail-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 500px) {
+    .detail-fields {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* HỘP THOẠI CHI TIẾT */
+.approval-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.approval-modal.show {
+    display: flex;
+}
+
+.modal-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+}
+
+.modal-content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 900px;
+    max-height: calc(100vh - 40px);
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+    animation: modalAppear 0.2s ease;
+}
+
+@keyframes modalAppear {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.modal-header {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--a-line);
+    background: #fff;
+}
+
+.modal-header h3 {
+    margin: 0;
+    font-size: 19px;
+}
+
+.approval-container .modal-close {
+    padding: 4px 12px;
+    border: none;
+    background: transparent;
+    color: #64748b;
+    font-size: 26px;
+}
+
+.modal-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 22px 24px;
+}
+
+.modal-footer {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 16px 24px;
+    border-top: 1px solid var(--a-line);
+    background: #fff;
+}
+
+.modal-footer:empty {
+    display: none;
+}
+
+.hidden-action-form {
+    display: none;
+}
+
+.modal-footer .btn-approve {
+    background: var(--a-good);
+    color: white;
+    border-color: var(--a-good);
+}
+
+.modal-footer .btn-reject {
+    background: white;
+    color: var(--a-bad);
+    border-color: var(--a-bad);
+}
+
+body.modal-open {
+    overflow: hidden;
+}
+
+@media (max-width: 600px) {
+    .approval-modal {
+        padding: 10px;
+    }
+
+    .modal-content {
+        max-height: calc(100vh - 20px);
+    }
+
+    .modal-body {
+        padding: 15px;
+    }
+}
+.proposal-type {
+    color: var(--a-primary);
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+}
+
+.proposal-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--a-text);
+    line-height: 1.5;
+    min-width: 150px;
+}
+.detail-title-section {
+    margin-bottom: 24px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--a-line);
+}
+
+.detail-main-title {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--a-text);
+}
+
+.detail-subtitle {
+    margin: 7px 0 0;
+    color: var(--a-muted);
+    font-size: 13px;
+}
     </style>
 </head>
 
@@ -208,9 +667,6 @@
 
             <div class="approval-container">
 
-    <p class="subtitle">
-        Theo dõi và xử lý các đề xuất từ toàn chuỗi cửa hàng.
-    </p>
     <div th:if="${successMessage}"
          class="notice success"
          th:text="${successMessage}">
@@ -220,49 +676,147 @@
          class="notice error"
          th:text="${errorMessage}">
     </div>
+    <!-- THỐNG KÊ PHÊ DUYỆT -->
+    <div class="approval-stats">
 
+        <div class="stat-card pending-card">
+            <span class="stat-label">Chờ duyệt</span>
+            <strong th:text="${pendingApprovals}">0</strong>
+            <small>Cần Giám đốc xử lý</small>
+        </div>
+
+        <div class="stat-card approved-card">
+            <span class="stat-label">Đã duyệt</span>
+            <strong th:text="${approvedApprovals}">0</strong>
+            <small>Đã được chấp thuận</small>
+        </div>
+
+        <div class="stat-card rejected-card">
+            <span class="stat-label">Đã từ chối</span>
+            <strong th:text="${rejectedApprovals}">0</strong>
+            <small>Không được chấp thuận</small>
+        </div>
+
+        <div class="stat-card total-card">
+            <span class="stat-label">Tổng đề xuất</span>
+            <strong th:text="${totalApprovals}">0</strong>
+            <small>Tất cả trạng thái</small>
+        </div>
+
+    </div>
     <form class="filter"
-          method="get"
-          th:action="@{/director/approvals}">
+        method="get"
+        th:action="@{/director/approvals}">
 
+        <!-- Trạng thái -->
         <select name="status">
             <option value="ALL"
                     th:selected="${selectedStatus == 'ALL'}">
                 Tất cả trạng thái
             </option>
-
             <option value="CHO_DUYET"
                     th:selected="${selectedStatus == 'CHO_DUYET'}">
                 Chờ duyệt
             </option>
-
             <option value="CHO_KIEM_TRA"
                     th:selected="${selectedStatus == 'CHO_KIEM_TRA'}">
                 Chờ kiểm tra
             </option>
-
             <option value="DA_DUYET"
                     th:selected="${selectedStatus == 'DA_DUYET'}">
                 Đã duyệt
             </option>
-
             <option value="DANG_AP_DUNG"
                     th:selected="${selectedStatus == 'DANG_AP_DUNG'}">
                 Đang áp dụng
             </option>
-
             <option value="TU_CHOI"
                     th:selected="${selectedStatus == 'TU_CHOI'}">
                 Từ chối
             </option>
-
             <option value="HUY"
                     th:selected="${selectedStatus == 'HUY'}">
                 Đã hủy
             </option>
         </select>
 
+        <!-- Cửa hàng / Đơn vị -->
+        <select name="store">
+            <option value="ALL"
+                    th:selected="${selectedStore == 'ALL'}">
+                Tất cả đơn vị
+            </option>
+
+            <option th:each="s : ${stores}"
+                    th:value="${s}"
+                    th:text="${s == 'TOAN_CHUOI' ? 'Toàn chuỗi / Không gắn cửa hàng' : s}"
+                    th:selected="${selectedStore == s}">
+            </option>
+        </select>
+
+        <!-- Loại đề xuất -->
+        <select name="type">
+            <option value="ALL"
+                    th:selected="${selectedType == 'ALL'}">
+                Tất cả loại đề xuất
+            </option>
+            <option value="DE_XUAT"
+                    th:selected="${selectedType == 'DE_XUAT'}">
+                Đề xuất chung
+            </option>
+            <option value="NHAP_HANG"
+                    th:selected="${selectedType == 'NHAP_HANG'}">
+                Đề nghị nhập hàng
+            </option>
+            <option value="CHI_PHI"
+                    th:selected="${selectedType == 'CHI_PHI'}">
+                Đề nghị chi phí
+            </option>
+            <option value="KHUYEN_MAI"
+                    th:selected="${selectedType == 'KHUYEN_MAI'}">
+                Khuyến mãi
+            </option>
+            <option value="TICH_DIEM"
+                    th:selected="${selectedType == 'TICH_DIEM'}">
+                Cấu hình tích điểm
+            </option>
+            <option value="KE_HOACH"
+                    th:selected="${selectedType == 'KE_HOACH'}">
+                Kế hoạch doanh thu
+            </option>
+            <option value="DIEU_CHUYEN"
+                    th:selected="${selectedType == 'DIEU_CHUYEN'}">
+                Điều chuyển hàng
+            </option>
+            <option value="HANG_HONG"
+                    th:selected="${selectedType == 'HANG_HONG'}">
+                Hàng hỏng
+            </option>
+            <option value="KIEM_KE"
+                    th:selected="${selectedType == 'KIEM_KE'}">
+                Kiểm kê
+            </option>
+        </select>
+
+        <!-- Thời gian -->
+        <input type="date"
+            name="fromDate"
+            th:value="${fromDate}"
+            aria-label="Từ ngày">
+
+        <input type="date"
+            name="toDate"
+            th:value="${toDate}"
+            aria-label="Đến ngày">
+
+    <div class="filter-actions">
         <button type="submit">Lọc dữ liệu</button>
+
+        <a th:href="@{/director/approvals}"
+        class="reset-filter">
+            Xóa bộ lọc
+        </a>
+    </div>
     </form>
 
     <div class="table-wrap">
@@ -270,8 +824,7 @@
             <thead>
             <tr>
                 <th>Mã đề xuất</th>
-                <th>Loại đề xuất</th>
-                <th>Nội dung</th>
+                <th>Đề xuất</th>
                 <th>Cửa hàng / Đơn vị</th>
                 <th>Người đề xuất</th>
                 <th>Thời gian</th>
@@ -284,24 +837,29 @@
             <tbody>
             <tr th:each="a : ${approvals}">
                 <td>
-                    <span class="code"
-                          th:text="${a.maHienThi}">
-                        DX-001
-                    </span>
+                    <span class="code" th:text="${a.maHienThi}">DX-001</span>
                 </td>
 
-                <td th:text="${a.tieuDe}">
-                    Đề nghị nhập hàng
-                </td>
+            <td>
+                <div class="proposal-type" th:switch="${a.loaiDeXuat}">
+                    <span th:case="'DE_XUAT'">Đề xuất chung</span>
+                    <span th:case="'NHAP_HANG'">Đề nghị nhập hàng</span>
+                    <span th:case="'CHI_PHI'">Đề nghị chi phí</span>
+                    <span th:case="'KHUYEN_MAI'">Khuyến mãi</span>
+                    <span th:case="'TICH_DIEM'">Cấu hình tích điểm</span>
+                    <span th:case="'KE_HOACH'">Kế hoạch doanh thu</span>
+                    <span th:case="'DIEU_CHUYEN'">Điều chuyển hàng</span>
+                    <span th:case="'HANG_HONG'">Hàng hỏng</span>
+                    <span th:case="'KIEM_KE'">Kiểm kê</span>
+                    <span th:case="*">Đề xuất khác</span>
+                </div>
 
-                <td>
-                    <div th:text="${a.noiDung ?: 'Không có mô tả'}">
-                    </div>
-                </td>
+                <div class="proposal-title"
+                    th:text="${a.tieuDe ?: 'Chưa có tiêu đề'}">
+                </div>
+            </td>
 
-                <td th:text="${a.cuaHang ?: 'Toàn chuỗi'}">
-                    Cửa hàng
-                </td>
+                <td th:text="${a.cuaHang ?: 'Toàn chuỗi'}">Cửa hàng</td>
 
                 <td th:text="${a.nguoiDeXuat ?: 'Không xác định'}">
                     Người đề xuất
@@ -309,102 +867,421 @@
 
                 <td>
                     <span class="muted"
-                          th:if="${a.taoLuc != null}"
-                          th:text="${#temporals.format(a.taoLuc, 'dd/MM/yyyy HH:mm')}">
+                        th:if="${a.taoLuc != null}"
+                        th:text="${#temporals.format(a.taoLuc, 'dd/MM/yyyy HH:mm')}">
                     </span>
                 </td>
 
                 <td>
                     <span th:if="${a.soTien != null}"
-                          th:text="${#numbers.formatDecimal(a.soTien, 0, 'COMMA', 0, 'POINT') + ' đ'}">
+                        th:text="${#numbers.formatDecimal(a.soTien, 0, 'COMMA', 0, 'POINT') + ' đ'}">
                     </span>
                     <span th:if="${a.soTien == null}">—</span>
                 </td>
 
                 <td>
                     <span class="status pending"
-                          th:if="${a.trangThai == 'CHO_DUYET' or a.trangThai == 'CHO_KIEM_TRA'}"
-                          th:text="${a.trangThai}">
+                        th:if="${a.trangThai == 'CHO_DUYET' or a.trangThai == 'CHO_KIEM_TRA'}"
+                        th:text="${a.trangThai}">
                     </span>
 
                     <span class="status approved"
-                          th:if="${a.trangThai == 'DA_DUYET' or a.trangThai == 'DANG_AP_DUNG'}"
-                          th:text="${a.trangThai}">
+                        th:if="${a.trangThai == 'DA_DUYET' or a.trangThai == 'DANG_AP_DUNG'}"
+                        th:text="${a.trangThai}">
                     </span>
 
                     <span class="status rejected"
-                          th:if="${a.trangThai == 'TU_CHOI'}">
+                        th:if="${a.trangThai == 'TU_CHOI'}">
                         TỪ CHỐI
                     </span>
 
                     <span class="status other"
-                          th:if="${a.trangThai != 'CHO_DUYET'
-                              and a.trangThai != 'CHO_KIEM_TRA'
-                              and a.trangThai != 'DA_DUYET'
-                              and a.trangThai != 'DANG_AP_DUNG'
-                              and a.trangThai != 'TU_CHOI'}"
-                          th:text="${a.trangThai}">
+                        th:if="${a.trangThai != 'CHO_DUYET'
+                            and a.trangThai != 'CHO_KIEM_TRA'
+                            and a.trangThai != 'DA_DUYET'
+                            and a.trangThai != 'DANG_AP_DUNG'
+                            and a.trangThai != 'TU_CHOI'}"
+                        th:text="${a.trangThai}">
                     </span>
                 </td>
 
-                <td>
-                    <div class="actions"
-                         th:if="${a.trangThai == 'CHO_DUYET'}">
+            <td>
+                <button type="button"
+                        class="btn-detail"
+                        th:attr="
+                            data-id=${a.id},
+                            data-type=${a.loaiDeXuat},
+                            data-status=${a.trangThai},
+                            data-url=@{/director/approvals/detail}">
+                    Xem chi tiết
+                </button>
 
-                        <form method="post"
-                              th:action="@{/director/approvals/approve}"
-                              onsubmit="return confirm('Bạn chắc chắn muốn phê duyệt đề xuất này?')">
+                <!-- Form duyệt, dùng lại bên trong hộp thoại -->
+                <form class="hidden-action-form"
+                    method="post"
+                    th:action="@{/director/approvals/approve}">
+                    <input type="hidden" name="type" th:value="${a.loaiDeXuat}">
+                    <input type="hidden" name="id" th:value="${a.id}">
+                </form>
 
-                            <input type="hidden"
-                                   name="type"
-                                   th:value="${a.loaiDeXuat}">
-
-                            <input type="hidden"
-                                   name="id"
-                                   th:value="${a.id}">
-
-                            <button class="btn-approve" type="submit">
-                                Duyệt
-                            </button>
-                        </form>
-
-                        <form method="post"
-                              th:action="@{/director/approvals/reject}"
-                              onsubmit="return confirm('Bạn chắc chắn muốn từ chối đề xuất này?')">
-
-                            <input type="hidden"
-                                   name="type"
-                                   th:value="${a.loaiDeXuat}">
-
-                            <input type="hidden"
-                                   name="id"
-                                   th:value="${a.id}">
-
-                            <button class="btn-reject" type="submit">
-                                Từ chối
-                            </button>
-                        </form>
-                    </div>
-
-                    <span class="muted"
-                          th:unless="${a.trangThai == 'CHO_DUYET'}">
-                        Đã xử lý
-                    </span>
-                </td>
+                <!-- Form từ chối, dùng lại bên trong hộp thoại -->
+                <form class="hidden-action-form"
+                    method="post"
+                    th:action="@{/director/approvals/reject}">
+                    <input type="hidden" name="type" th:value="${a.loaiDeXuat}">
+                    <input type="hidden" name="id" th:value="${a.id}">
+                </form>
+            </td>
             </tr>
-
             <tr th:if="${#lists.isEmpty(approvals)}">
-                <td colspan="9" class="empty">
+                <td colspan="8" class="empty">
                     Không tìm thấy đề xuất phù hợp.
                 </td>
             </tr>
             </tbody>
         </table>
     </div>
+<!-- HỘP THOẠI CHI TIẾT -->
+<div class="approval-modal" id="approvalModal">
+    <div class="modal-overlay"></div>
 
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Chi tiết đề xuất</h3>
+
+            <button type="button"
+                    class="modal-close"
+                    id="modalClose">
+                &times;
+            </button>
+        </div>
+
+        <div class="modal-body" id="modalBody">
+            Đang tải thông tin...
+        </div>
+
+        <div class="modal-footer" id="modalFooter"></div>
+    </div>
+</div>
             </div>
         </main>
     </div>
 </div>
+<script>
+
+const modal = document.getElementById("approvalModal");
+const modalBody = document.getElementById("modalBody");
+const modalFooter = document.getElementById("modalFooter");
+const modalClose = document.getElementById("modalClose");
+
+function closeModal() {
+    modal.classList.remove("show");
+    document.body.classList.remove("modal-open");
+    modalBody.replaceChildren();
+    modalFooter.replaceChildren();
+}
+
+modalClose.addEventListener("click", closeModal);
+
+modal.querySelector(".modal-overlay").addEventListener("click", closeModal);
+
+document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+        closeModal();
+    }
+});
+
+document.addEventListener("click", async function (event) {
+    const button = event.target.closest(".btn-detail");
+
+    if (!button) return;
+
+    const type = button.dataset.type;
+    const id = button.dataset.id;
+    const status = button.dataset.status;
+    console.log("Loại đề xuất:", type);
+    console.log("Mã đề xuất:", id);
+    console.log("Trạng thái:", status);
+    const currentCell = button.closest("td");
+
+    modal.classList.add("show");
+    document.body.classList.add("modal-open");
+    modalBody.textContent = "Đang tải thông tin đề xuất...";
+    modalFooter.replaceChildren();
+
+    try {
+        const url = new URL(button.dataset.url, window.location.origin);
+        url.searchParams.set("type", type);
+        url.searchParams.set("id", id);
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error("Không thể tải thông tin đề xuất.");
+        }
+
+        const data = await response.json();
+
+modalBody.replaceChildren();
+
+// Tiêu đề đề xuất
+const titleSection = document.createElement("div");
+titleSection.className = "detail-title-section";
+
+const proposalTitle = document.createElement("h2");
+proposalTitle.className = "detail-main-title";
+
+const proposalNames = {
+    DE_XUAT: "Đề xuất chung",
+    NHAP_HANG: "Đề nghị nhập hàng",
+    CHI_PHI: "Đề nghị chi phí",
+    KHUYEN_MAI: "Đề xuất chương trình khuyến mãi",
+    TICH_DIEM: "Đề xuất cấu hình tích điểm",
+    KE_HOACH: "Kế hoạch doanh thu",
+    DIEU_CHUYEN: "Đề xuất điều chuyển hàng",
+    HANG_HONG: "Đề xuất xử lý hàng hỏng",
+    KIEM_KE: "Đề xuất kiểm kê"
+};
+
+proposalTitle.textContent = proposalNames[type] || "Chi tiết đề xuất";
+
+titleSection.appendChild(proposalTitle);
+
+if (type === "KE_HOACH") {
+    const subtitle = document.createElement("p");
+    subtitle.className = "detail-subtitle";
+
+    const header = data.header || {};
+    const level = formatValue(header["Cấp kế hoạch"]);
+    const storeName = header["Cửa hàng"];
+
+    subtitle.textContent =
+        "Kế hoạch cấp " + level.toLowerCase() +
+        (storeName ? " · " + storeName : "");
+
+    titleSection.appendChild(subtitle);
+}
+
+modalBody.appendChild(titleSection);
+
+// Hiển thị thông tin chung
+    const headerSection = document.createElement("div");
+    headerSection.className = "detail-section";
+
+    const headerTitle = document.createElement("h4");
+    headerTitle.className = "detail-section-title";
+    headerTitle.textContent = "Thông tin chung";
+
+    headerSection.appendChild(headerTitle);
+
+    const fields = document.createElement("div");
+    fields.className = "detail-fields";
+
+Object.entries(data.header || {}).forEach(([key, value]) => {
+
+    // Không hiển thị Quý nếu kế hoạch theo năm
+    if (
+        type === "KE_HOACH" &&
+        key === "Quý" &&
+        data.header["Chu kỳ"] === "NAM"
+    ) {
+        return;
+    }
+        const field = document.createElement("div");
+        field.className = "detail-field";
+
+        const label = document.createElement("span");
+        label.className = "field-label";
+        label.textContent = formatLabel(key);
+
+        const content = document.createElement("span");
+        content.className = "field-value";
+        content.textContent = formatValue(value, key);
+
+        field.append(label, content);
+        fields.appendChild(field);
+    });
+
+    headerSection.appendChild(fields);
+    modalBody.appendChild(headerSection);
+
+        // Hiển thị danh sách chi tiết
+        const items = data.items || [];
+
+        if (items.length > 0) {
+            const title = document.createElement("h4");
+            title.className = "detail-items-title";
+            title.textContent = "Danh sách chi tiết";
+
+            modalBody.appendChild(title);
+
+            const wrap = document.createElement("div");
+            wrap.className = "detail-items-wrap";
+
+            const table = document.createElement("table");
+            table.className = "detail-items";
+
+            const columns = Object.keys(items[0]);
+
+            const thead = document.createElement("thead");
+            const headerRow = document.createElement("tr");
+
+            columns.forEach(column => {
+                const th = document.createElement("th");
+                th.textContent = formatLabel(column);
+                headerRow.appendChild(th);
+            });
+
+            thead.appendChild(headerRow);
+            table.appendChild(thead);
+
+            const tbody = document.createElement("tbody");
+
+            items.forEach(item => {
+                const row = document.createElement("tr");
+
+                columns.forEach(column => {
+                    const td = document.createElement("td");
+                    td.textContent = formatValue(item[column], column);
+                    row.appendChild(td);
+                });
+
+                tbody.appendChild(row);
+            });
+
+            table.appendChild(tbody);
+            wrap.appendChild(table);
+            modalBody.appendChild(wrap);
+        } else {
+            const empty = document.createElement("div");
+            empty.className = "detail-empty";
+            empty.textContent =
+                "Không có danh sách chi tiết riêng cho đề xuất này.";
+
+            modalBody.appendChild(empty);
+        }
+
+        // Chỉ hiện nút xử lý khi đang chờ duyệt
+        if (status === "CHO_DUYET") {
+            const approveForm = currentCell.querySelector(
+                'form[action*="/approve"]'
+            );
+
+            const rejectForm = currentCell.querySelector(
+                'form[action*="/reject"]'
+            );
+
+            if (approveForm && rejectForm) {
+                const approve = approveForm.cloneNode(true);
+                approve.classList.remove("hidden-action-form");
+
+                const reject = rejectForm.cloneNode(true);
+                reject.classList.remove("hidden-action-form");
+
+                const approveButton = document.createElement("button");
+                approveButton.type = "submit";
+                approveButton.className = "btn-approve";
+                approveButton.textContent = "Duyệt đề xuất";
+
+                const rejectButton = document.createElement("button");
+                rejectButton.type = "submit";
+                rejectButton.className = "btn-reject";
+                rejectButton.textContent = "Từ chối";
+
+                approve.addEventListener("submit", function (e) {
+                    if (!confirm("Bạn chắc chắn muốn duyệt đề xuất này?")) {
+                        e.preventDefault();
+                    }
+                });
+
+                reject.addEventListener("submit", function (e) {
+                    if (!confirm("Bạn chắc chắn muốn từ chối đề xuất này?")) {
+                        e.preventDefault();
+                    }
+                });
+
+                approve.appendChild(approveButton);
+                reject.appendChild(rejectButton);
+
+                modalFooter.append(approve, reject);
+            }
+        }
+
+    } catch (error) {
+        modalBody.textContent =
+            error.message || "Có lỗi xảy ra khi tải chi tiết.";
+    }
+});
+
+function formatValue(value, key = "") {
+    if (value === null || value === undefined || value === "") {
+        return "—";
+    }
+
+    const valueLabels = {
+        CUA_HANG: "Cửa hàng",
+        TOAN_CHUOI: "Toàn chuỗi",
+        NAM: "Năm",
+        QUY: "Quý",
+        THANG: "Tháng",
+        CHO_DUYET: "Chờ duyệt",
+        CHO_KIEM_TRA: "Chờ kiểm tra",
+        DA_DUYET: "Đã duyệt",
+        DANG_AP_DUNG: "Đang áp dụng",
+        TU_CHOI: "Từ chối",
+        HUY: "Đã hủy"
+    };
+
+    if (typeof value === "string" && valueLabels[value]) {
+        return valueLabels[value];
+    }
+
+    // Định dạng mục tiêu doanh thu
+    if (key === "Mục tiêu doanh thu" && !isNaN(Number(value))) {
+        return new Intl.NumberFormat("vi-VN").format(Number(value)) + " đ";
+    }
+
+    // Định dạng ngày giờ
+    if (
+        typeof value === "string" &&
+        /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(value)
+    ) {
+        const date = new Date(value);
+
+        return new Intl.DateTimeFormat("vi-VN", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false
+        }).format(date);
+    }
+
+    if (typeof value === "object") {
+        return JSON.stringify(value);
+    }
+
+    return String(value);
+}
+function formatLabel(key) {
+    const labels = {
+        capKeHoach: "Cấp kế hoạch",
+        chuKy: "Chu kỳ",
+        nam: "Năm",
+        quy: "Quý",
+        mucTieuDoanhThu: "Mục tiêu doanh thu",
+        cuaHang: "Cửa hàng",
+        maKhuVuc: "Mã khu vực",
+        trangThai: "Trạng thái",
+        thoiGianTao: "Thời gian tạo",
+        nguoiLap: "Người lập"
+    };
+
+    return labels[key] || key
+        .replace(/([a-z])([A-Z])/g, "$1 $2")
+        .replace(/_/g, " ");
+}
+</script>
 </body>
 </html>

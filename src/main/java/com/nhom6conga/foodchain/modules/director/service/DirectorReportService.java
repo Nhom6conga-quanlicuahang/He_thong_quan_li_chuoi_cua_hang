@@ -5,6 +5,8 @@ import com.nhom6conga.foodchain.modules.director.dto.RevenueByStoreDTO;
 import com.nhom6conga.foodchain.modules.director.dto.KhuVucOptionDTO;
 
 import com.nhom6conga.foodchain.modules.director.dto.RevenueChartDTO;
+import com.nhom6conga.foodchain.modules.director.repository.DirectorReportRepository.ExpiryLotDetailProjection;
+
 import java.time.temporal.ChronoUnit;
 
 
@@ -103,5 +105,13 @@ public class DirectorReportService {
          */
         public Long countLoHangSapHetHan(Long maKhuVuc) {
         return reportRepository.countLoHangSapHetHan(maKhuVuc);
+        }
+        /**
+         * Lấy danh sách chi tiết các lô hàng sắp hết hạn.
+         */
+        public List<ExpiryLotDetailProjection> getLoHangSapHetHan(
+                Long maKhuVuc) {
+
+        return reportRepository.getLoHangSapHetHan(maKhuVuc);
         }
 }

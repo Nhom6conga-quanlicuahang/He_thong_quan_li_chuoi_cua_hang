@@ -70,4 +70,93 @@ public class DirectorApprovalService {
             );
         }
     }
+
+    public List<ApprovalDTO> filterApprovals(
+            List<ApprovalDTO> all,
+            String status,
+            String store,
+            String type,
+            java.time.LocalDate fromDate,
+            java.time.LocalDate toDate
+    ) {
+        return all.stream()
+                .filter(item ->
+                        status == null || status.isBlank()
+                        || "ALL".equals(status)
+                        || status.equals(item.trangThai())
+                )
+                .filter(item ->
+                        type == null || type.isBlank()
+                        || "ALL".equals(type)
+                        || type.equals(item.loaiDeXuat())
+                )
+                .filter(item -> {
+                    if (store == null || store.isBlank()
+                            || "ALL".equals(store)) {
+                        return true;
+                    }
+
+                    if ("TOAN_CHUOI".equals(store)) {
+                        return item.cuaHang() == null
+                                || item.cuaHang().isBlank();
+                    }
+
+                    return store.equals(item.cuaHang());
+                })
+                .filter(item -> {
+                    if (item.taoLuc() == null) {
+                        return fromDate == null && toDate == null;
+                    }
+
+                    if (fromDate != null
+                            && item.taoLuc().isBefore(fromDate.atStartOfDay())) {
+                        return false;
+                    }
+
+                    return toDate == null
+                            || item.taoLuc().isBefore(toDate.plusDays(1).atStartOfDay());
+                })
+                .sorted((a, b) -> {
+                if ("CHO_DUYET".equals(status)) {
+                    if (a.taoLuc() == null) return 1;
+                    if (b.taoLuc() == null) return -1;
+                    return a.taoLuc().compareTo(b.taoLuc());
+                }
+
+                if (a.taoLuc() == null) return 1;
+                if (b.taoLuc() == null) return -1;
+
+                return b.taoLuc().compareTo(a.taoLuc());
+            })
+            .toList();
+    }
+
+    public List<String> getStoreOptions(List<ApprovalDTO> all) {
+        List<String> stores = new java.util.ArrayList<>();
+
+        stores.add("TOAN_CHUOI");
+
+        all.stream()
+                .map(ApprovalDTO::cuaHang)
+                .filter(name -> name != null && !name.isBlank())
+                .distinct()
+                .sorted()
+                .forEach(stores::add);
+
+        return stores;
+    }
+    public java.util.Map<String, Object> getApprovalDetail(
+            String type,
+            Long id
+    ) {
+        if (type == null || type.isBlank()) {
+            throw new IllegalArgumentException("Thiếu loại đề xuất.");
+        }
+
+        if (id == null || id <= 0) {
+            throw new IllegalArgumentException("Mã đề xuất không hợp lệ.");
+        }
+
+        return repository.findDetail(type, id);
+    }
 }

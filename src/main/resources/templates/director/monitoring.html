@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -12,82 +11,79 @@
       href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
 
 <style>
-:root {
-    --bg:#f2f4f6;
-    --surface:#fff;
-    --ink:#17212b;
-    --muted:#64707d;
-    --line:#e3e7eb;
-    --red:#b42318;
-    --red-bg:#fde8e6;
-    --amber:#9a5b00;
-    --amber-bg:#fdf0d5;
-    --green:#1d7a4d;
-    --green-bg:#dff3e8;
-    --grey-bg:#e8ebee;
-    --accent:#0f5c63;
-    box-sizing:border-box;
-}
-
-
-
 * { box-sizing:border-box; }
 
 html {
     scroll-padding-top:env(safe-area-inset-top,0px);
 }
 
-        body {
-            margin: 0;
-            padding: 0;
-            font-family: Arial, sans-serif;
-            background: var(--bg-body);
-            color: #172b4d;
-        }
+body {
+    margin: 0;
+    padding: 0;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    background: var(--bg-body, #f3f5f9);
+    color: #151c28;
+    -webkit-font-smoothing: antialiased;
+}
 
+/* Bảng màu dùng riêng cho trang này (không ghi đè biến của shared.css) */
 .wrap {
+    --bg:#f3f5f9;
+    --surface:#ffffff;
+    --ink:#151c28;
+    --muted:#5b6575;
+    --line:#e3e7ee;
+    --red:#b0400f;
+    --red-bg:#fbe6da;
+    --amber:#8a5a00;
+    --amber-bg:#fdf0d5;
+    --green:#16703f;
+    --green-bg:#dcf0e4;
+    --grey-bg:#e8ecf1;
+    --accent:#155a91;
+    --accent-tint:#eef3f9;
+    --radius:10px;
+
     max-width: 1500px;
     margin: 0 auto;
     padding: 22px 24px 40px;
+    color: var(--ink);
 }
 
-header {
-    display:flex;
-    justify-content:space-between;
-    align-items:flex-end;
-    gap:12px;
-    flex-wrap:wrap;
-    margin-bottom:18px;
-}
-
-h1 {
+.wrap h1 {
     margin:0;
-    font-size:22px;
+    font-size:26px;
     font-weight:700;
+    letter-spacing:-0.01em;
 }
 
-.sub {
+.wrap .sub {
     color:var(--muted);
-    margin:2px 0 0;
+    margin:4px 0 0;
 }
 
-.btn {
+.wrap .btn {
     border:1px solid var(--line);
     background:var(--surface);
     color:var(--ink);
     border-radius:8px;
-    padding:8px 14px;
+    padding:9px 16px;
     font:inherit;
+    font-weight:500;
     cursor:pointer;
+    transition:background .15s ease, border-color .15s ease;
 }
 
-.btn:hover { border-color:var(--accent); }
+.wrap .btn:hover {
+    background:var(--bg);
+    border-color:var(--muted);
+}
 
-.btn:focus-visible,
-.chip:focus-visible,
-.alert:focus-visible,
-select:focus-visible,
-input:focus-visible {
+.wrap .btn:focus-visible,
+.wrap .chip:focus-visible,
+.wrap .alert:focus-visible,
+.wrap select:focus-visible,
+.wrap input:focus-visible {
     outline:2px solid var(--accent);
     outline-offset:2px;
 }
@@ -97,8 +93,8 @@ input:focus-visible {
 .alerts {
     display:grid;
     grid-template-columns:repeat(4,1fr);
-    gap:10px;
-    margin-bottom:16px;
+    gap:16px;
+    margin-bottom:18px;
 }
 
 .alert {
@@ -107,39 +103,41 @@ input:focus-visible {
     cursor:pointer;
     background:var(--surface);
     border:1px solid var(--line);
-    border-left:5px solid var(--red);
-    border-radius:10px;
-    padding:12px 14px;
+    border-radius:var(--radius);
+    padding:16px 20px;
+    transition:border-color .15s ease;
 }
 
-.alert.warn { border-left-color:var(--amber); }
+.alert:hover { border-color:var(--muted); }
 
 .alert b {
     display:block;
-    font-size:26px;
-    line-height:1.1;
+    font-size:28px;
+    font-weight:700;
+    letter-spacing:-0.01em;
+    line-height:1.15;
 }
 
 .alert.warn b { color:var(--amber); }
 .alert:not(.warn) b { color:var(--red); }
 
 .alert span {
-    color:var(--muted);
-    font-size:13px;
+    color:var(--ink);
+    font-size:14px;
+    font-weight:600;
 }
 
 .alert small {
     display:block;
     margin-top:4px;
-    color:var(--accent);
-    font-weight:600;
-    font-size:12px;
+    color:var(--muted);
+    font-weight:400;
+    font-size:13px;
 }
 
-.alert.on { background:var(--red-bg); }
-.alert.warn.on { background:var(--amber-bg); }
+.alert.on { background:var(--red-bg); border-color:var(--red); }
+.alert.warn.on { background:var(--amber-bg); border-color:var(--amber); }
 
-.alert.none { border-left-color:var(--green); }
 .alert.none b { color:var(--green); }
 
 /* Tổng quan */
@@ -147,35 +145,37 @@ input:focus-visible {
 .trio {
     display:grid;
     grid-template-columns:repeat(3,1fr);
-    gap:10px;
-    margin-bottom:16px;
+    gap:16px;
+    margin-bottom:18px;
 }
 
 .box {
     background:var(--surface);
     border:1px solid var(--line);
-    border-radius:10px;
-    padding:16px;
+    border-radius:var(--radius);
+    padding:18px 20px;
 }
 
 .box h2 {
     margin:0 0 8px;
     font-size:14px;
     color:var(--muted);
-    font-weight:600;
+    font-weight:500;
 }
 
 .big {
     font-size:30px;
     font-weight:700;
-    line-height:1.1;
+    letter-spacing:-0.01em;
+    line-height:1.15;
 }
 
 .big em {
     font-style:normal;
-    font-size:16px;
+    font-size:15px;
     color:var(--muted);
     font-weight:500;
+    letter-spacing:0;
 }
 
 .bar {
@@ -184,7 +184,7 @@ input:focus-visible {
     border-radius:4px;
     overflow:hidden;
     background:var(--grey-bg);
-    margin:10px 0 8px;
+    margin:12px 0 10px;
 }
 
 .bar i {
@@ -219,39 +219,46 @@ input:focus-visible {
     gap:8px;
     flex-wrap:wrap;
     align-items:center;
-    padding:14px 16px;
+    padding:16px 20px;
     border-bottom:1px solid var(--line);
 }
 
 .tools h2 {
     margin:0 auto 0 0;
     font-size:16px;
+    font-weight:700;
     color:var(--ink);
 }
 
 .chip {
     border:1px solid var(--line);
-    background:transparent;
+    background:var(--surface);
     color:var(--ink);
-    border-radius:999px;
-    padding:5px 12px;
+    border-radius:8px;
+    padding:7px 14px;
     font:inherit;
     font-size:13px;
+    font-weight:500;
     cursor:pointer;
+    transition:background .15s ease, border-color .15s ease;
 }
 
-.chip[aria-pressed="true"] {
+.chip:hover { background:var(--bg); }
+
+.chip[aria-pressed="true"],
+.chip[aria-pressed="true"]:hover {
     background:var(--accent);
     border-color:var(--accent);
-    color:var(--surface);
+    color:#fff;
 }
 
-select,input {
+.wrap select,
+.wrap input {
     border:1px solid var(--line);
     background:var(--surface);
     color:var(--ink);
     border-radius:8px;
-    padding:6px 10px;
+    padding:7px 12px;
     font:inherit;
     font-size:13px;
 }
@@ -261,21 +268,107 @@ select,input {
     grid-template-columns:1.7fr .9fr 1.1fr 1.9fr 1.1fr .9fr;
     gap:12px;
     align-items:center;
-    padding:12px 16px;
+    padding:14px 20px;
     border-bottom:1px solid var(--line);
 }
 
 .row.head {
     color:var(--muted);
-    font-size:12px;
+    font-size:13px;
     font-weight:600;
-    background:var(--bg);
+    background:transparent;
+    padding-top:12px;
+    padding-bottom:12px;
 }
 
 .row:last-child { border-bottom:0; }
 
-.row.rowlink { cursor:default; }
-.row.rowlink:hover { background:var(--bg); }
+.row.rowlink { cursor:pointer; }
+.row.rowlink:hover { background:var(--accent-tint); }
+.row.rowlink:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+
+/* Chi tiết cửa hàng */
+.store-detail-panel { margin-top:18px; }
+.store-detail-panel[hidden] { display:none; }
+.detail-header { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
+.detail-header h2 { margin:0; font-size:18px; font-weight:700; color:var(--ink); }
+.detail-meta { color:var(--muted); font-size:13px; margin-top:5px; }
+
+.detail-summary {
+    margin: 16px 0;
+}
+
+.detail-summary .detail-table {
+    min-width: 1050px;
+}
+
+.detail-summary td {
+    text-align: center;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.detail-summary th {
+    text-align: center;
+    white-space: normal;
+    min-width: 100px;
+}
+
+.detail-hint {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 0 0 10px;
+}
+
+.detail-section { margin-top:20px; }
+.detail-section h3 { font-size:15px; font-weight:700; margin:0 0 10px; }
+.detail-table-wrap { overflow-x:auto; }
+.detail-table { width:100%; border-collapse:collapse; font-size:13px; }
+.detail-table th,.detail-table td { text-align:left; padding:12px 12px; border-bottom:1px solid var(--line); white-space:nowrap; }
+.detail-table th { color:var(--muted); font-weight:600; background:transparent; }
+.detail-loading,.detail-empty,.detail-error { padding:20px; text-align:center; color:var(--muted); }
+.detail-error { color:var(--red); }
+.detail-close { flex-shrink:0; }
+
+/* Chi tiết phiếu kiểm kê */
+.inspection-row {
+    cursor: pointer;
+}
+
+.inspection-row:hover {
+    background: var(--accent-tint);
+}
+
+.inspection-row td:first-child {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.inspection-detail-row td {
+    background: #f8fafc;
+    padding: 14px 18px;
+}
+
+.inspection-detail-title {
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: var(--ink);
+}
+
+.inspection-toggle {
+    display: inline-block;
+    margin-left: 5px;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.inspection-empty {
+    padding: 12px;
+    color: var(--muted);
+    text-align: center;
+}
+
+.shift-breakdown { display:block; margin-top:4px; color:var(--muted); font-size:11px; line-height:1.5; }
 
 .name b { display:block; }
 
@@ -286,8 +379,8 @@ select,input {
 
 .tag {
     display:inline-block;
-    border-radius:6px;
-    padding:2px 8px;
+    border-radius:20px;
+    padding:3px 10px;
     font-size:12px;
     font-weight:600;
     margin:1px 4px 1px 0;
@@ -311,8 +404,15 @@ select,input {
 .charts {
     display:grid;
     grid-template-columns:1.3fr 1fr;
-    gap:10px;
-    margin-top:16px;
+    gap:16px;
+    margin-top:18px;
+}
+
+.charts .box h2 {
+    font-size:16px;
+    font-weight:700;
+    color:var(--ink);
+    margin-bottom:12px;
 }
 
 .hb {
@@ -320,7 +420,7 @@ select,input {
     grid-template-columns:130px 1fr 28px;
     gap:8px;
     align-items:center;
-    margin:9px 0;
+    margin:10px 0;
     font-size:13px;
 }
 
@@ -339,14 +439,34 @@ select,input {
     gap:14px;
     font-size:12px;
     color:var(--muted);
-    margin-top:6px;
+    margin-top:8px;
     flex-wrap:wrap;
 }
 
 .note {
-    margin-top:14px;
+    margin-top:16px;
     color:var(--muted);
     font-size:12px;
+}
+
+.monitoring-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.monitoring-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    color: var(--muted);
+}
+
+.monitoring-info strong {
+    color: var(--ink);
 }
 
 @media (max-width:900px) {
@@ -355,6 +475,8 @@ select,input {
 }
 
 @media (max-width:680px) {
+    .wrap { padding:16px 16px 32px; }
+
     .row.head { display:none; }
 
     .row {
@@ -373,25 +495,6 @@ select,input {
     }
 
     .hb { grid-template-columns:100px 1fr 24px; }
-}
-.monitoring-toolbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 18px;
-}
-
-.monitoring-info {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 18px;
-    color: var(--text-muted);
-}
-
-.monitoring-info strong {
-    color: var(--text-main);
 }
 </style>
 </head>
@@ -423,9 +526,24 @@ select,input {
         </span>
     </div>
 
-    <button class="btn" type="button" id="refresh">
-        Làm mới dữ liệu
-    </button>
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <form method="get"
+              th:action="@{/director/monitoring}"
+              style="display:flex; gap:8px; align-items:center;">
+
+            <label for="reportDate">Chọn ngày:</label>
+
+            <input type="date"
+                   id="reportDate"
+                   name="ngay"
+                   th:value="${#temporals.format(ngayBaoCao,'yyyy-MM-dd')}"
+                   onchange="this.form.submit()">
+        </form>
+
+        <button class="btn" type="button" id="refresh">
+            Làm mới dữ liệu
+        </button>
+    </div>
 </div>
 <!-- CẢNH BÁO -->
 <section aria-label="Cần xử lý ngay">
@@ -539,11 +657,19 @@ select,input {
             </span>
 
             <span>
-                <b th:text="${tongCaDangMo}">0</b> ca đang mở
+                <b th:text="${tongCaDuocPhanCong}">0</b> ca được phân công ngày đã chọn
             </span>
 
             <span>
-                <b th:text="${tongCaChoXacNhan}">0</b> ca chờ xác nhận
+                <b th:text="${tongCaChuaBatDau}">0</b> chưa bắt đầu
+            </span>
+
+            <span>
+                <b th:text="${tongCaDangMo}">0</b> đang mở
+            </span>
+
+            <span>
+                <b th:text="${tongCaChoXacNhan}">0</b> chờ xác nhận
             </span>
         </div>
     </div>
@@ -613,8 +739,12 @@ select,input {
                 data-expired=${s.loHangDaHetHan},
                 data-shift=${s.caChoXacNhan},
                 data-stocktake=${s.phieuKiemKeChoXuLy},
-                data-damaged=${s.phieuHangHongChoDuyet}
-             ">
+                data-damaged=${s.phieuHangHongChoDuyet},
+                data-detail-url=@{/director/monitoring/store/{id}/detail(id=${s.maCuaHang},ngay=${ngayBaoCao})}
+             "
+             tabindex="0"
+             role="button"
+             th:attrappend="aria-label=|Xem chi tiết ${s.tenCuaHang}|">
 
             <!-- TÊN CỬA HÀNG -->
             <div class="name">
@@ -707,19 +837,10 @@ select,input {
             <div data-l="Ca làm">
 
                 <span th:if="${s.trangThaiCuaHang == 'DONG_CUA'}"
-                      class="ok">—</span>
+                    class="ok">—</span>
 
                 <span th:unless="${s.trangThaiCuaHang == 'DONG_CUA'}">
-
-                    <b th:text="${s.caDangMo}">0</b>
-                    đang mở
-
-                    <span th:if="${s.caChoXacNhan > 0}"
-                          class="tag t-amber">
-                        <span th:text="${s.caChoXacNhan}"></span>
-                        chờ xác nhận
-                    </span>
-
+                    <b th:text="${s.caDuocPhanCong}">0</b> ca phân công
                 </span>
             </div>
 
@@ -756,6 +877,18 @@ select,input {
         </div>
 
     </div>
+</section>
+
+<!-- CHI TIẾT CỬA HÀNG -->
+<section id="storeDetailPanel" class="box store-detail-panel" hidden aria-live="polite">
+    <div class="detail-header">
+        <div>
+            <h2 id="detailStoreName">Chi tiết cửa hàng</h2>
+            <div id="detailStoreMeta" class="detail-meta"></div>
+        </div>
+        <button type="button" class="btn detail-close" id="closeStoreDetail">Đóng chi tiết</button>
+    </div>
+    <div id="storeDetailContent" class="detail-loading">Đang tải dữ liệu cửa hàng...</div>
 </section>
 
 <!-- BIỂU ĐỒ -->
@@ -993,6 +1126,387 @@ select,input {
         renderRows();
 
     });
+
+    // Chi tiết cửa hàng khi nhấn vào một bản ghi.
+    const detailPanel = $("storeDetailPanel");
+    const detailContent = $("storeDetailContent");
+
+    function escapeHtml(value) {
+        return String(value ?? "—").replace(/[&<>"']/g, char => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;",
+            '"': "&quot;", "'": "&#39;"
+        })[char]);
+    }
+
+    function statusLabel(status) {
+        const labels = { DANG_LAM: "Đang làm", TAM_NGHI: "Tạm nghỉ", DA_NGHI: "Đã nghỉ",
+            DANG_MO: "Đang mở", CHUA_BAT_DAU: "Chưa bắt đầu", CHO_XAC_NHAN: "Chờ xác nhận", DA_DONG: "Đã đóng",
+            HOAT_DONG: "Hoạt động", TAM_NGUNG: "Tạm ngưng", DONG_CUA: "Đóng cửa" };
+        return labels[status] || status || "—";
+    }
+
+    function dateLabel(value) {
+        if (!value) return "—";
+        const parts = String(value).split("-");
+        return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : value;
+    }
+
+    function timeLabel(value) { return value ? String(value).substring(0, 5) : "—"; }
+
+    function renderTable(headers, rows) {
+        if (!rows.length) return '<div class="detail-empty">Không có dữ liệu.</div>';
+        return `<div class="detail-table-wrap"><table class="detail-table"><thead><tr>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+    }
+
+    function renderStoreDetail(data) {
+        const staff = data.nhanVien || [];
+        const shifts = data.caLam || [];
+        const inspections = data.phieuKiemKe || [];
+        const stockAlerts = data.canhBaoKho || [];
+
+        const working = staff.filter(x => x.trangThai === "DANG_LAM").length;
+        const resting = staff.filter(x => x.trangThai === "TAM_NGHI").length;
+        const resigned = staff.filter(x => x.trangThai === "DA_NGHI").length;
+
+        const notStartedShifts = shifts.filter(
+            x => x.trangThai === "CHUA_BAT_DAU"
+        ).length;
+
+        const openShifts = shifts.filter(
+            x => x.trangThai === "DANG_MO"
+        ).length;
+
+        const pendingShifts = shifts.filter(
+            x => x.trangThai === "CHO_XAC_NHAN"
+        ).length;
+
+        const closedShifts = shifts.filter(
+            x => x.trangThai === "DA_DONG"
+        ).length;
+
+        const selectedDate = $("reportDate")?.value || "";
+
+        $("detailStoreName").textContent =
+            data.tenCuaHang || "Chi tiết cửa hàng";
+
+        $("detailStoreMeta").textContent =
+            `${data.maCuaHangCode || ""} · ${data.diaChi || "Chưa có địa chỉ"} · ${statusLabel(data.trangThaiCuaHang)}`;
+
+        // Bảng thống kê tổng hợp nằm ngang
+        const summaryRows = [
+            `<tr>
+                <td>${staff.length}</td>
+                <td>${working}</td>
+                <td>${resting}</td>
+                <td>${resigned}</td>
+                <td>${shifts.length}</td>
+                <td>${notStartedShifts}</td>
+                <td>${openShifts}</td>
+                <td>${pendingShifts}</td>
+                <td>${closedShifts}</td>
+            </tr>`
+        ];
+
+        // Danh sách nhân viên
+        const staffRows = staff.map(x => `
+            <tr>
+                <td>${escapeHtml(x.maNhanVienCode)}</td>
+                <td>${escapeHtml(x.hoTen)}</td>
+                <td>${escapeHtml(x.vaiTro)}</td>
+                <td>${escapeHtml(statusLabel(x.trangThai))}</td>
+                <td>${escapeHtml(dateLabel(x.ngayVaoLam))}</td>
+            </tr>
+        `);
+
+        // Danh sách ca làm theo ngày đã chọn
+        const shiftRows = shifts.map(x => `
+            <tr>
+                <td>${escapeHtml(x.tenCa)}</td>
+                <td>${escapeHtml(timeLabel(x.gioBatDau))} - ${escapeHtml(timeLabel(x.gioKetThuc))}</td>
+                <td>${escapeHtml(x.hoTenNhanVien)}</td>
+                <td>${escapeHtml(statusLabel(x.trangThai))}</td>
+                <td>${escapeHtml(x.batDauLuc ? String(x.batDauLuc).replace("T", " ").substring(0, 16) : "—")}</td>
+                <td>${escapeHtml(x.ketThucLuc ? String(x.ketThucLuc).replace("T", " ").substring(0, 16) : "—")}</td>
+            </tr>
+        `);
+
+        // Danh sách phiếu kiểm kê và chi tiết sản phẩm
+        const inspectionRows = inspections.map((x, index) => {
+
+            const statusNames = {
+                NHAP: "Đang nhập",
+                CHO_DUYET: "Chờ duyệt",
+                DA_DUYET: "Đã duyệt",
+                TU_CHOI: "Từ chối"
+            };
+
+            const createdAt = x.ngayKiemKe
+                ? String(x.ngayKiemKe).replace("T", " ").substring(0, 16)
+                : "—";
+
+            const details = x.chiTiet || [];
+
+            const detailRows = details.map(item => {
+                const difference = Number(item.chenhLech ?? 0);
+
+                let differenceLabel = "Khớp";
+                let differenceClass = "t-green";
+
+                if (difference < 0) {
+                    differenceLabel = "Thiếu hàng";
+                    differenceClass = "t-red";
+                } else if (difference > 0) {
+                    differenceLabel = "Thừa hàng";
+                    differenceClass = "t-amber";
+                }
+
+                return `
+                    <tr>
+                        <td>${escapeHtml(item.maSanPhamCode)}</td>
+                        <td>${escapeHtml(item.tenSanPham)}</td>
+                        <td>${escapeHtml(item.maLoCode || "—")}</td>
+                        <td>${escapeHtml(item.tenDonVi || "—")}</td>
+                        <td>${escapeHtml(item.soLuongHeThong)}</td>
+                        <td>${escapeHtml(item.soLuongThucTe)}</td>
+                        <td>
+                            ${escapeHtml(item.chenhLech)}
+                            <span class="tag ${differenceClass}">
+                                ${differenceLabel}
+                            </span>
+                        </td>
+                        <td>${escapeHtml(item.lyDoChenhLech || "—")}</td>
+                    </tr>
+                `;
+            });
+
+            return `
+                <tr class="inspection-row"
+                    data-inspection-index="${index}"
+                    tabindex="0"
+                    role="button"
+                    aria-expanded="false">
+
+                    <td>
+                        ${escapeHtml(x.soPhieu)}
+                        <span class="inspection-toggle">▼ Xem chi tiết</span>
+                    </td>
+
+                    <td>${escapeHtml(createdAt)}</td>
+                    <td>${escapeHtml(x.nguoiLap)}</td>
+                    <td>${escapeHtml(statusNames[x.trangThai] || x.trangThai)}</td>
+                    <td>${escapeHtml(x.soMatHang)}</td>
+                    <td>${escapeHtml(x.soMatHangLech)}</td>
+                </tr>
+
+                <tr class="inspection-detail-row"
+                    data-detail-index="${index}"
+                    hidden>
+
+                    <td colspan="6">
+                        <div class="inspection-detail-title">
+                            Chi tiết sản phẩm trong phiếu ${escapeHtml(x.soPhieu)}
+                        </div>
+
+                        ${details.length > 0
+                            ? renderTable([
+                                "Mã sản phẩm",
+                                "Tên sản phẩm",
+                                "Mã lô",
+                                "Đơn vị",
+                                "SL hệ thống",
+                                "SL thực tế",
+                                "Chênh lệch",
+                                "Lý do chênh lệch"
+                            ], detailRows)
+                            : '<div class="inspection-empty">Phiếu chưa có chi tiết sản phẩm.</div>'
+                        }
+                    </td>
+                </tr>
+            `;
+        });
+
+        // Danh sách cảnh báo kho
+        const stockRows = stockAlerts.map(x => {
+            const labels = {
+                TON_THAP: "Tồn thấp",
+                SAP_HET_HAN: "Sắp hết hạn",
+                DA_HET_HAN: "Đã hết hạn"
+            };
+
+            const quantity = x.soLuong == null
+                ? "—"
+                : `${x.soLuong} ${x.tenDonVi || ""}`;
+
+            const minimum = x.mucTonToiThieu == null
+                ? "—"
+                : `${x.mucTonToiThieu} ${x.tenDonVi || ""}`;
+
+            return `
+                <tr>
+                    <td>${escapeHtml(labels[x.loaiCanhBao] || x.loaiCanhBao)}</td>
+                    <td>${escapeHtml(x.maSanPhamCode)}</td>
+                    <td>${escapeHtml(x.tenSanPham)}</td>
+                    <td>${escapeHtml(x.maLoCode || "—")}</td>
+                    <td>${escapeHtml(quantity)}</td>
+                    <td>${escapeHtml(minimum)}</td>
+                    <td>${escapeHtml(dateLabel(x.hanSuDung))}</td>
+                </tr>
+            `;
+        });
+
+        detailContent.className = "";
+
+        detailContent.innerHTML = `
+            <div class="detail-section detail-summary">
+                <h3>Tổng hợp nhân sự và ca làm ngày ${dateLabel(selectedDate)}</h3>
+
+                ${renderTable([
+                    "Tổng nhân viên",
+                    "Đang làm",
+                    "Tạm nghỉ",
+                    "Đã nghỉ",
+                    "Ca được phân công",
+                    "Chưa bắt đầu",
+                    "Đang mở",
+                    "Chờ xác nhận",
+                    "Đã đóng"
+                ], summaryRows)}
+            </div>
+
+            <div class="detail-section">
+                <h3>Danh sách nhân viên</h3>
+
+                ${renderTable([
+                    "Mã nhân viên",
+                    "Họ tên",
+                    "Vai trò",
+                    "Trạng thái",
+                    "Ngày vào làm"
+                ], staffRows)}
+            </div>
+
+            <div class="detail-section">
+                <h3>Ca làm ngày ${dateLabel(selectedDate)}</h3>
+
+                ${renderTable([
+                    "Ca làm",
+                    "Thời gian",
+                    "Nhân viên phụ trách",
+                    "Trạng thái",
+                    "Bắt đầu thực tế",
+                    "Kết thúc thực tế"
+                ], shiftRows)}
+            </div>
+
+            <div class="detail-section">
+                <h3>Phiếu kiểm kê (chỉ xem)</h3>
+
+                <p class="detail-hint">
+                    Bấm vào từng phiếu để xem chi tiết sản phẩm.
+                    Giám đốc chỉ có quyền theo dõi, không thao tác lập, sửa hoặc duyệt phiếu.
+                </p>
+
+                ${renderTable([
+                    "Số phiếu",
+                    "Ngày kiểm kê",
+                    "Người lập",
+                    "Trạng thái",
+                    "Số mặt hàng",
+                    "Mặt hàng lệch"
+                ], inspectionRows)}
+            </div>
+
+            <div class="detail-section">
+                <h3>Sản phẩm và lô hàng có cảnh báo kho</h3>
+
+                ${renderTable([
+                    "Cảnh báo",
+                    "Mã SP",
+                    "Tên sản phẩm",
+                    "Mã lô",
+                    "Tồn kho",
+                    "Mức tồn tối thiểu",
+                    "Hạn sử dụng"
+                ], stockRows)}
+            </div>
+        `;
+    }
+
+    async function openStoreDetail(row) {
+        detailPanel.hidden = false;
+        $("detailStoreName").textContent = row.dataset.name || "Chi tiết cửa hàng";
+        $("detailStoreMeta").textContent = "Đang lấy thông tin cửa hàng...";
+        detailContent.className = "detail-loading";
+        detailContent.textContent = "Đang tải dữ liệu cửa hàng...";
+        detailPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+        try {
+            const response = await fetch(row.dataset.detailUrl, { headers: { "Accept": "application/json" } });
+            if (!response.ok) throw new Error(response.status === 404 ? "Không tìm thấy cửa hàng." : "Không thể tải dữ liệu cửa hàng.");
+            renderStoreDetail(await response.json());
+        } catch (error) {
+            detailContent.className = "detail-error";
+            detailContent.textContent = error.message || "Đã xảy ra lỗi khi tải chi tiết.";
+        }
+    }
+
+    $("rows").addEventListener("click", function (event) {
+        const row = event.target.closest(".store-row");
+        if (row) openStoreDetail(row);
+    });
+    $("rows").addEventListener("keydown", function (event) {
+        const row = event.target.closest(".store-row");
+        if (row && (event.key === "Enter" || event.key === " ")) {
+            event.preventDefault();
+            openStoreDetail(row);
+        }
+    });
+    // Mở hoặc thu gọn chi tiết phiếu kiểm kê
+    detailContent.addEventListener("click", function (event) {
+
+        const row = event.target.closest(".inspection-row");
+
+        if (!row) return;
+
+        toggleInspectionDetail(row);
+    });
+
+    detailContent.addEventListener("keydown", function (event) {
+
+        const row = event.target.closest(".inspection-row");
+
+        if (!row || (event.key !== "Enter" && event.key !== " ")) {
+            return;
+        }
+
+        event.preventDefault();
+        toggleInspectionDetail(row);
+    });
+
+    function toggleInspectionDetail(row) {
+
+        const index = row.dataset.inspectionIndex;
+
+        const detailRow = detailContent.querySelector(
+            `.inspection-detail-row[data-detail-index="${index}"]`
+        );
+
+        if (!detailRow) return;
+
+        const isOpening = detailRow.hidden;
+
+        detailRow.hidden = !isOpening;
+
+        row.setAttribute("aria-expanded", String(isOpening));
+
+        const toggleText = row.querySelector(".inspection-toggle");
+
+        if (toggleText) {
+            toggleText.textContent = isOpening
+                ? "▲ Thu gọn"
+                : "▼ Xem chi tiết";
+        }
+    }
+    $("closeStoreDetail").addEventListener("click", function () { detailPanel.hidden = true; });
 
     // Làm mới dữ liệu từ database
     $("refresh").addEventListener("click", function () {

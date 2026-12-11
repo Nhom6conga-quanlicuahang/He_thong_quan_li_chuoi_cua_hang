@@ -15,6 +15,8 @@ public class StoreMonitoringDTO {
     private Long nhanVienTamNghi;
     private Long nhanVienDaNghi;
 
+    private Long caDuocPhanCong;
+    private Long caChuaBatDau;
     private Long caDangMo;
     private Long caChoXacNhan;
     private Long caDaDong;
@@ -107,6 +109,12 @@ public class StoreMonitoringDTO {
     public void setNhanVienDaNghi(Long nhanVienDaNghi) {
         this.nhanVienDaNghi = nhanVienDaNghi;
     }
+
+    public Long getCaDuocPhanCong() { return caDuocPhanCong; }
+    public void setCaDuocPhanCong(Long caDuocPhanCong) { this.caDuocPhanCong = caDuocPhanCong; }
+
+    public Long getCaChuaBatDau() { return caChuaBatDau; }
+    public void setCaChuaBatDau(Long caChuaBatDau) { this.caChuaBatDau = caChuaBatDau; }
 
     public Long getCaDangMo() {
         return caDangMo;

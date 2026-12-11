@@ -199,4 +199,71 @@ public interface DirectorReportRepository
     Long countLoHangSapHetHan(
         @Param("maKhuVuc") Long maKhuVuc
     );
+    /**
+     * Lấy danh sách chi tiết các lô hàng sắp hết hạn.
+     */
+    @Query(value = """
+        SELECT
+            lh.ma_lo_code AS maLoCode,
+            sp.ma_san_pham_code AS maSanPhamCode,
+            sp.ten_san_pham AS tenSanPham,
+            dv.ten_don_vi AS tenDonVi,
+            lh.han_su_dung AS hanSuDung,
+            tk.so_luong AS soLuong,
+            k.ten_kho AS tenKho,
+            ch.ten_cua_hang AS tenCuaHang,
+            kv.ten_khu_vuc AS tenKhuVuc
+
+        FROM lo_hang lh
+
+        JOIN san_pham sp
+            ON sp.ma_san_pham = lh.ma_san_pham
+
+        JOIN don_vi_tinh dv
+            ON dv.ma_don_vi = sp.ma_don_vi
+
+        JOIN ton_kho tk
+            ON tk.ma_lo_hang = lh.ma_lo_hang
+            AND tk.ma_kho = lh.ma_kho
+            AND tk.ma_san_pham = lh.ma_san_pham
+
+        JOIN kho k
+            ON k.ma_kho = lh.ma_kho
+
+        JOIN cua_hang ch
+            ON ch.ma_cua_hang = k.ma_cua_hang
+
+        JOIN khu_vuc kv
+            ON kv.ma_khu_vuc = ch.ma_khu_vuc
+
+        WHERE lh.trang_thai = 'DANG_SU_DUNG'
+        AND lh.han_su_dung IS NOT NULL
+        AND lh.han_su_dung >= CURDATE()
+        AND lh.han_su_dung <= DATE_ADD(CURDATE(), INTERVAL 15 DAY)
+        AND tk.so_luong > 0
+        AND (
+            :maKhuVuc IS NULL
+            OR kv.ma_khu_vuc = :maKhuVuc
+        )
+
+        ORDER BY lh.han_su_dung ASC
+        """, nativeQuery = true)
+        
+    List<ExpiryLotDetailProjection> getLoHangSapHetHan(
+        @Param("maKhuVuc") Long maKhuVuc
+    );
+    /**
+     * Projection nhận dữ liệu chi tiết lô hàng.
+     */
+    interface ExpiryLotDetailProjection {
+        String getMaLoCode();
+        String getMaSanPhamCode();
+        String getTenSanPham();
+        String getTenDonVi();
+        java.time.LocalDate getHanSuDung();
+        java.math.BigDecimal getSoLuong();
+        String getTenKho();
+        String getTenCuaHang();
+        String getTenKhuVuc();
+    }
 }

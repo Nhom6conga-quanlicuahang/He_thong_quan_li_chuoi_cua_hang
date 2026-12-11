@@ -188,6 +188,21 @@ public class DirectorReportController {
         soLoHangSapHetHan = 0L;
         }
 
+        var loHangSapHetHanList =
+                reportService.getLoHangSapHetHan(maKhuVuc);
+
+ if (loHangSapHetHanList == null) {
+    loHangSapHetHanList = Collections.emptyList();
+}
+
+System.out.println("So luong lo hang: " + loHangSapHetHanList.size());
+
+if (!loHangSapHetHanList.isEmpty()) {
+    System.out.println("Ma lo: " + loHangSapHetHanList.get(0).getMaLoCode());
+    System.out.println("Ma san pham: " + loHangSapHetHanList.get(0).getMaSanPhamCode());
+}
+
+model.addAttribute("loHangSapHetHanList", loHangSapHetHanList);
         // 11. Đưa dữ liệu cảnh báo vào giao diện
         model.addAttribute("canhBaoHoaDonThap", canhBaoHoaDonThap);
         model.addAttribute("canhBaoPhuThuoc", canhBaoPhuThuoc);
@@ -278,19 +293,21 @@ public class DirectorReportController {
                     "chartDescription",
                     "Không có dữ liệu để hiển thị"
             );
-        model.addAttribute(
-                "canhBaoHoaDonThap",
-                Collections.emptyList()
-        );
+                model.addAttribute(
+                        "canhBaoHoaDonThap",
+                        Collections.emptyList()
+                );
 
-        model.addAttribute(
-                "canhBaoPhuThuoc",
-                Collections.emptyList()
-        );
+                model.addAttribute(
+                        "canhBaoPhuThuoc",
+                        Collections.emptyList()
+                );
 
-        model.addAttribute("soLoHangSapHetHan", 0L);
+                model.addAttribute("soLoHangSapHetHan", 0L);
+                model.addAttribute(
+                "loHangSapHetHanList", Collections.emptyList()
+                );
         }
-
         return "director/revenue-report";
     }
 }

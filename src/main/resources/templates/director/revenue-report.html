@@ -112,7 +112,9 @@
         .toolbar input[type="number"] {
             width: 125px;
         }
-
+        .toolbar input[type="date"] {
+            min-width: 145px;
+        }
         /* CARD */
         .stats {
             display: grid;
@@ -243,6 +245,7 @@
         font-weight: 700;
         margin-left: 5px;
     }
+
         /* RANKING */
         .ranking {
             background: white;
@@ -339,6 +342,57 @@
                 width: 100%;
             }
         }
+/* NÚT XEM CHI TIẾT */
+.expiry-view-btn {
+    margin-top: 8px;
+    padding: 8px 12px;
+    border: 1px solid #195c91;
+    border-radius: 5px;
+    background: white;
+    color: #195c91;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.expiry-view-btn:hover {
+    background: #edf4fb;
+}
+
+/* BẢNG CHI TIẾT LÔ HÀNG */
+.expiry-detail-section {
+    margin-bottom: 15px;
+}
+
+.expiry-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.expiry-table {
+    width: 100%;
+    min-width: 900px;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.expiry-table th,
+.expiry-table td {
+    padding: 12px 8px;
+    border-bottom: 1px solid #e5eaf0;
+    text-align: left;
+}
+
+.expiry-table th {
+    background: #f1f5f9;
+    color: #52677f;
+}
+
+.expiry-empty {
+    text-align: center;
+    color: #94a3b8;
+    padding: 20px;
+}
     </style>
 </head>
 
@@ -363,82 +417,86 @@
 
             <div class="dashboard">
 
-                <!-- BỘ LỌC DOANH THU -->
-                <section class="toolbar-section">
 
-                    <div class="toolbar">
+        <!-- BỘ LỌC DOANH THU -->
+        <section class="toolbar-section">
+            <div class="toolbar">
 
-                        <button type="button"
-                                data-range="today"
-                                th:classappend="${tuNgay != null and denNgay != null
-                                    and tuNgay.equals(T(java.time.LocalDate).now())
-                                    and denNgay.equals(T(java.time.LocalDate).now())} ? ' active' : ''">
-                            Hôm nay
-                        </button>
+                <!-- LỌC NHANH -->
+                <button type="button"
+                        data-range="today"
+                        th:classappend="${tuNgay.equals(T(java.time.LocalDate).now())
+                            and denNgay.equals(T(java.time.LocalDate).now())} ? ' active' : ''">
+                    Hôm nay
+                </button>
 
-                        <button type="button"
-                                data-range="7days"
-                                th:classappend="${tuNgay != null and denNgay != null
-                                    and tuNgay.equals(T(java.time.LocalDate).now().minusDays(6))
-                                    and denNgay.equals(T(java.time.LocalDate).now())} ? ' active' : ''">
-                            7 ngày
-                        </button>
+                <button type="button"
+                        data-range="7days"
+                        th:classappend="${tuNgay.equals(T(java.time.LocalDate).now().minusDays(6))
+                            and denNgay.equals(T(java.time.LocalDate).now())} ? ' active' : ''">
+                    7 ngày
+                </button>
 
-                        <button type="button"
-                                data-range="month"
-                                th:classappend="${tuNgay != null and denNgay != null
-                                    and tuNgay.equals(T(java.time.LocalDate).now().withDayOfMonth(1))
-                                    and denNgay.equals(T(java.time.LocalDate).now())} ? ' active' : ''">
-                            Tháng này
-                        </button>
+                <button type="button"
+                        data-range="month"
+                        th:classappend="${tuNgay.equals(T(java.time.LocalDate).now().withDayOfMonth(1))
+                            and denNgay.equals(T(java.time.LocalDate).now())} ? ' active' : ''">
+                    Tháng này
+                </button>
 
-                        <button type="button" id="customRange">
-                            Tùy chọn ngày
-                        </button>
+                <button type="button"
+                        data-range="previousMonth"
+                        th:classappend="${tuNgay.equals(T(java.time.LocalDate).now().minusMonths(1).withDayOfMonth(1))
+                            and denNgay.equals(T(java.time.LocalDate).now().minusMonths(1).withDayOfMonth(T(java.time.LocalDate).now().minusMonths(1).lengthOfMonth()))} ? ' active' : ''">
+                    Tháng trước
+                </button>
 
-                        <form method="get"
-                              th:action="@{/director/reports/revenue}"
-                              id="filterForm">
+                <!-- CHỌN KHOẢNG THỜI GIAN -->
+                <form method="get"
+                    th:action="@{/director/reports/revenue}"
+                    id="filterForm">
 
-                            <input type="date"
-                                   name="tuNgay"
-                                   id="tuNgay"
-                                   th:value="${tuNgay}"
-                                   required>
+                    <input type="date"
+                        name="tuNgay"
+                        id="tuNgay"
+                        th:value="${tuNgay}"
+                        aria-label="Từ ngày"
+                        title="Từ ngày"
+                        required>
 
-                            <input type="date"
-                                   name="denNgay"
-                                   id="denNgay"
-                                   th:value="${denNgay}"
-                                   required>
+                    <input type="date"
+                        name="denNgay"
+                        id="denNgay"
+                        th:value="${denNgay}"
+                        aria-label="Đến ngày"
+                        title="Đến ngày"
+                        required>
 
-                            <select name="maKhuVuc"
-                                    style="height:40px; padding:0 12px;
-                                        border:1px solid #d4dce7;
-                                        border-radius:6px;
-                                        background:white;
-                                        min-width:160px;">
+                    <select name="maKhuVuc"
+                            style="height:40px; padding:0 12px;
+                                border:1px solid #d4dce7;
+                                border-radius:6px;
+                                background:white;
+                                min-width:160px;">
 
-                                <option value="">Tất cả khu vực</option>
+                        <option value="">Tất cả khu vực</option>
 
-                                <option th:each="kv : ${khuVucList}"
-                                        th:value="${kv.maKhuVuc}"
-                                        th:text="${kv.tenKhuVuc}"
-                                        th:selected="${maKhuVuc != null
-                                            and maKhuVuc.equals(kv.maKhuVuc)}">
-                                </option>
+                        <option th:each="kv : ${khuVucList}"
+                                th:value="${kv.maKhuVuc}"
+                                th:text="${kv.tenKhuVuc}"
+                                th:selected="${maKhuVuc != null
+                                    and maKhuVuc.equals(kv.maKhuVuc)}">
+                        </option>
+                    </select>
 
-                            </select>
+                    <button type="submit" class="apply-filter-btn">
+                        Áp dụng
+                    </button>
 
-                            <button type="submit" class="apply-filter-btn">
-                                Áp dụng bộ lọc
-                            </button>
+                </form>
+            </div>
+        </section>
 
-                        </form>
-
-                    </div>
-
-                </section>
 
     <!-- THÔNG BÁO LỖI -->
     <div class="error"
@@ -578,28 +636,88 @@
             </div>
         </div>
 
-        <!-- CẢNH BÁO 3: LÔ HÀNG SẮP HẾT HẠN -->
-        <div class="alert-item">
-        <strong>
-            Hàng sắp hết hạn
-            <span class="alert-count" th:text="${soLoHangSapHetHan}">0</span>
-        </strong>
 
-        <div th:if="${soLoHangSapHetHan > 0}"
-            class="alert-message">
-            Có lô hàng sắp hết hạn trong 15 ngày tới.
+
+<!-- CẢNH BÁO 3: LÔ HÀNG SẮP HẾT HẠN -->
+<div class="alert-item">
+
+    <strong>
+        <span style="color:#c2410c;">●</span>
+        Hàng sắp hết hạn
+        <span class="alert-count"
+              th:text="${soLoHangSapHetHan}">0</span>
+    </strong>
+
+    <div th:if="${soLoHangSapHetHan > 0}">
+
+        <div class="alert-message">
+            Có lô hàng còn tồn kho sẽ hết hạn trong 15 ngày tới.
         </div>
 
-        <div th:if="${soLoHangSapHetHan == 0}"
-            class="alert-success">
-            Không có lô hàng sắp hết hạn.
-        </div>
-        </div>
+        <button type="button"
+                class="expiry-view-btn"
+                onclick="toggleExpiryDetails()">
+            Xem chi tiết lô hàng
+        </button>
 
     </div>
 
+    <div th:if="${soLoHangSapHetHan == 0}"
+         class="alert-success">
+        Không có lô hàng tồn kho nào sắp hết hạn trong 15 ngày tới.
+    </div>
+
+</div>
+
 
     </section>
+
+
+<!-- BẢNG CHI TIẾT LÔ HÀNG SẮP HẾT HẠN -->
+<section class="ranking expiry-detail-section"
+         id="expiryDetailSection"
+         style="display: none;">
+
+    <h2>Chi tiết các lô hàng sắp hết hạn</h2>
+
+    <div class="expiry-table-wrapper">
+
+        <table class="expiry-table">
+
+            <thead>
+            <tr>
+                <th>Mã lô</th>
+                <th>Mã sản phẩm</th>
+                <th>Tên sản phẩm</th>
+                <th>Đơn vị</th>
+                <th>Hạn sử dụng</th>
+                <th>Số lượng tồn</th>
+                <th>Kho</th>
+                <th>Cửa hàng</th>
+                <th>Khu vực</th>
+            </tr>
+            </thead>
+
+<tbody>
+    <tr th:each="lo : ${loHangSapHetHanList}">
+        <td th:text="${lo.maLoCode}"></td>
+        <td th:text="${lo.maSanPhamCode}"></td>
+        <td th:text="${lo.tenSanPham}"></td>
+        <td th:text="${lo.tenDonVi}"></td>
+<td th:text="${lo.hanSuDung != null ? #temporals.format(lo.hanSuDung, 'dd/MM/yyyy') : 'Chưa có'}"></td>
+        <td th:text="${lo.soLuong}"></td>
+        <td th:text="${lo.tenKho}"></td>
+        <td th:text="${lo.tenCuaHang}"></td>
+        <td th:text="${lo.tenKhuVuc}"></td>
+    </tr>
+    
+</tbody>
+
+        </table>
+
+    </div>
+
+</section>
 
     <!-- XẾP HẠNG CỬA HÀNG -->
     <section class="ranking">
@@ -732,27 +850,52 @@
     toDate.addEventListener("change", syncDateLimits);
     syncDateLimits();
 
+
     document.querySelectorAll("[data-range]").forEach(button => {
         button.addEventListener("click", function () {
             const today = new Date();
-            const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
             const range = this.dataset.range;
 
-            if (range === "7days") {
+            let start;
+            let end = new Date(
+                today.getFullYear(),
+                today.getMonth(),
+                today.getDate()
+            );
+
+            if (range === "today") {
+                start = new Date(end);
+
+            } else if (range === "7days") {
+                start = new Date(end);
                 start.setDate(start.getDate() - 6);
+
             } else if (range === "month") {
-                start.setDate(1);
+                start = new Date(
+                    today.getFullYear(),
+                    today.getMonth(),
+                    1
+                );
+
+            } else if (range === "previousMonth") {
+                start = new Date(
+                    today.getFullYear(),
+                    today.getMonth() - 1,
+                    1
+                );
+
+                end = new Date(
+                    today.getFullYear(),
+                    today.getMonth(),
+                    0
+                );
             }
 
             fromDate.value = formatDate(start);
-            toDate.value = formatDate(today);
+            toDate.value = formatDate(end);
+
             submitFilter();
         });
-    });
-
-    document.getElementById("customRange").addEventListener("click", function () {
-        if (typeof fromDate.showPicker === "function") fromDate.showPicker();
-        else fromDate.focus();
     });
 
     form.addEventListener("submit", function (event) {
@@ -761,6 +904,15 @@
             alert("Vui lòng kiểm tra lại khoảng thời gian lọc.");
         }
     });
+    function toggleExpiryDetails() {
+    const section = document.getElementById("expiryDetailSection");
+
+    if (section.style.display === "none") {
+        section.style.display = "block";
+    } else {
+        section.style.display = "none";
+    }
+}
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>

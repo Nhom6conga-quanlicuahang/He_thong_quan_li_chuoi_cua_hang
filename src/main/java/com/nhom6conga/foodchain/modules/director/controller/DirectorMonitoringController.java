@@ -2,11 +2,17 @@
 package com.nhom6conga.foodchain.modules.director.controller;
 
 import com.nhom6conga.foodchain.modules.director.dto.StoreMonitoringDTO;
+import com.nhom6conga.foodchain.modules.director.dto.StoreMonitoringDetailDTO;
 import com.nhom6conga.foodchain.modules.director.service.DirectorMonitoringService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -24,14 +30,18 @@ public class DirectorMonitoringController {
         this.service = service;
     }
 
-    @GetMapping("/monitoring")
-    public String monitoring(Model model) {
+        @GetMapping("/monitoring")
+        public String monitoring(
+                @RequestParam(required = false)
+                @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+                LocalDate ngay,
+                Model model) {
 
-        LocalDate today = LocalDate.now();
+        LocalDate today = (ngay != null) ? ngay : LocalDate.now();
         LocalDateTime updatedAt = LocalDateTime.now();
 
         List<StoreMonitoringDTO> storeList =
-                service.getMonitoringData();
+        service.getMonitoringData(today);
 
         // Tổng quan cửa hàng
         long tongCuaHang = storeList.size();
@@ -69,12 +79,19 @@ public class DirectorMonitoringController {
                 sum(storeList, StoreMonitoringDTO::getLoHangDaHetHan);
 
         // Tổng quan ca làm việc
+        long tongCaDuocPhanCong =
+                sum(storeList, StoreMonitoringDTO::getCaDuocPhanCong);
+
+        long tongCaChuaBatDau =
+                sum(storeList, StoreMonitoringDTO::getCaChuaBatDau);
+
         long tongCaDangMo =
                 sum(storeList, StoreMonitoringDTO::getCaDangMo);
 
         long tongCaChoXacNhan =
                 sum(storeList, StoreMonitoringDTO::getCaChoXacNhan);
-
+        long tongCaDaDong =
+                sum(storeList, StoreMonitoringDTO::getCaDaDong);
         // Phiếu cần xử lý
         long tongPhieuHangHongChoDuyet =
                 sum(storeList, StoreMonitoringDTO::getPhieuHangHongChoDuyet);
@@ -184,6 +201,7 @@ List<StoreMonitoringDTO> top5Kho = storeList.stream()
         model.addAttribute("currentPage", "monitoring");
         model.addAttribute("pageTitle", "Giám sát hoạt động toàn chuỗi");
         model.addAttribute("ngayBaoCao", today);
+        model.addAttribute("ngayChon", today);
         model.addAttribute("gioCapNhat", updatedAt);
 
         model.addAttribute("storeList", storeList);
@@ -211,8 +229,11 @@ List<StoreMonitoringDTO> top5Kho = storeList.stream()
         model.addAttribute("tongLoHangDaHetHan", tongLoHangDaHetHan);
 
         // Ca làm việc
+        model.addAttribute("tongCaDuocPhanCong", tongCaDuocPhanCong);
+        model.addAttribute("tongCaChuaBatDau", tongCaChuaBatDau);
         model.addAttribute("tongCaDangMo", tongCaDangMo);
         model.addAttribute("tongCaChoXacNhan", tongCaChoXacNhan);
+        model.addAttribute("tongCaDaDong", tongCaDaDong);
 
         // Phiếu
         model.addAttribute(
@@ -239,7 +260,27 @@ List<StoreMonitoringDTO> top5Kho = storeList.stream()
         return "director/monitoring";
     }
 
-        private void addAlert(
+        @GetMapping("/monitoring/store/{storeId}/detail")
+        @ResponseBody
+        public ResponseEntity<StoreMonitoringDetailDTO> storeDetail(
+                @PathVariable Long storeId,
+                @RequestParam(required = false)
+                @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+                LocalDate ngay) {
+
+        LocalDate ngayChon = (ngay != null) ? ngay : LocalDate.now();
+
+        Optional<StoreMonitoringDetailDTO> detail =
+                service.getStoreDetail(storeId, ngayChon);
+
+        if (detail.isEmpty()) {
+                return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(detail.get());
+        }
+
+    private void addAlert(
                 List<Map<String, Object>> alerts,
                 String type,
                 String title,
