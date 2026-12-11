@@ -9,6 +9,8 @@ import java.util.List;
 public interface VaiTroRepository extends JpaRepository<VaiTro, Long> {
     List<VaiTro> findByTrangThaiOrderByTenVaiTroAsc(String trangThai);
 
+    boolean existsByMaVaiTroCode(String maVaiTroCode);
+
     @Query(value = """
             SELECT vt.ma_vai_tro AS maVaiTro,
                    vt.ma_vai_tro_code AS maVaiTroCode,
