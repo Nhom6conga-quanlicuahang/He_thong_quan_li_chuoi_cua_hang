@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sửa đơn vị tính | FoodChain</title>
+    <link rel="stylesheet" th:href="@{/css/foodchain.css}">
+    <script th:src="@{/js/foodchain.js}" defer></script>
+</head>
+<body>
+<div class="fc-shell">
+    <aside th:replace="~{layout/sidebar :: sidebar}"></aside>
+
+    <div class="fc-main-column">
+        <header th:replace="~{layout/header :: header}"></header>
+
+        <main class="fc-content">
+            <section class="fc-card">
+                <h1>Sửa đơn vị tính</h1>
+
+                <p class="fc-alert fc-alert-error"
+                   th:if="${errorMessage}"
+                   th:text="${errorMessage}"></p>
+
+                <form class="fc-form"
+                      th:action="@{/admin/units/{id}/edit(id=${donViTinh.maDonVi})}"
+                      method="post">
+                    <label for="maCode">Mã đơn vị
+                        <input id="maCode" name="maCode"
+                               maxlength="30"
+                               th:value="${donViTinh.maDonViCode}"
+                               required>
+                    </label>
+
+                    <label for="tenDonVi">Tên đơn vị
+                        <input id="tenDonVi" name="tenDonVi"
+                               maxlength="80"
+                               th:value="${donViTinh.tenDonVi}"
+                               required>
+                    </label>
+
+                    <label for="moTa">Mô tả
+                        <input id="moTa" name="moTa" maxlength="255"
+                               th:value="${donViTinh.moTa}">
+                    </label>
+
+                    <button class="fc-button" type="submit">Lưu thay đổi</button>
+                    <a th:href="@{/admin/units}">Hủy</a>
+                </form>
+            </section>
+        </main>
+
+        <footer th:replace="~{layout/footer :: footer}"></footer>
+    </div>
+</div>
+</body>
+</html>
