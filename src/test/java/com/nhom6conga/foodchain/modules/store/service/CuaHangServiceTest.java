@@ -3,6 +3,7 @@ package com.nhom6conga.foodchain.modules.store.service;
 import com.nhom6conga.foodchain.modules.admin.repository.KhuVucRepository;
 import com.nhom6conga.foodchain.modules.store.entity.CuaHang;
 import com.nhom6conga.foodchain.modules.store.repository.CuaHangRepository;
+import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -10,6 +11,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -135,5 +137,88 @@ class CuaHangServiceTest {
                 IllegalArgumentException.class,
                 () -> cuaHangService.capNhatCuaHang(7L, thongTinMoi));
         verify(cuaHangRepository, never()).save(any(CuaHang.class));
+    }
+
+    @Test
+    void timKiemCatKhoangTrangVaTraVeKetQuaTheoTenHoacMa() {
+        CuaHang cuaHang = new CuaHang();
+        when(cuaHangRepository
+                .findByTenCuaHangContainingIgnoreCaseOrMaCuaHangCodeContainingIgnoreCaseOrderByTenCuaHangAsc(
+                        "FC-01", "FC-01"))
+                .thenReturn(List.of(cuaHang));
+
+        List<CuaHang> ketQua = cuaHangService.timKiem("  FC-01  ");
+
+        assertEquals(1, ketQua.size());
+    }
+
+    @Test
+    void timKiemRongTraVeToanBoDanhSach() {
+        CuaHang cuaHang = new CuaHang();
+        when(cuaHangRepository.findAllByOrderByTenCuaHangAsc())
+                .thenReturn(List.of(cuaHang));
+
+        List<CuaHang> ketQua = cuaHangService.timKiem("   ");
+
+        assertEquals(1, ketQua.size());
+        verify(cuaHangRepository).findAllByOrderByTenCuaHangAsc();
+    }
+
+    @Test
+    void locTheoTrangThaiChuanHoaVaTraVeDanhSachPhuHop() {
+        CuaHang cuaHang = new CuaHang();
+        when(cuaHangRepository.findByTrangThaiOrderByTenCuaHangAsc("TAM_NGUNG"))
+                .thenReturn(List.of(cuaHang));
+
+        List<CuaHang> ketQua = cuaHangService.locTheoTrangThai(" tam_ngung ");
+
+        assertEquals(1, ketQua.size());
+    }
+
+    @Test
+    void locTheoTrangThaiTuChoiGiaTriKhongHopLe() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> cuaHangService.locTheoTrangThai("KHONG_HOP_LE"));
+    }
+
+    @Test
+    void capNhatCuaHangTuChoiTrangThaiNull() {
+        CuaHang hienTai = new CuaHang();
+        CuaHang thongTinMoi = new CuaHang();
+        thongTinMoi.setMaCuaHangCode("FC-02");
+        thongTinMoi.setTenCuaHang("Cửa hàng");
+        thongTinMoi.setMaKhuVuc(3L);
+        thongTinMoi.setDiaChi("2 Đường B");
+        thongTinMoi.setTrangThai(null);
+
+        when(cuaHangRepository.findById(7L)).thenReturn(Optional.of(hienTai));
+        when(cuaHangRepository.findByMaCuaHangCodeIgnoreCase("FC-02"))
+                .thenReturn(Optional.empty());
+        when(khuVucRepository.existsById(3L)).thenReturn(true);
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> cuaHangService.capNhatCuaHang(7L, thongTinMoi));
+        verify(cuaHangRepository, never()).save(any(CuaHang.class));
+    }
+
+    @Test
+    void xoaCuaHangKhiTonTai() {
+        when(cuaHangRepository.existsById(5L)).thenReturn(true);
+
+        cuaHangService.xoaCuaHang(5L);
+
+        verify(cuaHangRepository).deleteById(5L);
+    }
+
+    @Test
+    void xoaCuaHangBaoLoiKhiKhongTonTai() {
+        when(cuaHangRepository.existsById(5L)).thenReturn(false);
+
+        assertThrows(
+                EntityNotFoundException.class,
+                () -> cuaHangService.xoaCuaHang(5L));
+        verify(cuaHangRepository, never()).deleteById(5L);
     }
 }

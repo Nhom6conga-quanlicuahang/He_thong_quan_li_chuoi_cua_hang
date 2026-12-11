@@ -14,6 +14,10 @@ import java.time.LocalDateTime;
 @Table(name = "cua_hang")
 public class CuaHang {
 
+    public static final String TRANG_THAI_HOAT_DONG = "HOAT_DONG";
+    public static final String TRANG_THAI_TAM_NGUNG = "TAM_NGUNG";
+    public static final String TRANG_THAI_DONG_CUA = "DONG_CUA";
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "ma_cua_hang")
@@ -54,6 +58,10 @@ public class CuaHang {
 
     public Long getMaCuaHang() {
         return maCuaHang;
+    }
+
+    public void setMaCuaHang(Long maCuaHang) {
+        this.maCuaHang = maCuaHang;
     }
 
     public Long getMaKhuVuc() {

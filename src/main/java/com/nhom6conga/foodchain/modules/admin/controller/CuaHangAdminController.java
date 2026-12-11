@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
@@ -29,14 +30,43 @@ public class CuaHangAdminController {
     }
 
     @GetMapping
-    public String danhSach(Authentication authentication, Model model) {
+    public String danhSach(
+            Authentication authentication,
+            @RequestParam(required = false) String tuKhoa,
+            @RequestParam(required = false) String trangThai,
+            Model model) {
+
         model.addAttribute("username", authentication.getName());
-        model.addAttribute("cuaHangs", cuaHangService.layDanhSach());
+
+        try {
+            if (trangThai != null && !trangThai.isBlank()) {
+                model.addAttribute(
+                        "cuaHangs",
+                        cuaHangService.locTheoTrangThai(trangThai)
+                );
+            } else if (tuKhoa != null && !tuKhoa.isBlank()) {
+                model.addAttribute(
+                        "cuaHangs",
+                        cuaHangService.timKiem(tuKhoa)
+                );
+            } else {
+                model.addAttribute("cuaHangs", cuaHangService.layDanhSach());
+            }
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("errorMessage", e.getMessage());
+            model.addAttribute("cuaHangs", cuaHangService.layDanhSach());
+        }
+
+        model.addAttribute("tuKhoa", tuKhoa);
+        model.addAttribute("trangThaiDangChon", trangThai);
+
         return "admin/cua-hang";
     }
 
     @GetMapping("/new")
-    public String hienThiForm(Authentication authentication, Model model) {
+    public String hienThiForm(
+            Authentication authentication,
+            Model model) {
         model.addAttribute("username", authentication.getName());
         model.addAttribute("cuaHang", new CuaHang());
         model.addAttribute("khuVucs", khuVucAdminService.layDanhSach());

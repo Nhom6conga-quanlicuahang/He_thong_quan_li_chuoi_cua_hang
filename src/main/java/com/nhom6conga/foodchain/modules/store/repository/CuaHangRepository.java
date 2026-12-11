@@ -13,4 +13,9 @@ public interface CuaHangRepository extends JpaRepository<CuaHang, Long> {
     boolean existsByMaCuaHangCodeIgnoreCase(String maCuaHangCode);
 
     List<CuaHang> findAllByOrderByTenCuaHangAsc();
+
+    List<CuaHang> findByTenCuaHangContainingIgnoreCaseOrMaCuaHangCodeContainingIgnoreCaseOrderByTenCuaHangAsc(
+            String tenCuaHang, String maCuaHangCode);
+
+    List<CuaHang> findByTrangThaiOrderByTenCuaHangAsc(String trangThai);
 }

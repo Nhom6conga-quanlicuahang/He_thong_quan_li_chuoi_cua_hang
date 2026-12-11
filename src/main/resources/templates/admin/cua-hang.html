@@ -10,13 +10,16 @@
 <body>
 <div class="fc-shell">
     <aside th:replace="~{layout/sidebar :: sidebar}"></aside>
+
     <div class="fc-main-column">
         <header th:replace="~{layout/header :: header}"></header>
+
         <main class="fc-content">
             <h1>Quản lý cửa hàng</h1>
 
             <p class="fc-alert" th:if="${successMessage}"
                th:text="${successMessage}"></p>
+
             <p class="fc-alert fc-alert-error" th:if="${errorMessage}"
                th:text="${errorMessage}"></p>
 
@@ -25,6 +28,72 @@
                     Thêm cửa hàng
                 </a>
             </p>
+
+            <!-- Tìm kiếm cửa hàng -->
+            <section>
+                <h2>Tìm kiếm cửa hàng</h2>
+
+                <form method="get" th:action="@{/admin/stores}">
+                    <label for="tuKhoa">Tên hoặc mã cửa hàng:</label>
+
+                    <input
+                            type="text"
+                            id="tuKhoa"
+                            name="tuKhoa"
+                            placeholder="Nhập tên hoặc mã cửa hàng"
+                            th:value="${tuKhoa}">
+
+                    <button type="submit" class="fc-button">
+                        Tìm kiếm
+                    </button>
+
+                    <a th:href="@{/admin/stores}" class="fc-button">
+                        Xóa bộ lọc
+                    </a>
+                </form>
+            </section>
+
+            <!-- Lọc theo trạng thái -->
+            <section>
+                <h2>Lọc theo trạng thái</h2>
+
+                <form method="get" th:action="@{/admin/stores}">
+                    <label for="trangThai">Trạng thái:</label>
+
+                    <select id="trangThai" name="trangThai">
+                        <option value=""
+                                th:selected="${trangThaiDangChon == null
+                                    or trangThaiDangChon == ''}">
+                            Tất cả trạng thái
+                        </option>
+
+                        <option value="HOAT_DONG"
+                                th:selected="${trangThaiDangChon == 'HOAT_DONG'}">
+                            Hoạt động
+                        </option>
+
+                        <option value="TAM_NGUNG"
+                                th:selected="${trangThaiDangChon == 'TAM_NGUNG'}">
+                            Tạm ngưng
+                        </option>
+
+                        <option value="DONG_CUA"
+                                th:selected="${trangThaiDangChon == 'DONG_CUA'}">
+                            Đóng cửa
+                        </option>
+                    </select>
+
+                    <button type="submit" class="fc-button">
+                        Lọc
+                    </button>
+
+                    <a th:href="@{/admin/stores}" class="fc-button">
+                        Hiển thị tất cả
+                    </a>
+                </form>
+            </section>
+
+            <h2>Danh sách cửa hàng</h2>
 
             <div class="fc-table-wrap">
                 <table class="fc-table">
@@ -42,6 +111,7 @@
                         <th>Thao tác</th>
                     </tr>
                     </thead>
+
                     <tbody>
                     <tr th:each="cuaHang : ${cuaHangs}">
                         <td th:text="${cuaHang.maCuaHang}"></td>
@@ -49,13 +119,18 @@
                         <td th:text="${cuaHang.tenCuaHang}"></td>
                         <td th:text="${cuaHang.maKhuVuc}"></td>
                         <td th:text="${cuaHang.diaChi}"></td>
+
                         <td th:text="${cuaHang.maCuaHangCha != null
                             ? cuaHang.maCuaHangCha : '-'}"></td>
+
                         <td th:text="${cuaHang.soDienThoai != null
                             ? cuaHang.soDienThoai : '-'}"></td>
+
                         <td th:text="${cuaHang.email != null
                             ? cuaHang.email : '-'}"></td>
+
                         <td th:text="${cuaHang.trangThai}"></td>
+
                         <td>
                             <a th:href="@{/admin/stores/{id}/edit(
                                     id=${cuaHang.maCuaHang})}">
@@ -63,15 +138,19 @@
                             </a>
                         </td>
                     </tr>
+
                     <tr th:if="${#lists.isEmpty(cuaHangs)}">
-                        <td colspan="10">Chưa có cửa hàng.</td>
+                        <td colspan="10">Không tìm thấy cửa hàng phù hợp.</td>
                     </tr>
                     </tbody>
                 </table>
             </div>
 
-            <p><a th:href="@{/admin}">Quay lại trang Admin</a></p>
+            <p>
+                <a th:href="@{/admin}">Quay lại trang Admin</a>
+            </p>
         </main>
+
         <footer th:replace="~{layout/footer :: footer}"></footer>
     </div>
 </div>
