@@ -10,13 +10,20 @@ public class HomeController {
 
     @GetMapping("/")
     public String home(Authentication authentication, Model model) {
+        boolean laQuanTriHeThong = authentication.getAuthorities().stream()
+                .anyMatch(authority ->
+                        "ROLE_SUPER_ADMIN".equals(authority.getAuthority()));
+        if (laQuanTriHeThong) {
+            return "redirect:/admin";
+        }
+
         model.addAttribute("username", authentication.getName());
         return "home";
-        
     }
+
     @GetMapping("/admin")
-public String admin(Authentication authentication, Model model) {
-    model.addAttribute("username", authentication.getName());
-    return "admin";
-}
+    public String admin(Authentication authentication, Model model) {
+        model.addAttribute("username", authentication.getName());
+        return "admin";
+    }
 }
