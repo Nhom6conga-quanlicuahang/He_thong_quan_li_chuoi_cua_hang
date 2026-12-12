@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+
+
+<!-- SIDEBAR DÙNG CHUNG -->
+<aside class="sidebar chain-sidebar" th:fragment="chainSidebar">
+
+    <div class="brand-box">
+        <div class="brand-badge">ĐN</div>
+        <div>
+            <div class="brand-title">DANANG FRESH CHAIN</div>
+            <div class="brand-sub">Nhóm 6 con gà • 24CNTT1</div>
+        </div>
+    </div>
+
+    <div class="nav-section-title">PHÂN HỆ QUẢN LÝ CHUỖI</div>
+
+    <ul class="nav-list">
+
+        <li>
+            <a class="nav-item"
+               th:classappend="${currentPage == 'revenue'} ? ' active'"
+               th:href="@{/chain/revenue}">
+                <span class="nav-code">01</span>
+                <span>Tổng quan doanh thu</span>
+            </a>
+        </li>
+
+        <li>
+            <a class="nav-item"
+               th:classappend="${currentPage == 'profit'} ? ' active'"
+               th:href="@{/chain/profit}">
+                <span class="nav-code">02</span>
+                <span>Tổng quan lợi nhuận</span>
+            </a>
+        </li>
+
+        <li>
+            <a class="nav-item"
+               th:classappend="${currentPage == 'orders'} ? ' active'"
+               th:href="@{/chain/orders}">
+                <span class="nav-code">03</span>
+                <span>Theo dõi đơn hàng</span>
+            </a>
+        </li>
+
+        <li>
+            <a class="nav-item"
+               th:classappend="${currentPage == 'inventory'} ? ' active'"
+               th:href="@{/chain/inventory}">
+                <span class="nav-code">04</span>
+                <span>Tổng quan tồn kho</span>
+            </a>
+        </li>
+
+        <li>
+            <a class="nav-item"
+               th:classappend="${currentPage == 'transfers'} ? ' active'"
+               th:href="@{/chain/transfers}">
+                <span class="nav-code">05</span>
+                <span>Điều chuyển hàng hóa</span>
+            </a>
+        </li>
+
+        <li>
+            <a class="nav-item"
+               th:classappend="${currentPage == 'prices'} ? ' active'"
+               th:href="@{/chain/prices}">
+                <span class="nav-code">06</span>
+                <span>Quản lý giá bán</span>
+            </a>
+        </li>
+
+        <li>
+            <a class="nav-item"
+               th:classappend="${currentPage == 'promotions'} ? ' active'"
+               th:href="@{/chain/promotions}">
+                <span class="nav-code">07</span>
+                <span>Quản lý khuyến mãi</span>
+            </a>
+        </li>
+
+        <li>
+            <a class="nav-item"
+               th:classappend="${currentPage == 'purchase-requests'} ? ' active'"
+               th:href="@{/chain/purchase-requests}">
+                <span class="nav-code">08</span>
+                <span>Đề nghị nhập hàng</span>
+            </a>
+        </li>
+
+        <li>
+            <a class="nav-item"
+               th:classappend="${currentPage == 'operations'} ? ' active'"
+               th:href="@{/chain/operations}">
+                <span class="nav-code">09</span>
+                <span>Giám sát hoạt động</span>
+            </a>
+        </li>
+
+    </ul>
+
+</aside>
+
+
+<!-- HEADER DÙNG CHUNG -->
+<header class="topbar chain-topbar" th:fragment="chainHeader">
+
+    <div class="page-heading">
+        <h1 th:text="${pageTitle ?: 'Quản lý chuỗi cửa hàng'}">
+            Quản lý chuỗi cửa hàng
+        </h1>
+
+        <p>Hệ thống quản lý hoạt động và hàng hóa trên toàn chuỗi cửa hàng</p>
+    </div>
+
+    <div class="topbar-controls">
+<!-- --------------------------------------------------------------------------------- -->
+        <div class="user-chip">
+            <!-- TODO: Sau này thay bằng tên vai trò lấy từ tài khoản đăng nhập -->
+            Quản lý chuỗi (Test)
+        </div>
+
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="btn btn-outline">
+                Đăng xuất
+            </button>
+        </form>
+
+    </div>
+
+</header>
+
+
+</html>
