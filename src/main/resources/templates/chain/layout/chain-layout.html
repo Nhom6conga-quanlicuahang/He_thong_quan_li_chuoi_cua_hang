@@ -2,8 +2,7 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
 
-
-<!-- SIDEBAR DÙNG CHUNG -->
+<!-- SIDEBAR QUẢN LÝ CHUỖI -->
 <aside class="sidebar chain-sidebar" th:fragment="chainSidebar">
 
     <div class="brand-box">
@@ -23,7 +22,7 @@
                th:classappend="${currentPage == 'revenue'} ? ' active'"
                th:href="@{/chain/revenue}">
                 <span class="nav-code">01</span>
-                <span>Tổng quan doanh thu</span>
+                <span>Theo dõi doanh thu</span>
             </a>
         </li>
 
@@ -32,7 +31,7 @@
                th:classappend="${currentPage == 'profit'} ? ' active'"
                th:href="@{/chain/profit}">
                 <span class="nav-code">02</span>
-                <span>Tổng quan lợi nhuận</span>
+                <span>Theo dõi lợi nhuận</span>
             </a>
         </li>
 
@@ -50,7 +49,7 @@
                th:classappend="${currentPage == 'inventory'} ? ' active'"
                th:href="@{/chain/inventory}">
                 <span class="nav-code">04</span>
-                <span>Tổng quan tồn kho</span>
+                <span>Theo dõi tồn kho</span>
             </a>
         </li>
 
@@ -100,11 +99,9 @@
         </li>
 
     </ul>
-
 </aside>
 
-
-<!-- HEADER DÙNG CHUNG -->
+<!-- HEADER QUẢN LÝ CHUỖI -->
 <header class="topbar chain-topbar" th:fragment="chainHeader">
 
     <div class="page-heading">
@@ -112,15 +109,25 @@
             Quản lý chuỗi cửa hàng
         </h1>
 
-        <p>Hệ thống quản lý hoạt động và hàng hóa trên toàn chuỗi cửa hàng</p>
+        <p>
+            Theo dõi, quản lý và điều hành hoạt động
+            trên toàn chuỗi cửa hàng
+        </p>
     </div>
 
     <div class="topbar-controls">
-<!-- --------------------------------------------------------------------------------- -->
+
+        <!-- TODO: Thay bằng tên và vai trò tài khoản đăng nhập
+             sau khi hoàn thành tích hợp phân quyền. -->
         <div class="user-chip">
-            <!-- TODO: Sau này thay bằng tên vai trò lấy từ tài khoản đăng nhập -->
-            Quản lý chuỗi (Test)
+            Quản lý chuỗi
         </div>
+
+        <!-- Chuyển sang phân hệ Giám đốc -->
+        <a th:href="@{/director/reports/revenue}"
+           class="btn btn-outline">
+            ⇄ Giám đốc
+        </a>
 
         <form th:action="@{/logout}" method="post">
             <button type="submit" class="btn btn-outline">
@@ -129,8 +136,6 @@
         </form>
 
     </div>
-
 </header>
-
 
 </html>

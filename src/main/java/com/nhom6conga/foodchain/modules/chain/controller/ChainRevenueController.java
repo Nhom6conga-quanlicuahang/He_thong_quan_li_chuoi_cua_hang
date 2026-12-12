@@ -59,7 +59,7 @@ public class ChainRevenueController {
         model.addAttribute("denNgay", denNgay);
 
         model.addAttribute("currentPage", "revenue");
-        model.addAttribute("pageTitle", "Thống kê doanh thu");
+        model.addAttribute("pageTitle", "Theo dõi doanh thu");
 
         // 3. Kiểm tra khoảng thời gian
         if (denNgay.isBefore(tuNgay)) {

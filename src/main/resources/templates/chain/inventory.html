@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Theo dõi tồn kho | FoodChain</title>
+    <link rel="stylesheet" th:href="@{/css/shared.css}">
+    <link rel="stylesheet" th:href="@{/css/chain.css}">
+    <style>
+        * { box-sizing: border-box; }
+
+        /* Bảng màu dùng riêng cho trang này */
+        .chain-content {
+            --i-card: #ffffff;
+            --i-line: #e3e7ee;
+            --i-line-soft: #eef1f5;
+            --i-text: #151c28;
+            --i-muted: #5b6575;
+            --i-faint: #8a94a3;
+            --i-primary: #155a91;
+            --i-primary-dark: #104a77;
+            --i-radius: 10px;
+
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+            color: var(--i-text);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .chain-content .panel,
+        .chain-content .stat-card {
+            background: var(--i-card);
+            border: 1px solid var(--i-line);
+            border-radius: var(--i-radius);
+            padding: 20px 22px;
+            box-shadow: none;
+        }
+
+        .chain-content .panel h2 {
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0 0 8px;
+            color: var(--i-text);
+        }
+
+        .chain-content .error {
+            padding: 14px 18px;
+            border: 1px solid #f2cfb4;
+            border-radius: var(--i-radius);
+            background: #fbe6da;
+            color: #8a3a0e;
+            font-size: 14px;
+        }
+
+        /* BỘ LỌC: không có khung, các nút nằm cùng một hàng, dồn sang phải */
+        .chain-content .filter-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            background: transparent;
+            border: none;
+            border-radius: 0;
+            padding: 0;
+        }
+
+        .chain-content .filter-form {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .chain-content .filter-form label {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .chain-content .filter-form input,
+        .chain-content .filter-form select {
+            height: 40px;
+            padding: 0 12px;
+            border: 1px solid var(--i-line);
+            border-radius: 8px;
+            background: var(--i-card);
+            color: var(--i-text);
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .chain-content .filter-form input {
+            min-width: 260px;
+        }
+
+        .chain-content .filter-form select {
+            min-width: 190px;
+        }
+
+        .chain-content .filter-form input:focus,
+        .chain-content .filter-form select:focus {
+            border-color: var(--i-primary);
+        }
+
+        .chain-content .filter-form button,
+        .chain-content .reset-btn {
+            height: 40px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 20px;
+            border: 1px solid var(--i-primary);
+            border-radius: 8px;
+            background: var(--i-primary);
+            color: #fff;
+            text-decoration: none;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .chain-content .filter-form button:hover {
+            background: var(--i-primary-dark);
+            border-color: var(--i-primary-dark);
+        }
+
+        .chain-content .reset-btn {
+            background: var(--i-card);
+            color: var(--i-text);
+            border: 1px solid var(--i-line);
+            font-weight: 500;
+            padding: 0 16px;
+        }
+
+        .chain-content .reset-btn:hover {
+            background: #f3f5f9;
+            border-color: #cfd6e0;
+        }
+
+        .chain-content .filter-form button:focus-visible,
+        .chain-content .reset-btn:focus-visible,
+        .chain-content .filter-form input:focus-visible,
+        .chain-content .filter-form select:focus-visible {
+            outline: 2px solid var(--i-primary);
+            outline-offset: 2px;
+        }
+
+        /* THỐNG KÊ */
+        .chain-content .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(150px, 1fr));
+            gap: 16px;
+        }
+
+        .chain-content .stat-card {
+            padding: 18px 20px;
+        }
+
+        .chain-content .stat-label {
+            color: var(--i-muted);
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .chain-content .stat-value {
+            font-size: 28px;
+            line-height: 1.2;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            color: var(--i-text);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .chain-content .stat-card.low .stat-value { color: #8a5a00; }
+        .chain-content .stat-card.expiring .stat-value { color: var(--i-primary); }
+        .chain-content .stat-card.expired .stat-value { color: #b0400f; }
+
+        /* BẢNG */
+        .chain-content .table-wrap { overflow-x: auto; }
+
+        .chain-content table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1050px;
+        }
+
+        .chain-content th {
+            background: transparent;
+            color: var(--i-muted);
+            font-size: 13px;
+            font-weight: 600;
+            text-align: left;
+            white-space: nowrap;
+            padding: 13px 12px;
+            border-bottom: 1px solid var(--i-line);
+        }
+
+        .chain-content td {
+            font-size: 13px;
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--i-line-soft);
+            vertical-align: middle;
+        }
+
+        .chain-content tbody tr:hover { background: #f8fafc; }
+        .chain-content tbody tr:last-child td { border-bottom: none; }
+
+        .chain-content .empty {
+            text-align: center;
+            padding: 32px;
+            color: var(--i-faint);
+        }
+
+        .chain-content .status {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .chain-content .status-normal { background: #dcf0e4; color: #16703f; }
+        .chain-content .status-low { background: #fdf0d5; color: #8a5a00; }
+        .chain-content .status-expiring { background: #dbe8f5; color: #104a77; }
+        .chain-content .status-expired { background: #fbe6da; color: #8a3a0e; }
+
+        .chain-content .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .chain-content .product-code { color: var(--i-primary); font-weight: 600; }
+
+        .chain-content .table-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .chain-content .table-heading h2 { margin: 0; }
+
+        .chain-content .result-count {
+            color: var(--i-muted);
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .chain-content .result-count strong { color: var(--i-text); }
+
+        @media (max-width: 900px) {
+            .chain-content .stats-grid { grid-template-columns: repeat(2, minmax(140px, 1fr)); }
+        }
+
+        @media (max-width: 560px) {
+            .chain-content .stats-grid { grid-template-columns: 1fr 1fr; }
+            .chain-content .stat-value { font-size: 22px; }
+
+            .chain-content .filter-form {
+                flex-direction: column;
+                align-items: stretch;
+                justify-content: flex-start;
+            }
+
+            .chain-content .filter-form label,
+            .chain-content .filter-form input,
+            .chain-content .filter-form select,
+            .chain-content .filter-form button,
+            .chain-content .reset-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <aside th:replace="~{chain/layout/chain-layout :: chainSidebar}"></aside>
+    <div class="main-wrapper">
+        <header th:replace="~{chain/layout/chain-layout :: chainHeader}"></header>
+        <main class="content-body">
+            <div class="chain-content">
+
+                <section class="panel filter-panel">
+                    <div class="error" th:if="${errorMessage != null}" th:text="${errorMessage}"></div>
+                    <form class="filter-form" method="get" th:action="@{/chain/inventory}">
+                        <label>
+                            <input type="text" name="tuKhoa" aria-label="Tìm kiếm sản phẩm / cửa hàng / kho" th:value="${tuKhoa}" placeholder="Nhập mã hoặc tên...">
+                        </label>
+                        <label>
+                            <select name="tinhTrang" aria-label="Tình trạng tồn kho">
+                                <option value="" th:selected="${tinhTrang == ''}">Tất cả tình trạng</option>
+                                <option value="TON_THAP" th:selected="${tinhTrang == 'TON_THAP'}">Tồn thấp</option>
+                                <option value="SAP_HET_HAN" th:selected="${tinhTrang == 'SAP_HET_HAN'}">Sắp hết hạn (30 ngày)</option>
+                                <option value="HET_HAN" th:selected="${tinhTrang == 'HET_HAN'}">Đã hết hạn</option>
+                                <option value="BINH_THUONG" th:selected="${tinhTrang == 'BINH_THUONG'}">Bình thường</option>
+                            </select>
+                        </label>
+                        <button type="submit">Lọc dữ liệu</button>
+                        <a class="reset-btn" th:href="@{/chain/inventory}">Đặt lại</a>
+                    </form>
+                </section>
+
+                <section class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Tổng dòng tồn kho</div>
+                        <div class="stat-value" th:text="${tongDongTonKho}">0</div>
+                    </div>
+                    <div class="stat-card low">
+                        <div class="stat-label">Tồn thấp</div>
+                        <div class="stat-value" th:text="${soDongTonThap}">0</div>
+                    </div>
+                    <div class="stat-card expiring">
+                        <div class="stat-label">Sắp hết hạn</div>
+                        <div class="stat-value" th:text="${soDongSapHetHan}">0</div>
+                    </div>
+                    <div class="stat-card expired">
+                        <div class="stat-label">Đã hết hạn</div>
+                        <div class="stat-value" th:text="${soDongHetHan}">0</div>
+                    </div>
+                </section>
+
+                <section class="panel">
+                    <div class="table-heading">
+                        <h2>Danh sách tồn kho</h2>
+                        <span class="result-count">
+                            Hiển thị <strong th:text="${#lists.size(inventoryList)}">0</strong> dòng
+                        </span>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Khu vực</th>
+                                <th>Cửa hàng</th>
+                                <th>Kho</th>
+                                <th>Mã sản phẩm</th>
+                                <th>Tên sản phẩm</th>
+                                <th>Đơn vị</th>
+                                <th>Số lượng tồn</th>
+                                <th>Mức tồn tối thiểu</th>
+                                <th>Hạn gần nhất</th>
+                                <th>Tình trạng</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="item : ${inventoryList}">
+                                <td th:text="${item.tenKhuVuc}">Khu vực</td>
+                                <td th:text="${item.tenCuaHang}">Cửa hàng</td>
+                                <td th:text="${item.tenKho}">Kho</td>
+                                <td class="product-code" th:text="${item.maSanPham}">SP001</td>
+                                <td th:text="${item.tenSanPham}">Tên sản phẩm</td>
+                                <td th:text="${item.donVi}">Đơn vị</td>
+                                <td class="num" th:text="${item.soLuongTon}">0</td>
+                                <td class="num" th:text="${item.mucTonToiThieu}">0</td>
+                                <td th:text="${item.hanSuDungGanNhat != null ? item.hanSuDungGanNhat : '—'}">—</td>
+                                <td>
+                                    <span class="status status-low" th:if="${item.tinhTrang == 'TON_THAP'}">Tồn thấp</span>
+                                    <span class="status status-expiring" th:if="${item.tinhTrang == 'SAP_HET_HAN'}">Sắp hết hạn</span>
+                                    <span class="status status-expired" th:if="${item.tinhTrang == 'HET_HAN'}">Đã hết hạn</span>
+                                    <span class="status status-normal" th:if="${item.tinhTrang == 'BINH_THUONG'}">Bình thường</span>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                        <div class="empty" th:if="${#lists.isEmpty(inventoryList)}">
+                            Không tìm thấy dữ liệu tồn kho phù hợp với bộ lọc.
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

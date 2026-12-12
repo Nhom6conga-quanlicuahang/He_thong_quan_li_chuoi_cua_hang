@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Thống kê doanh thu | FoodChain</title>
+    <title>Theo dõi doanh thu | FoodChain</title>
 
     <link rel="stylesheet" th:href="@{/css/shared.css}">
     <link rel="stylesheet" th:href="@{/css/chain.css}">
@@ -18,215 +18,265 @@
         body {
             margin: 0;
             padding: 0;
-            font-family: Arial, sans-serif;
-            background: var(--bg-body);
-            color: #172b4d;
+            font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+            background: var(--bg-body, #f3f5f9);
+            color: #151c28;
+            -webkit-font-smoothing: antialiased;
         }
 
+        /* Bảng màu dùng riêng cho trang này */
         .dashboard {
+            --r-card: #ffffff;
+            --r-line: #e3e7ee;
+            --r-line-soft: #eef1f5;
+            --r-text: #151c28;
+            --r-muted: #5b6575;
+            --r-faint: #8a94a3;
+            --r-primary: #155a91;
+            --r-primary-dark: #104a77;
+            --r-radius: 10px;
+
             max-width: 1450px;
             margin: auto;
+            color: var(--r-text);
         }
 
         /* TIÊU ĐỀ */
-        .page-intro {
+        .dashboard .page-intro {
             margin-bottom: 20px;
         }
 
-        .page-intro h2 {
-            margin: 0 0 6px;
-            font-size: 21px;
-            color: #172b4d;
+        .dashboard .page-intro h2 {
+            margin: 0 0 4px;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            color: var(--r-text);
         }
 
-        .page-intro p {
+        .dashboard .page-intro p {
             margin: 0;
-            color: #64748b;
-            font-size: 13px;
+            color: var(--r-muted);
+            font-size: 14px;
         }
 
         /* BỘ LỌC */
-        .toolbar-section {
+        .dashboard .toolbar-section {
             margin-bottom: 18px;
         }
 
-        .toolbar {
+        .dashboard .toolbar {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 8px;
+            justify-content: flex-end;
+            gap: 10px;
         }
 
-        .toolbar button,
-        .toolbar input {
+        .dashboard .toolbar button,
+        .dashboard .toolbar input {
             height: 40px;
-            padding: 0 13px;
-            border: 1px solid #d4dce7;
-            border-radius: 6px;
-            background: white;
-            color: #243b53;
-            font-size: 13px;
+            padding: 0 16px;
+            border: 1px solid var(--r-line);
+            border-radius: 8px;
+            background: var(--r-card);
+            color: var(--r-text);
+            font-family: inherit;
+            font-size: 14px;
         }
 
-        .toolbar button {
+        .dashboard .toolbar button {
             cursor: pointer;
+            font-weight: 500;
+            transition: background 0.15s ease, border-color 0.15s ease;
         }
 
-        .toolbar button:hover {
-            background: #edf4fb;
+        .dashboard .toolbar button:hover {
+            background: #f3f5f9;
+            border-color: #cfd6e0;
         }
 
-        .toolbar button.active,
-        .toolbar .apply-filter-btn {
-            background: #195c91;
+        .dashboard .toolbar button:active {
+            background: #e3e7ee;
+        }
+
+        .dashboard .toolbar button.active,
+        .dashboard .toolbar .apply-filter-btn {
+            background: var(--r-primary);
             color: white;
-            border-color: #195c91;
+            border-color: var(--r-primary);
         }
 
-        .toolbar .apply-filter-btn {
+        .dashboard .toolbar .apply-filter-btn {
             font-weight: 600;
         }
 
-        .toolbar .apply-filter-btn:hover {
-            background: #12466f;
+        .dashboard .toolbar button.active:hover,
+        .dashboard .toolbar .apply-filter-btn:hover {
+            background: var(--r-primary-dark);
+            border-color: var(--r-primary-dark);
         }
 
-        .toolbar form {
+        .dashboard .toolbar form {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 8px;
+            justify-content: flex-end;
+            gap: 10px;
         }
 
-        .toolbar input[type="date"] {
-            min-width: 145px;
+        .dashboard .toolbar input[type="date"] {
+            min-width: 150px;
+            padding: 0 12px;
+        }
+
+        .dashboard .toolbar button:focus-visible,
+        .dashboard .toolbar input:focus-visible {
+            outline: 2px solid var(--r-primary);
+            outline-offset: 2px;
         }
 
         /* THẺ THỐNG KÊ */
-        .stats {
+        .dashboard .stats {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 15px;
+            gap: 16px;
             margin-bottom: 18px;
         }
 
-        .card {
-            background: white;
-            border: 1px solid #e0e6ed;
-            border-radius: 8px;
-            padding: 19px;
+        .dashboard .card {
+            background: var(--r-card);
+            border: 1px solid var(--r-line);
+            border-radius: var(--r-radius);
+            box-shadow: none;
+            padding: 18px 20px;
             min-width: 0;
         }
 
-        .card-label {
-            font-size: 13px;
-            color: #64748b;
-            margin-bottom: 9px;
+        .dashboard .card-label {
+            font-size: 14px;
+            color: var(--r-muted);
+            margin-bottom: 8px;
         }
 
-        .card-value {
-            font-size: 27px;
+        .dashboard .card-value {
+            font-size: 28px;
             font-weight: 700;
-            color: #102a43;
-            margin-bottom: 7px;
+            letter-spacing: -0.01em;
+            color: var(--r-text);
+            margin-bottom: 8px;
             overflow-wrap: anywhere;
         }
 
-        .card-note {
-            font-size: 12px;
-            color: #64748b;
+        .dashboard .card-note {
+            font-size: 13px;
+            color: var(--r-muted);
         }
 
         /* BẢNG DOANH THU */
-        .ranking {
-            background: white;
-            border: 1px solid #e0e6ed;
-            border-radius: 8px;
-            padding: 18px;
+        .dashboard .ranking {
+            background: var(--r-card);
+            border: 1px solid var(--r-line);
+            border-radius: var(--r-radius);
+            padding: 20px 22px;
             overflow-x: auto;
         }
 
-        .ranking h2 {
+        .dashboard .ranking h2 {
             font-size: 16px;
-            margin: 0 0 16px;
-            color: #172b4d;
+            font-weight: 700;
+            margin: 0 0 14px;
+            color: var(--r-text);
         }
 
-        table {
+        .dashboard table {
             width: 100%;
             min-width: 650px;
             border-collapse: collapse;
             font-size: 13px;
         }
 
-        th, td {
-            padding: 13px 10px;
+        .dashboard th,
+        .dashboard td {
+            padding: 14px 12px;
             text-align: left;
-            border-bottom: 1px solid #e5eaf0;
+            border-bottom: 1px solid var(--r-line-soft);
         }
 
-        th {
-            color: #52677f;
+        .dashboard th {
+            color: var(--r-muted);
             font-weight: 600;
+            background: transparent;
+            border-bottom: 1px solid var(--r-line);
+        }
+
+        .dashboard td {
+            color: var(--r-text);
+        }
+
+        .dashboard tbody tr:hover {
             background: #f8fafc;
         }
 
-        td {
-            color: #243b53;
+        .dashboard tbody tr:last-child td {
+            border-bottom: none;
         }
 
-        .store-name {
+        .dashboard .store-name {
             font-weight: 600;
-            color: #102a43;
+            color: var(--r-text);
         }
 
-        .money {
+        .dashboard .money {
             font-weight: 600;
-            color: #102a43;
+            color: var(--r-text);
             white-space: nowrap;
         }
 
-        .empty {
+        .dashboard .empty {
             text-align: center;
-            color: #94a3b8;
-            padding: 25px;
+            color: var(--r-faint);
+            padding: 28px;
         }
 
-        .error {
-            background: #fee2e2;
-            color: #b91c1c;
-            border-radius: 6px;
-            padding: 12px;
-            margin-bottom: 15px;
-            font-size: 13px;
+        .dashboard .error {
+            background: #fff6ee;
+            border: 1px solid #f2cfb4;
+            color: #8a3a0e;
+            border-radius: var(--r-radius);
+            padding: 14px 18px;
+            margin-bottom: 16px;
+            font-size: 14px;
         }
 
-        .footer-note {
+        .dashboard .footer-note {
             margin-top: 14px;
-            color: #64748b;
-            font-size: 11px;
+            color: var(--r-muted);
+            font-size: 12px;
         }
 
         @media (max-width: 900px) {
-            .stats {
+            .dashboard .stats {
                 grid-template-columns: repeat(2, 1fr);
             }
         }
 
         @media (max-width: 600px) {
-            .stats {
+            .dashboard .stats {
                 grid-template-columns: 1fr;
             }
 
-            .card-value {
+            .dashboard .card-value {
                 font-size: 24px;
             }
 
-            .toolbar,
-            .toolbar form {
+            .dashboard .toolbar,
+            .dashboard .toolbar form {
                 width: 100%;
+                justify-content: flex-start;
             }
         }
+
     </style>
 </head>
 
@@ -248,14 +298,6 @@
         <main class="content-body">
 
             <div class="dashboard">
-
-                <section class="page-intro">
-                    <h2>Tổng quan doanh thu</h2>
-                    <p>
-                        Theo dõi và thống kê doanh thu, số lượng hóa đơn
-                        của các cửa hàng theo phạm vi quản lý.
-                    </p>
-                </section>
 
                 <!-- BỘ LỌC -->
                 <section class="toolbar-section">
@@ -538,6 +580,55 @@
         }
 
     });
+
+    // Tô màu nút lọc nhanh đang được chọn
+    const rangeButtons = document.querySelectorAll("[data-range]");
+
+    function markActiveRange(range) {
+        rangeButtons.forEach(button => {
+            button.classList.toggle("active", button.dataset.range === range);
+        });
+    }
+
+    function detectRange() {
+        if (!fromDate.value || !toDate.value) {
+            return "";
+        }
+
+        const now = new Date();
+        const todayText = formatDate(now);
+
+        const last7 = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
+        const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+        const prevStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        const prevEnd = new Date(now.getFullYear(), now.getMonth(), 0);
+
+        if (fromDate.value === todayText && toDate.value === todayText) {
+            return "today";
+        }
+
+        if (fromDate.value === formatDate(last7) && toDate.value === todayText) {
+            return "7days";
+        }
+
+        if (fromDate.value === formatDate(monthStart) && toDate.value === todayText) {
+            return "month";
+        }
+
+        if (fromDate.value === formatDate(prevStart) && toDate.value === formatDate(prevEnd)) {
+            return "previousMonth";
+        }
+
+        return "";
+    }
+
+    rangeButtons.forEach(button => {
+        button.addEventListener("click", function () {
+            markActiveRange(this.dataset.range);
+        });
+    });
+
+    markActiveRange(detectRange());
 </script>
 
 </body>

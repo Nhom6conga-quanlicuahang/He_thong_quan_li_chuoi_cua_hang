@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Theo dõi đơn hàng</title>
+
+    <link rel="stylesheet" th:href="@{/css/shared.css}">
+    <link rel="stylesheet" th:href="@{/css/chain.css}">
+
+    <style>
+        /* Bảng màu dùng riêng cho trang này */
+        .orders-page {
+            --o-card: #ffffff;
+            --o-line: #e3e7ee;
+            --o-line-soft: #eef1f5;
+            --o-text: #151c28;
+            --o-muted: #5b6575;
+            --o-faint: #8a94a3;
+            --o-primary: #155a91;
+            --o-primary-dark: #104a77;
+            --o-radius: 10px;
+
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+            color: var(--o-text);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .orders-page .stat-card,
+        .orders-page .table-card {
+            background: var(--o-card);
+            border: 1px solid var(--o-line);
+            border-radius: var(--o-radius);
+            padding: 18px 20px;
+            box-shadow: none;
+        }
+
+        .orders-page .table-card {
+            padding: 20px 22px;
+        }
+
+        /* BỘ LỌC: không có khung, các nút nằm cùng một hàng, dồn sang phải */
+        .orders-page .filter-card {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+            padding: 0;
+        }
+
+        .orders-page .quick-filters {
+            order: 1;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 0;
+        }
+
+        .orders-page .filter-form {
+            order: 2;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .orders-page .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .orders-page .filter-group input,
+        .orders-page .filter-group select {
+            height: 40px;
+            padding: 0 12px;
+            border: 1px solid var(--o-line);
+            border-radius: 8px;
+            outline: none;
+            background: var(--o-card);
+            color: var(--o-text);
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .orders-page .filter-group input {
+            min-width: 150px;
+        }
+
+        .orders-page .filter-group input:focus,
+        .orders-page .filter-group select:focus {
+            border-color: var(--o-primary);
+        }
+
+        .orders-page .btn-filter {
+            height: 40px;
+            padding: 0 20px;
+            border: 1px solid var(--o-primary);
+            border-radius: 8px;
+            background: var(--o-primary);
+            color: #fff;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .orders-page .btn-filter:hover {
+            background: var(--o-primary-dark);
+            border-color: var(--o-primary-dark);
+        }
+
+        .orders-page .btn-reset,
+        .orders-page .quick-filters button {
+            height: 40px;
+            padding: 0 16px;
+            display: inline-flex;
+            align-items: center;
+            border: 1px solid var(--o-line);
+            border-radius: 8px;
+            background: var(--o-card);
+            color: var(--o-text);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .orders-page .btn-reset:hover,
+        .orders-page .quick-filters button:hover {
+            background: #f3f5f9;
+            border-color: #cfd6e0;
+            color: var(--o-text);
+        }
+
+        .orders-page .quick-filters button:active {
+            background: #e3e7ee;
+        }
+
+        .orders-page .quick-filters button.active,
+        .orders-page .quick-filters button.active:hover {
+            background: var(--o-primary);
+            border-color: var(--o-primary);
+            color: #fff;
+        }
+
+        .orders-page .btn-filter:focus-visible,
+        .orders-page .btn-reset:focus-visible,
+        .orders-page .quick-filters button:focus-visible,
+        .orders-page .filter-group input:focus-visible,
+        .orders-page .filter-group select:focus-visible {
+            outline: 2px solid var(--o-primary);
+            outline-offset: 2px;
+        }
+
+        /* THỐNG KÊ */
+        .orders-page .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(140px, 1fr));
+            gap: 16px;
+        }
+
+        .orders-page .stat-label {
+            color: var(--o-muted);
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .orders-page .stat-value {
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .orders-page .stat-note {
+            font-size: 12px;
+            color: var(--o-muted);
+            margin-top: 8px;
+        }
+
+        .orders-page .amount-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .orders-page .amount-value {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            margin-top: 8px;
+        }
+
+        /* BẢNG */
+        .orders-page .table-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .orders-page .table-heading h3 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .orders-page .table-count {
+            color: var(--o-muted);
+            font-size: 13px;
+        }
+
+        .orders-page .table-count strong {
+            color: var(--o-text);
+        }
+
+        .orders-page .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .orders-page .orders-table {
+            width: 100%;
+            min-width: 1100px;
+            border-collapse: collapse;
+        }
+
+        .orders-page .orders-table th {
+            background: transparent;
+            color: var(--o-muted);
+            font-size: 13px;
+            font-weight: 600;
+            text-align: left;
+            padding: 13px 12px;
+            white-space: nowrap;
+            border-bottom: 1px solid var(--o-line);
+        }
+
+        .orders-page .orders-table td {
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--o-line-soft);
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .orders-page .orders-table tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .orders-page .orders-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .orders-page .order-code {
+            color: var(--o-primary);
+            font-weight: 700;
+        }
+
+        .orders-page .order-money {
+            font-weight: 600;
+        }
+
+        .orders-page .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .orders-page .status-pending {
+            color: #8a5a00;
+            background: #fdf0d5;
+        }
+
+        .orders-page .status-paid {
+            color: #16703f;
+            background: #dcf0e4;
+        }
+
+        .orders-page .status-cancelled {
+            color: #8a3a0e;
+            background: #fbe6da;
+        }
+
+        .orders-page .status-partial {
+            color: #104a77;
+            background: #dbe8f5;
+        }
+
+        .orders-page .status-refunded {
+            color: #5b6575;
+            background: #eef1f5;
+        }
+
+        .orders-page .empty-state {
+            text-align: center;
+            padding: 40px 15px;
+            color: var(--o-faint);
+        }
+
+        .orders-page .empty-state strong {
+            color: var(--o-muted);
+        }
+
+        .orders-page .error-message {
+            padding: 14px 18px;
+            border: 1px solid #f2cfb4;
+            border-radius: var(--o-radius);
+            background: #fbe6da;
+            color: #8a3a0e;
+            font-size: 14px;
+        }
+
+        @media (max-width: 1100px) {
+            .orders-page .stats-grid {
+                grid-template-columns: repeat(3, minmax(140px, 1fr));
+            }
+        }
+
+        @media (max-width: 700px) {
+            .orders-page .stats-grid,
+            .orders-page .amount-grid {
+                grid-template-columns: repeat(2, minmax(130px, 1fr));
+            }
+
+            .orders-page .filter-card {
+                justify-content: flex-start;
+            }
+
+            .orders-page .quick-filters {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                width: 100%;
+            }
+
+            .orders-page .quick-filters button {
+                justify-content: center;
+                padding: 0 8px;
+            }
+
+            .orders-page .filter-form {
+                flex-direction: column;
+                align-items: stretch;
+                width: 100%;
+            }
+
+            .orders-page .filter-group {
+                width: 100%;
+            }
+
+            .orders-page .btn-filter,
+            .orders-page .btn-reset {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .orders-page .stat-value {
+                font-size: 22px;
+            }
+
+            .orders-page .amount-value {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- Sidebar -->
+    <aside th:replace="~{chain/layout/chain-layout :: chainSidebar}"></aside>
+
+    <div class="main-wrapper">
+
+        <!-- Header -->
+        <header th:replace="~{chain/layout/chain-layout :: chainHeader}"></header>
+
+        <main class="content-body">
+
+            <div class="orders-page">
+
+                <!-- Thông báo lỗi -->
+                <div class="error-message"
+                     th:if="${errorMessage != null}"
+                     th:text="${errorMessage}">
+                </div>
+
+                <!-- Bộ lọc -->
+                <section class="filter-card">
+
+                    <form method="get"
+                          th:action="@{/chain/orders}"
+                          class="filter-form"
+                          id="orderFilterForm">
+
+                        <div class="filter-group">
+                            <input type="date"
+                                   id="tuNgay"
+                                   name="tuNgay"
+                                   aria-label="Từ ngày"
+                                   th:value="${tuNgay}">
+                        </div>
+
+                        <div class="filter-group">
+                            <input type="date"
+                                   id="denNgay"
+                                   name="denNgay"
+                                   aria-label="Đến ngày"
+                                   th:value="${denNgay}">
+                        </div>
+
+                        <div class="filter-group">
+                            <select id="trangThai" name="trangThai" aria-label="Trạng thái đơn hàng">
+                                <option value="">Tất cả trạng thái</option>
+
+                                <option value="CHO_THANH_TOAN"
+                                        th:selected="${trangThai == 'CHO_THANH_TOAN'}">
+                                    Chờ thanh toán
+                                </option>
+
+                                <option value="DA_THANH_TOAN"
+                                        th:selected="${trangThai == 'DA_THANH_TOAN'}">
+                                    Đã thanh toán
+                                </option>
+
+                                <option value="DA_HUY"
+                                        th:selected="${trangThai == 'DA_HUY'}">
+                                    Đã hủy
+                                </option>
+
+                                <option value="HOAN_MOT_PHAN"
+                                        th:selected="${trangThai == 'HOAN_MOT_PHAN'}">
+                                    Hoàn một phần
+                                </option>
+
+                                <option value="DA_HOAN"
+                                        th:selected="${trangThai == 'DA_HOAN'}">
+                                    Đã hoàn
+                                </option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn-filter">
+                            Lọc dữ liệu
+                        </button>
+
+                        <a th:href="@{/chain/orders}" class="btn-reset">
+                            Đặt lại
+                        </a>
+
+                    </form>
+
+                    <div class="quick-filters">
+                        <button type="button" data-range="today" onclick="setQuickDate('today')">
+                            Hôm nay
+                        </button>
+
+                        <button type="button" data-range="week" onclick="setQuickDate('week')">
+                            7 ngày qua
+                        </button>
+
+                        <button type="button" data-range="month" onclick="setQuickDate('month')">
+                            Tháng này
+                        </button>
+                    </div>
+
+                </section>
+
+                <!-- Thống kê số lượng đơn -->
+                <section class="stats-grid">
+
+                    <div class="stat-card">
+                        <div class="stat-label">Tổng số đơn hàng</div>
+                        <div class="stat-value"
+                             th:text="${tongDonHang}">0</div>
+                        <div class="stat-note">Theo bộ lọc hiện tại</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-label">Chờ thanh toán</div>
+                        <div class="stat-value"
+                             th:text="${choThanhToan}">0</div>
+                        <div class="stat-note">Đơn chưa hoàn tất thanh toán</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-label">Đã thanh toán</div>
+                        <div class="stat-value"
+                             th:text="${daThanhToan}">0</div>
+                        <div class="stat-note">Đơn đã thanh toán</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-label">Đã hủy</div>
+                        <div class="stat-value"
+                             th:text="${daHuy}">0</div>
+                        <div class="stat-note">Đơn hàng đã hủy</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-label">Đơn có hoàn tiền</div>
+                        <div class="stat-value"
+                             th:text="${hoanMotPhan + daHoan}">0</div>
+                        <div class="stat-note">Hoàn một phần hoặc hoàn toàn</div>
+                    </div>
+
+                </section>
+
+                <!-- Thống kê giá trị -->
+                <section class="amount-grid">
+
+                    <div class="stat-card">
+                        <div class="stat-label">Tổng giá trị hóa đơn</div>
+                        <div class="amount-value"
+                             th:text="${#numbers.formatDecimal(tongGiaTri, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                            0 đ
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-label">Tổng tiền đã hoàn</div>
+                        <div class="amount-value"
+                             th:text="${#numbers.formatDecimal(tongTienDaHoan, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                            0 đ
+                        </div>
+                    </div>
+
+                </section>
+
+                <!-- Bảng đơn hàng -->
+                <section class="table-card">
+
+                    <div class="table-heading">
+                        <h3>Danh sách đơn hàng</h3>
+
+                        <span class="table-count">
+                            Tổng:
+                            <strong th:text="${tongDonHang}">0</strong>
+                            đơn hàng
+                        </span>
+                    </div>
+
+                    <div class="table-responsive">
+
+                        <table class="orders-table">
+
+                            <thead>
+                            <tr>
+                                <th>Mã hóa đơn</th>
+                                <th>Thời gian</th>
+                                <th>Khu vực</th>
+                                <th>Cửa hàng</th>
+                                <th>Nhân viên</th>
+                                <th>Khách hàng</th>
+                                <th>Số dòng hàng</th>
+                                <th>Tổng số lượng</th>
+                                <th>Giá trị hóa đơn</th>
+                                <th>Tiền đã hoàn</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                            </thead>
+
+                            <tbody>
+
+                            <tr th:each="order : ${orderList}">
+
+                                <td class="order-code"
+                                    th:text="${order.maHoaDonCode}">
+                                    HD001
+                                </td>
+
+                                <td th:text="${#temporals.format(order.ngayLap, 'dd/MM/yyyy HH:mm')}">
+                                    01/01/2026
+                                </td>
+
+                                <td th:text="${order.tenKhuVuc}">Khu vực</td>
+
+                                <td th:text="${order.tenCuaHang}">Cửa hàng</td>
+
+                                <td th:text="${order.tenNhanVien}">Nhân viên</td>
+
+                                <td th:text="${order.tenKhachHang}">Khách hàng</td>
+
+                                <td th:text="${order.soMatHang}">0</td>
+
+                                <td th:text="${order.tongSoLuong}">0</td>
+
+                                <td class="order-money"
+                                    th:text="${#numbers.formatDecimal(order.tongThanhToan, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                                    0 đ
+                                </td>
+
+                                <td th:text="${#numbers.formatDecimal(order.tienDaHoan, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                                    0 đ
+                                </td>
+
+                                <td>
+
+                                    <span class="status-badge status-pending"
+                                          th:if="${order.trangThai == 'CHO_THANH_TOAN'}">
+                                        Chờ thanh toán
+                                    </span>
+
+                                    <span class="status-badge status-paid"
+                                          th:if="${order.trangThai == 'DA_THANH_TOAN'}">
+                                        Đã thanh toán
+                                    </span>
+
+                                    <span class="status-badge status-cancelled"
+                                          th:if="${order.trangThai == 'DA_HUY'}">
+                                        Đã hủy
+                                    </span>
+
+                                    <span class="status-badge status-partial"
+                                          th:if="${order.trangThai == 'HOAN_MOT_PHAN'}">
+                                        Hoàn một phần
+                                    </span>
+
+                                    <span class="status-badge status-refunded"
+                                          th:if="${order.trangThai == 'DA_HOAN'}">
+                                        Đã hoàn
+                                    </span>
+
+                                </td>
+
+                            </tr>
+
+                            </tbody>
+
+                        </table>
+
+                        <!-- Không có dữ liệu -->
+                        <div class="empty-state" th:if="${#lists.isEmpty(orderList)}">
+                            <p><strong>Không tìm thấy đơn hàng</strong></p>
+                            <p>Thử thay đổi khoảng thời gian hoặc trạng thái lọc.</p>
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<script>
+    const form = document.getElementById('orderFilterForm');
+    const fromInput = document.getElementById('tuNgay');
+    const toInput = document.getElementById('denNgay');
+
+    function formatDate(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+
+        return `${year}-${month}-${day}`;
+    }
+
+    function setQuickDate(type) {
+        const today = new Date();
+        let from = new Date(today);
+
+        if (type === 'today') {
+            // Giữ nguyên ngày hiện tại
+        } else if (type === 'week') {
+            from.setDate(today.getDate() - 6);
+        } else if (type === 'month') {
+            from = new Date(today.getFullYear(), today.getMonth(), 1);
+        }
+
+        fromInput.value = formatDate(from);
+        toInput.value = formatDate(today);
+
+        form.requestSubmit();
+    }
+
+    fromInput.addEventListener('change', function () {
+        toInput.min = this.value;
+    });
+
+    toInput.addEventListener('change', function () {
+        fromInput.max = this.value;
+    });
+
+    // Tô màu nút lọc nhanh đang được chọn
+    const quickButtons = document.querySelectorAll('.quick-filters button');
+
+    function markActiveRange(range) {
+        quickButtons.forEach(button => {
+            button.classList.toggle('active', button.dataset.range === range);
+        });
+    }
+
+    function detectRange() {
+        if (!fromInput.value || !toInput.value) {
+            return '';
+        }
+
+        const now = new Date();
+        const todayText = formatDate(now);
+
+        const last7 = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
+        const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+
+        if (fromInput.value === todayText && toInput.value === todayText) {
+            return 'today';
+        }
+
+        if (fromInput.value === formatDate(last7) && toInput.value === todayText) {
+            return 'week';
+        }
+
+        if (fromInput.value === formatDate(monthStart) && toInput.value === todayText) {
+            return 'month';
+        }
+
+        return '';
+    }
+
+    quickButtons.forEach(button => {
+        button.addEventListener('click', function () {
+            markActiveRange(this.dataset.range);
+        });
+    });
+
+    markActiveRange(detectRange());
+</script>
+
+</body>
+</html>

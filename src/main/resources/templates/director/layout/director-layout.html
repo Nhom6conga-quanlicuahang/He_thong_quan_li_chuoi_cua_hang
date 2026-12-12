@@ -2,7 +2,7 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
 
-<!-- SIDEBAR -->
+<!-- SIDEBAR GIÁM ĐỐC -->
 <aside class="sidebar" th:fragment="directorSidebar">
 
     <div class="brand-box">
@@ -16,7 +16,6 @@
     <div class="nav-section-title">PHÂN HỆ GIÁM ĐỐC</div>
 
     <ul class="nav-list">
-
         <li>
             <a class="nav-item"
                th:classappend="${currentPage == 'revenue'} ? ' active'"
@@ -79,12 +78,10 @@
                 <span>Phê duyệt đề xuất</span>
             </a>
         </li>
-
     </ul>
 </aside>
 
-
-<!-- HEADER -->
+<!-- HEADER GIÁM ĐỐC -->
 <header class="topbar" th:fragment="directorHeader">
 
     <div class="page-heading">
@@ -96,15 +93,24 @@
     </div>
 
     <div class="topbar-controls">
-        <div class="user-chip">Giám đốc chuỗi</div>
+
+        <div class="user-chip">
+            Giám đốc chuỗi
+        </div>
+
+        <!-- Chuyển sang phân hệ Quản lý chuỗi -->
+        <a th:href="@{/chain/revenue}"
+           class="btn btn-outline">
+            ⇄ Quản lý chuỗi
+        </a>
 
         <form th:action="@{/logout}" method="post">
             <button type="submit" class="director-logout-btn">
-                <span>Đăng xuất</span>
+                Đăng xuất
             </button>
         </form>
-    </div>
 
+    </div>
 </header>
 
 </html>

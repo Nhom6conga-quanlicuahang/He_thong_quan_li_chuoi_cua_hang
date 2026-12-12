@@ -1,0 +1,435 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý giá bán | FoodChain</title>
+
+    <link rel="stylesheet" th:href="@{/css/shared.css}">
+    <link rel="stylesheet" th:href="@{/css/chain.css}">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        .chain-content {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .panel {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(15,23,42,.04);
+        }
+
+        .panel h2 {
+            font-size: 16px;
+            margin: 0 0 15px;
+            color: #17324d;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #64748b;
+            margin: 0 0 14px;
+        }
+
+        .error, .success {
+            padding: 12px 15px;
+            border-radius: 7px;
+            margin-bottom: 12px;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .form-group input,
+        .form-group select {
+            height: 39px;
+        }
+
+        .form-group textarea {
+            min-height: 75px;
+            resize: vertical;
+        }
+
+        .btn {
+            border: 0;
+            border-radius: 6px;
+            padding: 9px 14px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .btn-primary {
+            background: #195c91;
+        }
+
+        .btn-approve {
+            background: #15803d;
+        }
+
+        .btn-reject {
+            background: #dc2626;
+        }
+
+        .action-group {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #64748b;
+            font-size: 12px;
+            text-align: left;
+            white-space: nowrap;
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        td {
+            font-size: 13px;
+            padding: 12px;
+            border-bottom: 1px solid #edf2f7;
+            vertical-align: top;
+        }
+
+        tbody tr:hover {
+            background: #fafcff;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 32px;
+            color: #64748b;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 20px;
+            background: #eef2ff;
+            color: #3730a3;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .status-CHO_DUYET {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-DA_DUYET {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-TU_CHOI {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .num {
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 700px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="app-container">
+
+    <aside th:replace="~{chain/layout/chain-layout :: chainSidebar}"></aside>
+
+    <div class="main-wrapper">
+
+        <header th:replace="~{chain/layout/chain-layout :: chainHeader}"></header>
+
+        <main class="content-body">
+            <div class="chain-content">
+
+                <!-- Tiêu đề và thông báo -->
+                <div class="panel">
+                    <h2>Quản lý giá bán</h2>
+                    <p class="hint">
+                        Theo dõi đề xuất thay đổi giá, phê duyệt và lịch sử giá bán.
+                    </p>
+
+                    <div class="error"
+                         th:if="${errorMessage != null}"
+                         th:text="${errorMessage}">
+                    </div>
+
+                    <div class="success"
+                         th:if="${successMessage != null}"
+                         th:text="${successMessage}">
+                    </div>
+                </div>
+
+                <!-- Form tạo đề xuất giá -->
+                <div class="panel">
+                    <h2>Đề xuất thay đổi giá bán</h2>
+
+                    <p class="hint">
+                        Giá mới chỉ được cập nhật sau khi đề xuất được phê duyệt
+                        và đến thời điểm hiệu lực.
+                    </p>
+
+                    <form th:action="@{/chain/prices/create}" method="post">
+
+                        <div class="form-grid">
+
+                            <div class="form-group full">
+                                <label for="maSanPham">Sản phẩm</label>
+
+                                <select id="maSanPham"
+                                        name="maSanPham"
+                                        required>
+                                    <option value="">-- Chọn sản phẩm --</option>
+
+                                    <option th:each="sp : ${priceProductList}"
+                                            th:value="${sp.maSanPham}"
+                                            th:text="${sp.maSanPhamCode + ' - ' + sp.tenSanPham + ' (Giá hiện tại: ' + #numbers.formatDecimal(sp.giaHienTai,0,'COMMA',0,'POINT') + ' đ)'}">
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="giaMoi">Giá bán mới (VNĐ)</label>
+
+                            <input type="text"
+                                id="giaMoi"
+                                name="giaMoi"
+                                inputmode="numeric"
+                                maxlength="15"
+                                placeholder="Nhập giá bán mới (VNĐ)"
+                                required>
+
+                            <small style="color:#64748b;font-size:11px">
+                                Chỉ nhập số nguyên dương, tối đa 12 chữ số. Ví dụ: 1.234.567 VNĐ.
+                            </small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="hieuLucTu">Thời điểm hiệu lực</label>
+
+                                <input type="datetime-local"
+                                       id="hieuLucTu"
+                                       name="hieuLucTu"
+                                       required>
+                            </div>
+
+                            <div class="form-group full">
+                                <label for="lyDo">Lý do thay đổi giá</label>
+
+                                <textarea id="lyDo"
+                                          name="lyDo"
+                                          maxlength="500"
+                                          placeholder="Nhập lý do đề xuất thay đổi giá..."
+                                          required></textarea>
+                            </div>
+
+                            <div class="form-group full">
+                                <button type="submit" class="btn btn-primary">
+                                    Gửi đề xuất giá
+                                </button>
+                            </div>
+
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Danh sách lịch sử và đề xuất giá -->
+                <div class="panel">
+                    <h2>Lịch sử và danh sách đề xuất giá</h2>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Mã sản phẩm</th>
+                                <th>Tên sản phẩm</th>
+                                <th>Giá cũ</th>
+                                <th>Giá mới</th>
+                                <th>Hiệu lực từ</th>
+                                <th>Lý do</th>
+                                <th>Người tạo</th>
+                                <th>Người phê duyệt</th>
+                                <th>Trạng thái</th>
+                                <th>Ngày tạo</th>
+                                <th>Thao tác</th>
+                            </tr>
+                            </thead>
+
+                            <tbody>
+                            <tr th:each="item : ${priceList}">
+
+                                <td th:text="${item.maSanPham}"></td>
+
+                                <td th:text="${item.tenSanPham}"></td>
+
+                                <td>
+                                    <span class="num"
+                                          th:text="${#numbers.formatDecimal(item.giaCu,0,'COMMA',0,'POINT')} + ' đ'">
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <b class="num"
+                                       th:text="${#numbers.formatDecimal(item.giaMoi,0,'COMMA',0,'POINT')} + ' đ'">
+                                    </b>
+                                </td>
+
+                                <td th:text="${item.hieuLucTu}"></td>
+
+                                <td th:text="${item.lyDo != null ? item.lyDo : '—'}"></td>
+
+                                <td th:text="${item.nguoiTao}"></td>
+
+                                <td th:text="${item.nguoiPheDuyet}"></td>
+
+                                <td>
+                                    <span class="status"
+                                          th:classappend="' status-' + ${item.trangThai}"
+                                          th:text="${item.trangThai}">
+                                    </span>
+                                </td>
+
+                                <td th:text="${item.taoLuc}"></td>
+
+                                <td>
+                                    <div class="action-group"
+                                         th:if="${item.trangThai == 'CHO_DUYET'}">
+
+                                        <form th:action="@{/chain/prices/{id}/approve(id=${item.maLichSuGia})}"
+                                              method="post"
+                                              onsubmit="return confirm('Bạn có chắc chắn muốn phê duyệt đề xuất này?')">
+
+                                            <button type="submit" class="btn btn-approve">
+                                                Duyệt
+                                            </button>
+                                        </form>
+
+                                        <form th:action="@{/chain/prices/{id}/reject(id=${item.maLichSuGia})}"
+                                              method="post"
+                                              onsubmit="return confirm('Bạn có chắc chắn muốn từ chối đề xuất này?')">
+
+                                            <button type="submit" class="btn btn-reject">
+                                                Từ chối
+                                            </button>
+                                        </form>
+
+                                    </div>
+
+                                    <span th:if="${item.trangThai != 'CHO_DUYET'}">
+                                        —
+                                    </span>
+                                </td>
+
+                            </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="empty"
+                             th:if="${#lists.isEmpty(priceList)}">
+                            Chưa có dữ liệu phù hợp.
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    const hieuLucInput = document.getElementById('hieuLucTu');
+
+    function setMinDateTime() {
+        const now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+
+        hieuLucInput.min = now.toISOString().slice(0, 16);
+    }
+
+    setMinDateTime();
+
+    // Tự động thêm dấu chấm phân cách hàng nghìn
+    const giaMoiInput = document.getElementById('giaMoi');
+
+    giaMoiInput.addEventListener('input', function () {
+        let value = this.value.replace(/\D/g, '').slice(0, 12);
+
+        this.value = value.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    });
+</script>
+</body>
+</html>
