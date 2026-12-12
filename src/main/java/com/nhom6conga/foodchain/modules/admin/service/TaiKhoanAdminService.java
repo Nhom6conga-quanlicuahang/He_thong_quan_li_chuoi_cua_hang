@@ -1,14 +1,17 @@
 package com.nhom6conga.foodchain.modules.admin.service;
 
 import com.nhom6conga.foodchain.modules.admin.entity.TaiKhoan;
+import com.nhom6conga.foodchain.modules.admin.entity.TaiKhoanVaiTro;
 import com.nhom6conga.foodchain.modules.admin.repository.TaiKhoanRepository;
+import com.nhom6conga.foodchain.modules.admin.repository.TaiKhoanVaiTroRepository;
+import com.nhom6conga.foodchain.modules.admin.repository.VaiTroRepository;
+import com.nhom6conga.foodchain.modules.admin.service.NhatKyHoatDongAdminService;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.nhom6conga.foodchain.modules.admin.entity.TaiKhoanVaiTro;
-import com.nhom6conga.foodchain.modules.admin.repository.TaiKhoanVaiTroRepository;
-import com.nhom6conga.foodchain.modules.admin.repository.VaiTroRepository;
+
+import java.util.List;
 
 @Service
 public class TaiKhoanAdminService {
@@ -17,16 +20,19 @@ public class TaiKhoanAdminService {
     private final PasswordEncoder passwordEncoder;
     private final VaiTroRepository vaiTroRepository;
     private final TaiKhoanVaiTroRepository taiKhoanVaiTroRepository;
+    private final NhatKyHoatDongAdminService nhatKyService;
 
     public TaiKhoanAdminService(
             TaiKhoanRepository taiKhoanRepository,
-        PasswordEncoder passwordEncoder,
-        VaiTroRepository vaiTroRepository,
-        TaiKhoanVaiTroRepository taiKhoanVaiTroRepository) {
-    this.taiKhoanRepository = taiKhoanRepository;
-    this.passwordEncoder = passwordEncoder;
-    this.vaiTroRepository = vaiTroRepository;
-    this.taiKhoanVaiTroRepository = taiKhoanVaiTroRepository;
+            PasswordEncoder passwordEncoder,
+            VaiTroRepository vaiTroRepository,
+            TaiKhoanVaiTroRepository taiKhoanVaiTroRepository,
+            NhatKyHoatDongAdminService nhatKyService) {
+        this.taiKhoanRepository = taiKhoanRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.vaiTroRepository = vaiTroRepository;
+        this.taiKhoanVaiTroRepository = taiKhoanVaiTroRepository;
+        this.nhatKyService = nhatKyService;
     }
 
     @Transactional
@@ -64,11 +70,13 @@ public class TaiKhoanAdminService {
     }
 
     @Transactional
-    public void taoTaiKhoan(
+    public Long taoTaiKhoan(
             String tenDangNhap,
             String matKhau,
             Long maNhanVien,
-            Long maKhachHang) {
+            Long maKhachHang,
+            String tenDangNhapAdmin,
+            String diaChiIp) {
 
         if (tenDangNhap == null || tenDangNhap.isBlank()) {
             throw new IllegalArgumentException(
@@ -93,6 +101,28 @@ public class TaiKhoanAdminService {
                     "Chọn đúng một mã nhân viên hoặc mã khách hàng.");
         }
 
+        if (maNhanVien != null) {
+            if (taiKhoanRepository.countNhanVienId(maNhanVien) == 0) {
+                throw new IllegalArgumentException(
+                        "Không tìm thấy nhân viên có mã " + maNhanVien + ".");
+            }
+            if (taiKhoanRepository.existsByMaNhanVien(maNhanVien)) {
+                throw new IllegalArgumentException(
+                        "Nhân viên mã " + maNhanVien + " đã được gắn tài khoản.");
+            }
+        }
+
+        if (maKhachHang != null) {
+            if (taiKhoanRepository.countKhachHangId(maKhachHang) == 0) {
+                throw new IllegalArgumentException(
+                        "Không tìm thấy khách hàng có mã " + maKhachHang + ".");
+            }
+            if (taiKhoanRepository.existsByMaKhachHang(maKhachHang)) {
+                throw new IllegalArgumentException(
+                        "Khách hàng mã " + maKhachHang + " đã được gắn tài khoản.");
+            }
+        }
+
         if (taiKhoanRepository.findByTenDangNhap(tenDangNhap).isPresent()) {
             throw new IllegalArgumentException("Tên đăng nhập đã tồn tại.");
         }
@@ -105,56 +135,161 @@ public class TaiKhoanAdminService {
                 maKhachHang
         );
 
+        TaiKhoan taiKhoanDaLuu = taiKhoanRepository.save(taiKhoan);
+        nhatKyService.ghiNhanHanhDong(
+                tenDangNhapAdmin,
+                "TAO_TAI_KHOAN",
+                "TAI_KHOAN",
+                taiKhoanDaLuu.getMaTaiKhoan(),
+                "{}",
+                diaChiIp);
+        return taiKhoanDaLuu.getMaTaiKhoan();
+    }
+
+    @Transactional
+    public void ganVaiTroVaKichHoat(
+            Long maTaiKhoan,
+            Long maVaiTro,
+            String phamViLoai,
+            Long maPhamVi) {
+
+        TaiKhoan taiKhoan = taiKhoanRepository.findById(maTaiKhoan)
+                .orElseThrow(() ->
+                        new EntityNotFoundException("Không tìm thấy tài khoản"));
+
+        if (!"CHO_KICH_HOAT".equals(taiKhoan.getTrangThai())) {
+            throw new IllegalStateException(
+                    "Chỉ tài khoản đang chờ kích hoạt mới dùng được chức năng này.");
+        }
+
+        var vaiTro = vaiTroRepository.findById(maVaiTro)
+                .orElseThrow(() ->
+                        new EntityNotFoundException("Không tìm thấy vai trò"));
+
+        if (!"HOAT_DONG".equals(vaiTro.getTrangThai())) {
+            throw new IllegalArgumentException("Vai trò này đang ngừng hoạt động.");
+        }
+
+        if (phamViLoai == null || maPhamVi == null
+                || !("TOAN_HE_THONG".equals(phamViLoai)
+                     || "KHU_VUC".equals(phamViLoai)
+                     || "CUA_HANG".equals(phamViLoai))) {
+            throw new IllegalArgumentException("Phạm vi vai trò không hợp lệ.");
+        }
+
+        if (("TOAN_HE_THONG".equals(phamViLoai) && maPhamVi != 0)
+                || (!"TOAN_HE_THONG".equals(phamViLoai) && maPhamVi <= 0)) {
+            throw new IllegalArgumentException("Mã phạm vi không hợp lệ.");
+        }
+
+        boolean daGan = taiKhoanVaiTroRepository
+                .existsByMaTaiKhoanAndMaVaiTroAndPhamViLoaiAndMaPhamVi(
+                        maTaiKhoan, maVaiTro, phamViLoai, maPhamVi);
+
+        if (daGan) {
+            throw new IllegalArgumentException("Vai trò này đã được gán.");
+        }
+
+        taiKhoanVaiTroRepository.save(
+                new TaiKhoanVaiTro(maTaiKhoan, maVaiTro, phamViLoai, maPhamVi));
+
+        taiKhoan.setTrangThai("HOAT_DONG");
         taiKhoanRepository.save(taiKhoan);
     }
+
     @Transactional
-public void ganVaiTroVaKichHoat(
-        Long maTaiKhoan,
-        Long maVaiTro,
-        String phamViLoai,
-        Long maPhamVi) {
+    public void capNhatTenDangNhap(Long maTaiKhoan, String tenDangNhapMoi) {
+        if (tenDangNhapMoi == null || tenDangNhapMoi.isBlank()) {
+            throw new IllegalArgumentException("Tên đăng nhập không được để trống.");
+        }
 
-    TaiKhoan taiKhoan = taiKhoanRepository.findById(maTaiKhoan)
-            .orElseThrow(() ->
-                    new EntityNotFoundException("Không tìm thấy tài khoản"));
+        String tenDangNhap = tenDangNhapMoi.trim();
 
-    if (!"CHO_KICH_HOAT".equals(taiKhoan.getTrangThai())) {
-        throw new IllegalStateException(
-                "Chỉ tài khoản đang chờ kích hoạt mới dùng được chức năng này.");
+        TaiKhoan taiKhoan = taiKhoanRepository.findById(maTaiKhoan)
+                .orElseThrow(() ->
+                        new EntityNotFoundException("Không tìm thấy tài khoản."));
+
+        var taiKhoanTrungTen = taiKhoanRepository.findByTenDangNhap(tenDangNhap);
+        if (taiKhoanTrungTen.isPresent()
+                && !taiKhoanTrungTen.get().getMaTaiKhoan().equals(maTaiKhoan)) {
+            throw new IllegalArgumentException("Tên đăng nhập đã tồn tại.");
+        }
+
+        taiKhoan.setTenDangNhap(tenDangNhap);
+        taiKhoanRepository.save(taiKhoan);
     }
 
-    var vaiTro = vaiTroRepository.findById(maVaiTro)
-            .orElseThrow(() ->
-                    new EntityNotFoundException("Không tìm thấy vai trò"));
+    // ===== Thêm và gỡ vai trò cho tài khoản đã kích hoạt =====
 
-    if (!"HOAT_DONG".equals(vaiTro.getTrangThai())) {
-        throw new IllegalArgumentException("Vai trò này đang ngừng hoạt động.");
+    public List<TaiKhoanVaiTro> layVaiTroCuaTaiKhoan(Long maTaiKhoan) {
+        return taiKhoanVaiTroRepository.findByMaTaiKhoan(maTaiKhoan);
     }
 
-    if (phamViLoai == null || maPhamVi == null
-            || !("TOAN_HE_THONG".equals(phamViLoai)
-                 || "KHU_VUC".equals(phamViLoai)
-                 || "CUA_HANG".equals(phamViLoai))) {
-        throw new IllegalArgumentException("Phạm vi vai trò không hợp lệ.");
+    @Transactional
+    public void themVaiTroChoTaiKhoanDangHoatDong(
+            Long maTaiKhoan,
+            Long maVaiTro,
+            String phamViLoai,
+            Long maPhamVi) {
+
+        TaiKhoan taiKhoan = taiKhoanRepository.findById(maTaiKhoan)
+                .orElseThrow(() ->
+                        new EntityNotFoundException("Không tìm thấy tài khoản"));
+
+        if (!"HOAT_DONG".equals(taiKhoan.getTrangThai())) {
+            throw new IllegalStateException(
+                    "Chỉ thêm vai trò cho tài khoản đang hoạt động.");
+        }
+
+        var vaiTro = vaiTroRepository.findById(maVaiTro)
+                .orElseThrow(() ->
+                        new EntityNotFoundException("Không tìm thấy vai trò"));
+
+        if (!"HOAT_DONG".equals(vaiTro.getTrangThai())) {
+            throw new IllegalArgumentException("Vai trò này đang ngừng hoạt động.");
+        }
+
+        if (phamViLoai == null || maPhamVi == null
+                || !("TOAN_HE_THONG".equals(phamViLoai)
+                     || "KHU_VUC".equals(phamViLoai)
+                     || "CUA_HANG".equals(phamViLoai))) {
+            throw new IllegalArgumentException("Phạm vi vai trò không hợp lệ.");
+        }
+
+        if (("TOAN_HE_THONG".equals(phamViLoai) && maPhamVi != 0)
+                || (!"TOAN_HE_THONG".equals(phamViLoai) && maPhamVi <= 0)) {
+            throw new IllegalArgumentException("Mã phạm vi không hợp lệ.");
+        }
+
+        boolean daGan = taiKhoanVaiTroRepository
+                .existsByMaTaiKhoanAndMaVaiTroAndPhamViLoaiAndMaPhamVi(
+                        maTaiKhoan, maVaiTro, phamViLoai, maPhamVi);
+
+        if (daGan) {
+            throw new IllegalArgumentException("Vai trò này đã được gán.");
+        }
+
+        taiKhoanVaiTroRepository.save(
+                new TaiKhoanVaiTro(maTaiKhoan, maVaiTro, phamViLoai, maPhamVi));
     }
 
-    if (("TOAN_HE_THONG".equals(phamViLoai) && maPhamVi != 0)
-            || (!"TOAN_HE_THONG".equals(phamViLoai) && maPhamVi <= 0)) {
-        throw new IllegalArgumentException("Mã phạm vi không hợp lệ.");
-    }
+    @Transactional
+    public void goVaiTro(Long maTaiKhoan, Long maGanVaiTro) {
+        TaiKhoanVaiTro tkvt = taiKhoanVaiTroRepository.findById(maGanVaiTro)
+                .orElseThrow(() ->
+                        new EntityNotFoundException("Không tìm thấy vai trò đã gán"));
 
-    boolean daGan = taiKhoanVaiTroRepository
-            .existsByMaTaiKhoanAndMaVaiTroAndPhamViLoaiAndMaPhamVi(
-                    maTaiKhoan, maVaiTro, phamViLoai, maPhamVi);
+        if (!tkvt.getMaTaiKhoan().equals(maTaiKhoan)) {
+            throw new IllegalArgumentException(
+                    "Vai trò này không thuộc tài khoản đã chọn.");
+        }
 
-    if (daGan) {
-        throw new IllegalArgumentException("Vai trò này đã được gán.");
-    }
+        int soVaiTro = taiKhoanVaiTroRepository.findByMaTaiKhoan(maTaiKhoan).size();
+        if (soVaiTro <= 1) {
+            throw new IllegalStateException(
+                    "Tài khoản phải còn ít nhất một vai trò. Nếu không cần, hãy khóa tài khoản.");
+        }
 
-    taiKhoanVaiTroRepository.save(
-            new TaiKhoanVaiTro(maTaiKhoan, maVaiTro, phamViLoai, maPhamVi));
-
-    taiKhoan.setTrangThai("HOAT_DONG");
-    taiKhoanRepository.save(taiKhoan);
+        taiKhoanVaiTroRepository.delete(tkvt);
     }
 }

@@ -2,12 +2,43 @@
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Gán vai trò | FoodChain</title>
+    <title>Vai trò tài khoản | FoodChain</title>
 </head>
 <body>
-    <h1>Gán vai trò cho tài khoản</h1>
-    <p>Tài khoản: <strong th:text="${account.tenDangNhap}"></strong></p>
+    <h1>Vai trò của tài khoản</h1>
+    <p>Tài khoản: <strong th:text="${account.tenDangNhap}"></strong>
+       (<span th:text="${account.trangThai}"></span>)</p>
 
+    <p th:if="${successMessage}" th:text="${successMessage}"></p>
+    <p th:if="${errorMessage}" th:text="${errorMessage}" style="color: red;"></p>
+
+    <h2>Vai trò đang có</h2>
+    <table border="1" th:unless="${#lists.isEmpty(vaiTroDaGan)}">
+        <thead>
+            <tr>
+                <th>Mã vai trò</th>
+                <th>Phạm vi</th>
+                <th>Mã phạm vi</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="gan : ${vaiTroDaGan}">
+                <td th:text="${gan.maVaiTro}"></td>
+                <td th:text="${gan.phamViLoai}"></td>
+                <td th:text="${gan.maPhamVi}"></td>
+                <td>
+                    <form th:action="@{/admin/accounts/{id}/role/{gid}/delete(id=${account.maTaiKhoan}, gid=${gan.maGanVaiTro})}"
+                          method="post" style="display:inline;">
+                        <button type="submit">Gỡ</button>
+                    </form>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <p th:if="${#lists.isEmpty(vaiTroDaGan)}">Tài khoản chưa có vai trò nào.</p>
+
+    <h2>Thêm vai trò</h2>
     <form th:action="@{/admin/accounts/{id}/role(id=${account.maTaiKhoan})}"
           method="post">
         <label for="maVaiTro">Vai trò</label>
@@ -29,9 +60,9 @@
         <label for="maPhamVi">Mã phạm vi</label>
         <input id="maPhamVi" name="maPhamVi" type="number"
                min="0" step="1" value="0" required>
-        <p>Toàn hệ thống dùng mã phạm vi 0; khu vực/cửa hàng dùng mã tương ứng.</p>
+        <p>Toàn hệ thống dùng mã 0; khu vực và cửa hàng dùng mã tương ứng.</p>
 
-        <button type="submit">Gán vai trò và kích hoạt</button>
+        <button type="submit">Thêm vai trò</button>
     </form>
 
     <p><a th:href="@{/admin/accounts}">Quay lại danh sách</a></p>

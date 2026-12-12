@@ -10,6 +10,17 @@ import java.util.Optional;
 
 public interface TaiKhoanRepository extends JpaRepository<TaiKhoan, Long> {
     Optional<TaiKhoan> findByTenDangNhap(String tenDangNhap);
+
+    boolean existsByMaNhanVien(Long maNhanVien);
+
+    boolean existsByMaKhachHang(Long maKhachHang);
+
+    @Query(value = "SELECT COUNT(*) FROM nhan_vien WHERE ma_nhan_vien = :maNhanVien", nativeQuery = true)
+    long countNhanVienId(@Param("maNhanVien") Long maNhanVien);
+
+    @Query(value = "SELECT COUNT(*) FROM khach_hang WHERE ma_khach_hang = :maKhachHang", nativeQuery = true)
+    long countKhachHangId(@Param("maKhachHang") Long maKhachHang);
+
     @Query(value = """
     SELECT DISTINCT CONCAT('ROLE_', vt.ma_vai_tro_code)
     FROM tai_khoan_vai_tro tv

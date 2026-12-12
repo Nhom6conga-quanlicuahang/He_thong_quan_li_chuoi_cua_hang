@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sửa danh mục | FoodChain</title>
+    <link rel="stylesheet" th:href="@{/css/foodchain.css}">
+    <script th:src="@{/js/foodchain.js}" defer></script>
+</head>
+<body>
+<div class="fc-shell">
+    <aside th:replace="~{layout/sidebar :: sidebar}"></aside>
+
+    <div class="fc-main-column">
+        <header th:replace="~{layout/header :: header}"></header>
+
+        <main class="fc-content">
+            <section class="fc-card">
+                <h1>Sửa danh mục sản phẩm</h1>
+
+                <p class="fc-alert fc-alert-error"
+                   th:if="${errorMessage}"
+                   th:text="${errorMessage}"></p>
+
+                <form class="fc-form"
+                      th:action="@{/admin/categories/{id}/edit(id=${danhMuc.maDanhMuc})}"
+                      method="post">
+                    <label for="maCode">Mã danh mục
+                        <input id="maCode" name="maCode" maxlength="30"
+                               th:value="${danhMuc.maDanhMucCode}" required>
+                    </label>
+
+                    <label for="tenDanhMuc">Tên danh mục
+                        <input id="tenDanhMuc" name="tenDanhMuc" maxlength="120"
+                               th:value="${danhMuc.tenDanhMuc}" required>
+                    </label>
+
+                    <label for="moTa">Mô tả
+                        <input id="moTa" name="moTa" maxlength="500"
+                               th:value="${danhMuc.moTa}">
+                    </label>
+
+                    <label for="maDanhMucCha">Danh mục cha
+                        <select id="maDanhMucCha" name="maDanhMucCha">
+                            <option value=""
+                                    th:selected="${danhMuc.maDanhMucCha == null}">
+                                Danh mục gốc
+                            </option>
+                            <option th:each="parent : ${danhMucs}"
+                                    th:if="${parent.maDanhMuc != danhMuc.maDanhMuc}"
+                                    th:value="${parent.maDanhMuc}"
+                                    th:text="${parent.tenDanhMuc}"
+                                    th:selected="${parent.maDanhMuc == danhMuc.maDanhMucCha}">
+                            </option>
+                        </select>
+                    </label>
+
+                    <button class="fc-button" type="submit">Lưu thay đổi</button>
+                    <a th:href="@{/admin/categories}">Hủy</a>
+                </form>
+            </section>
+        </main>
+
+        <footer th:replace="~{layout/footer :: footer}"></footer>
+    </div>
+</div>
+</body>
+</html>

@@ -9,7 +9,7 @@ SET time_zone = '+07:00';
 -- =====================================================
 
 -- 1. CHUONG_TRINH_KHUYEN_MAI
-INSERT INTO CHUONG_TRINH_KHUYEN_MAI (
+INSERT INTO chuong_trinh_khuyen_mai (
     ma_khuyen_mai,
     ma_khuyen_mai_code,
     ten_khuyen_mai,
@@ -78,7 +78,7 @@ INSERT INTO CHUONG_TRINH_KHUYEN_MAI (
 
 
 -- 2. KM_SAN_PHAM
-INSERT INTO KM_SAN_PHAM (
+INSERT INTO km_san_pham (
     ma_khuyen_mai,
     ma_san_pham
 ) VALUES
@@ -121,7 +121,7 @@ INSERT INTO KM_SAN_PHAM (
 
 
 -- 3. CAU_HINH_TICH_DIEM
-INSERT INTO CAU_HINH_TICH_DIEM (
+INSERT INTO cau_hinh_tich_diem (
     ma_cau_hinh,
     ty_le_tich_diem,
     gia_tri_mot_diem,
@@ -152,7 +152,7 @@ INSERT INTO CAU_HINH_TICH_DIEM (
 
 
 -- 4. HANG_THANH_VIEN
-INSERT INTO HANG_THANH_VIEN (
+INSERT INTO hang_thanh_vien (
     ma_hang,
     ma_hang_code,
     ten_hang,
@@ -197,7 +197,7 @@ INSERT INTO HANG_THANH_VIEN (
 
 
 -- 5. LICH_SU_HANG_KHACH
-INSERT INTO LICH_SU_HANG_KHACH (
+INSERT INTO lich_su_hang_khach (
     ma_khach_hang,
     ma_hang,
     tu_ngay,

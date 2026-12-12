@@ -3,7 +3,7 @@ USE foodchain;
 SET NAMES utf8mb4;
 SET time_zone = '+07:00';
 
-INSERT INTO DON_VI_TINH (
+INSERT INTO don_vi_tinh (
     ma_don_vi, ma_don_vi_code, ten_don_vi, mo_ta, trang_thai
 ) VALUES
 (1, 'KG', 'Kilogram', 'Đơn vị tính theo kilogram', 'SU_DUNG'),
@@ -13,7 +13,7 @@ INSERT INTO DON_VI_TINH (
 (5, 'LON', 'Lon', 'Đơn vị tính theo lon', 'SU_DUNG'),
 (6, 'TUI', 'Túi', 'Đơn vị tính theo túi', 'SU_DUNG');
 
-INSERT INTO DANH_MUC_SAN_PHAM (
+INSERT INTO danh_muc_san_pham (
     ma_danh_muc, ma_danh_muc_cha,
     ma_danh_muc_code, ten_danh_muc, mo_ta, trang_thai
 ) VALUES
@@ -28,7 +28,7 @@ INSERT INTO DANH_MUC_SAN_PHAM (
 (9, NULL, 'DM009', 'Bánh kẹo', 'Các loại bánh và kẹo đóng gói', 'HOAT_DONG'),
 (10, NULL, 'DM010', 'Đồ hộp', 'Thực phẩm đóng hộp và đóng gói sẵn', 'HOAT_DONG');
 
-INSERT INTO NHA_CUNG_CAP (
+INSERT INTO nha_cung_cap (
     ma_nha_cung_cap, ma_ncc_code, ten_nha_cung_cap,
     ma_so_thue, nguoi_lien_he, so_dien_thoai,
     email, dia_chi, so_tai_khoan, ten_ngan_hang, trang_thai
@@ -58,7 +58,7 @@ INSERT INTO NHA_CUNG_CAP (
  'anphu@ncc.vn', 'Liên Chiểu, Đà Nẵng',
  '123456789005', 'MB Bank', 'DANG_HOP_TAC');
 
- INSERT INTO SAN_PHAM (
+ INSERT INTO san_pham (
     ma_san_pham, ma_danh_muc, ma_don_vi,
     ma_san_pham_code, ma_vach, ten_san_pham,
     mo_ta, gia_ban, quan_ly_lo,
@@ -105,7 +105,7 @@ INSERT INTO NHA_CUNG_CAP (
 (20, 10, 5, 'SP020', '8938501000020', 'Cá hộp sốt cà',
  'Cá hộp sốt cà chua', 28000, 1, 1, 10, 'DANG_KINH_DOANH');
 
- INSERT INTO SAN_PHAM_NHA_CUNG_CAP (
+ INSERT INTO san_pham_nha_cung_cap (
     ma_san_pham, ma_nha_cung_cap,
     ma_san_pham_ncc, gia_nhap_tham_khao,
     thoi_gian_giao_du_kien

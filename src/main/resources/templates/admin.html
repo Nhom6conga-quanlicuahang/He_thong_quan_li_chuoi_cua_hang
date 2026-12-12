@@ -4,158 +4,59 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Quản trị | FoodChain</title>
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            color: #24332b;
-            background: #f3f7f4;
-        }
-
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 18px 32px;
-            color: white;
-            background: #176b45;
-        }
-
-        header h1 {
-            margin: 0;
-            font-size: 22px;
-        }
-
-        .user-info {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            font-size: 14px;
-        }
-
-        .logout-button {
-            padding: 8px 14px;
-            color: #176b45;
-            background: white;
-            border: 0;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: bold;
-        }
-
-        .logout-button:hover {
-            background: #e8f3ec;
-        }
-
-        main {
-            max-width: 1100px;
-            margin: 36px auto;
-            padding: 0 20px;
-        }
-
-        h2 {
-            margin-bottom: 8px;
-        }
-
-        .intro {
-            margin-top: 0;
-            color: #64746a;
-        }
-
-        .cards {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 18px;
-            margin-top: 28px;
-        }
-
-        .card {
-            padding: 22px;
-            background: white;
-            border: 1px solid #e0e9e2;
-            border-radius: 12px;
-            box-shadow: 0 3px 12px rgb(20 60 40 / 6%);
-        }
-
-        .card h3 {
-            margin: 0 0 10px;
-            color: #176b45;
-        }
-
-        .card p {
-            min-height: 40px;
-            margin: 0 0 16px;
-            color: #64746a;
-            line-height: 1.5;
-        }
-
-        .status {
-            display: inline-block;
-            padding: 6px 10px;
-            color: #755b12;
-            background: #fff4ce;
-            border-radius: 20px;
-            font-size: 12px;
-        }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/foodchain.css}">
+    <script th:src="@{/js/foodchain.js}" defer></script>
 </head>
-
 <body>
-<header>
-    <h1>FoodChain Admin</h1>
+<div class="fc-shell">
+    <aside th:replace="~{layout/sidebar :: sidebar}"></aside>
+    <div class="fc-main-column">
+        <header th:replace="~{layout/header :: header}"></header>
+        <main class="fc-content">
+            <h1>Bảng điều khiển</h1>
+            <p>Quản lý tài khoản và cấu hình hệ thống FoodChain.</p>
 
-    <div class="user-info">
-        <span>
-            Đang đăng nhập:
-            <strong th:text="${username}">admin</strong>
-        </span>
-
-        <form th:action="@{/logout}" method="post">
-            <button class="logout-button" type="submit">Đăng xuất</button>
-        </form>
+            <section class="fc-card-grid">
+                <article class="fc-card">
+                    <h2>Tài khoản</h2>
+                    <p>Tạo tài khoản, gán vai trò, khóa hoặc mở khóa và đặt lại mật khẩu.</p>
+                    <a th:href="@{/admin/accounts}">Quản lý tài khoản</a>
+                </article>
+                <article class="fc-card">
+                    <h2>Vai trò và quyền</h2>
+                    <p>Xem các vai trò và chỉnh sửa quyền được cấp.</p>
+                    <a th:href="@{/admin/roles}">Quản lý vai trò</a>
+                </article>
+                <article class="fc-card">
+                    <h2>Chuỗi và cửa hàng</h2>
+                    <p>Cấu hình thông tin chuỗi, khu vực và cửa hàng.</p>
+                    <a th:href="@{/admin/chain}">Cấu hình thông tin chuỗi</a>
+                    <br>
+                    <a th:href="@{/admin/areas}">Quản lý khu vực</a>
+                    <br>
+                    <a th:href="@{/admin/stores}">Quản lý cửa hàng</a>
+                </article>
+                <article class="fc-card">
+                    <h2>Danh mục và đơn vị</h2>
+                    <p>Quản lý danh mục sản phẩm và đơn vị tính.</p>
+                    <a th:href="@{/admin/categories}">Quản lý danh mục sản phẩm</a>
+                         <br>
+                     <a th:href="@{/admin/units}">Quản lý đơn vị tính</a>
+                </article>
+                <article class="fc-card">
+                    <h2>Nhật ký hoạt động</h2>
+                    <p>Theo dõi các thao tác trong hệ thống.</p>
+                    <a th:href="@{/admin/activity-logs}">Xem nhật ký hoạt động</a>
+                </article>
+                <article class="fc-card">
+                    <h2>Sao lưu dữ liệu</h2>
+                    <p>Hướng dẫn sao lưu và phục hồi cơ sở dữ liệu.</p>
+                    <a th:href="@{/admin/backups}">Xem lịch sử sao lưu</a>
+                </article>
+            </section>
+        </main>
+        <footer th:replace="~{layout/footer :: footer}"></footer>
     </div>
-</header>
-
-<main>
-    <h2>Bảng điều khiển</h2>
-    <p class="intro">Quản lý tài khoản và cấu hình hệ thống FoodChain.</p>
-
-    <section class="cards">
-        <article class="card">
-            <h3>Tài khoản</h3>
-            <p>Tạo, cập nhật, khóa và mở khóa tài khoản.</p>
-            <a th:href="@{/admin/accounts}">Quản lý tài khoản</a>
-        </article>
-
-        <article class="card">
-            <h3>Vai trò và quyền</h3>
-            <p>Quản lý vai trò và quyền truy cập của người dùng.</p>
-            <span class="status">Đang xây dựng</span>
-        </article>
-
-        <article class="card">
-            <h3>Cửa hàng</h3>
-            <p>Cấu hình chuỗi, khu vực và cửa hàng.</p>
-            <span class="status">Đang xây dựng</span>
-        </article>
-
-        <article class="card">
-            <h3>Danh mục sản phẩm</h3>
-            <p>Quản lý danh mục và đơn vị tính.</p>
-            <span class="status">Đang xây dựng</span>
-        </article>
-
-        <article class="card">
-            <h3>Nhật ký hoạt động</h3>
-            <p>Theo dõi các thao tác trong hệ thống.</p>
-            <span class="status">Đang xây dựng</span>
-        </article>
-    </section>
-</main>
+</div>
 </body>
 </html>

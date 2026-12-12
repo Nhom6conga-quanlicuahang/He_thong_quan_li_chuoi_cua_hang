@@ -6,7 +6,7 @@ SET time_zone = '+07:00';
 -- =========================================
 -- 1. VAI TRO
 -- =========================================
-INSERT INTO VAI_TRO (
+INSERT INTO vai_tro (
     ma_vai_tro, ma_vai_tro_code, ten_vai_tro,
     mo_ta, he_thong, trang_thai
 ) VALUES
@@ -20,9 +20,9 @@ INSERT INTO VAI_TRO (
 (8, 'CUSTOMER', 'Khách hàng', 'Tài khoản dành cho khách hàng', 0, 'HOAT_DONG');
 
 -- =========================================
--- 2. QUYEN
+-- 2. quyen
 -- =========================================
-INSERT INTO QUYEN (
+INSERT INTO quyen (
     ma_quyen, ma_quyen_code, ten_quyen, nhom_quyen, mo_ta
 ) VALUES
 (1, 'USER_VIEW', 'Xem tài khoản', 'ADMIN', 'Xem danh sách tài khoản'),
@@ -39,9 +39,9 @@ INSERT INTO QUYEN (
 (12, 'SYSTEM_BACKUP', 'Sao lưu dữ liệu', 'SYSTEM', 'Sao lưu và phục hồi dữ liệu');
 
 -- =========================================
--- 3. GAN QUYEN CHO VAI TRO
+-- 3. GAN quyen CHO VAI TRO
 -- =========================================
-INSERT INTO VAI_TRO_QUYEN (ma_vai_tro, ma_quyen) VALUES
+INSERT INTO vai_tro_quyen (ma_vai_tro, ma_quyen) VALUES
 -- Quan tri he thong
 (1,1),(1,2),(1,3),(1,4),(1,5),(1,6),
 (1,7),(1,8),(1,9),(1,10),(1,11),(1,12),
@@ -71,7 +71,7 @@ INSERT INTO VAI_TRO_QUYEN (ma_vai_tro, ma_quyen) VALUES
 -- =========================================
 -- 4. NHAN VIEN
 -- =========================================
-INSERT INTO NHAN_VIEN (
+INSERT INTO nhan_vien (
     ma_nhan_vien, ma_cua_hang, ma_nhan_vien_code,
     ho_ten, ngay_sinh, gioi_tinh, so_dien_thoai,
     email, dia_chi, ngay_vao_lam, trang_thai
@@ -118,7 +118,7 @@ INSERT INTO NHAN_VIEN (
 -- =========================================
 -- 5. KHACH HANG
 -- =========================================
-INSERT INTO KHACH_HANG (
+INSERT INTO khach_hang (
     ma_khach_hang, ma_khach_hang_code, ho_ten,
     so_dien_thoai, email, ngay_sinh, gioi_tinh,
     dia_chi, ngay_dang_ky, trang_thai
@@ -151,7 +151,7 @@ INSERT INTO KHACH_HANG (
 -- 6. TAI KHOAN
 -- =========================================
 -- Mat khau demo 123456 duoc ma hoa bang BCrypt cho tat ca tai khoan mau.
-INSERT INTO TAI_KHOAN (
+INSERT INTO tai_khoan (
     ma_tai_khoan, ten_dang_nhap, mat_khau_hash,
     ma_nhan_vien, ma_khach_hang, trang_thai,
     doi_mat_khau_lan_dau, tao_luc, cap_nhat_luc
@@ -179,7 +179,7 @@ INSERT INTO TAI_KHOAN (
 -- =========================================
 -- 7. GAN VAI TRO CHO TAI KHOAN
 -- =========================================
-INSERT INTO TAI_KHOAN_VAI_TRO (
+INSERT INTO tai_khoan_vai_tro (
     ma_gan_vai_tro, ma_tai_khoan, ma_vai_tro,
     pham_vi_loai, ma_pham_vi
 ) VALUES

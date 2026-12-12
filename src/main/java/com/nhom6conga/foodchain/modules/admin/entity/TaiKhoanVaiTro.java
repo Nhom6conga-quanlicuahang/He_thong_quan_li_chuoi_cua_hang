@@ -45,4 +45,20 @@ public class TaiKhoanVaiTro {
     public Long getMaGanVaiTro() {
         return maGanVaiTro;
     }
+
+    public Long getMaTaiKhoan() {
+        return maTaiKhoan;
+    }
+
+    public Long getMaVaiTro() {
+        return maVaiTro;
+    }
+
+    public String getPhamViLoai() {
+        return phamViLoai;
+    }
+
+    public Long getMaPhamVi() {
+        return maPhamVi;
+    }
 }
