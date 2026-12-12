@@ -2,7 +2,7 @@ package com.nhom6conga.foodchain.modules.director.service;
 
 import com.nhom6conga.foodchain.modules.director.dto.StoreMonitoringDTO;
 import com.nhom6conga.foodchain.modules.director.dto.StoreMonitoringDetailDTO;
-import com.nhom6conga.foodchain.modules.director.entity.CuaHang;
+import com.nhom6conga.foodchain.modules.store.entity.CuaHang;
 import com.nhom6conga.foodchain.modules.director.repository.DirectorMonitoringRepository;
 import org.springframework.stereotype.Service;
 

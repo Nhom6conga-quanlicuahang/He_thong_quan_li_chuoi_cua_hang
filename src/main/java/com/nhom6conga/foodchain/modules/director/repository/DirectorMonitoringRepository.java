@@ -1,7 +1,7 @@
 
 package com.nhom6conga.foodchain.modules.director.repository;
 
-import com.nhom6conga.foodchain.modules.director.entity.CuaHang;
+import com.nhom6conga.foodchain.modules.store.entity.CuaHang;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;

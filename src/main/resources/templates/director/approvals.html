@@ -302,15 +302,15 @@
         .approval-stats {
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 14px;
-            margin-bottom: 20px;
+            gap: 16px;
+            margin-bottom: 18px;
         }
 
         .stat-card {
             background: var(--a-card);
             border: 1px solid var(--a-line);
-            border-radius: 10px;
-            padding: 18px;
+            border-radius: var(--a-radius);
+            padding: 18px 20px;
             display: flex;
             flex-direction: column;
             gap: 6px;
@@ -318,19 +318,22 @@
 
         .stat-label {
             color: var(--a-muted);
-            font-size: 13px;
+            font-size: 14px;
         }
 
         .stat-card strong {
-            font-size: 26px;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            line-height: 1.15;
         }
 
         .stat-card small {
-            color: var(--a-faint);
-            font-size: 12px;
+            color: var(--a-muted);
+            font-size: 13px;
         }
 
-        .pending-card strong { color: #b7791f; }
+        .pending-card strong { color: #8a5a00; }
         .approved-card strong { color: #16703f; }
         .rejected-card strong { color: #b0400f; }
         .total-card strong { color: var(--a-primary); }
@@ -342,16 +345,17 @@
         }
         /* Nút xem chi tiết */
 .approval-container .btn-detail {
-    background: #edf4fb;
-    color: #155a91;
-    border: 1px solid #c7dced;
+    background: var(--a-card);
+    color: var(--a-primary);
+    border: 1px solid var(--a-line);
     padding: 7px 12px;
     font-size: 13px;
     white-space: nowrap;
 }
 
 .approval-container .btn-detail:hover {
-    background: #dcebf8;
+    background: #eef3f9;
+    border-color: var(--a-primary);
 }
 
 /* Khung chi tiết */
@@ -363,7 +367,7 @@
 .approval-detail {
     border: 1px solid var(--a-line);
     border-radius: 10px;
-    background: #fff;
+    background: var(--a-card);
     padding: 20px;
 }
 
@@ -382,7 +386,7 @@
 
 .detail-close {
     background: #fff;
-    color: #5b6575;
+    color: var(--a-muted);
     border: 1px solid var(--a-line);
     padding: 6px 12px;
 }
@@ -455,9 +459,10 @@
 }
 
 .detail-items th {
-    background: #f1f5f9;
+    background: transparent;
     color: var(--a-muted);
     font-weight: 600;
+    border-bottom: 1px solid var(--a-line);
 }
 
 .detail-items tbody tr:last-child td {
@@ -512,7 +517,7 @@
 .modal-overlay {
     position: absolute;
     inset: 0;
-    background: rgba(15, 23, 42, 0.55);
+    background: rgba(21, 28, 40, 0.5);
 }
 
 .modal-content {
@@ -522,9 +527,9 @@
     width: 100%;
     max-width: 900px;
     max-height: calc(100vh - 40px);
-    background: #fff;
-    border-radius: 14px;
-    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+    background: var(--a-card);
+    border-radius: 12px;
+    box-shadow: 0 12px 40px rgba(21, 28, 40, 0.18);
     overflow: hidden;
     animation: modalAppear 0.2s ease;
 }
@@ -547,19 +552,20 @@
     justify-content: space-between;
     padding: 18px 24px;
     border-bottom: 1px solid var(--a-line);
-    background: #fff;
+    background: var(--a-card);
 }
 
 .modal-header h3 {
     margin: 0;
-    font-size: 19px;
+    font-size: 18px;
+    font-weight: 700;
 }
 
 .approval-container .modal-close {
     padding: 4px 12px;
     border: none;
     background: transparent;
-    color: #64748b;
+    color: var(--a-muted);
     font-size: 26px;
 }
 
@@ -578,7 +584,7 @@
     gap: 10px;
     padding: 16px 24px;
     border-top: 1px solid var(--a-line);
-    background: #fff;
+    background: var(--a-card);
 }
 
 .modal-footer:empty {
@@ -596,7 +602,7 @@
 }
 
 .modal-footer .btn-reject {
-    background: white;
+    background: var(--a-card);
     color: var(--a-bad);
     border-color: var(--a-bad);
 }
@@ -651,6 +657,14 @@ body.modal-open {
     color: var(--a-muted);
     font-size: 13px;
 }
+    
+
+.approval-container .filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
     </style>
 </head>
 
