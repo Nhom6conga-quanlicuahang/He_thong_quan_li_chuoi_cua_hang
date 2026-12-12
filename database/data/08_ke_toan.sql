@@ -3,7 +3,7 @@ USE foodchain;
 SET NAMES utf8mb4;
 SET time_zone = '+07:00';
 
-INSERT INTO PHIEU_THU (
+INSERT INTO phieu_thu (
     so_phieu_thu,
     ma_cua_hang,
     ma_hoa_don,
@@ -20,18 +20,18 @@ SELECT
     hd.tong_thanh_toan,
     hd.ngay_lap,
     CONCAT('Thu tiền hóa đơn ', hd.ma_hoa_don_code)
-FROM HOA_DON hd
-JOIN TAI_KHOAN tk
+FROM hoa_don hd
+JOIN tai_khoan tk
     ON tk.ma_nhan_vien = hd.ma_nhan_vien
 WHERE hd.trang_thai NOT IN ('CHO_THANH_TOAN', 'DA_HUY')
   AND hd.tong_thanh_toan > 0
   AND NOT EXISTS (
       SELECT 1
-      FROM PHIEU_THU pt
+      FROM phieu_thu pt
       WHERE pt.ma_hoa_don = hd.ma_hoa_don
   );
 
-  INSERT INTO PHIEU_CHI (
+  INSERT INTO phieu_chi (
     so_phieu_chi,
     ma_cua_hang,
     ma_nguoi_lap,
@@ -88,7 +88,7 @@ VALUES
  1400000, 'CHUYEN_KHOAN', '2026-12-04 15:00:00',
  'Chi phí điện nước tháng 12/2026', 'CHO_DUYET');
 
- INSERT INTO DE_NGHI_CHI_PHI (
+ INSERT INTO de_nghi_chi_phi (
     ma_cua_hang,
     ma_nguoi_de_nghi,
     ma_ke_toan_kiem_tra,
@@ -149,7 +149,7 @@ VALUES
  'TU_CHOI',
  '2026-12-05 09:00:00');
 
- INSERT INTO KE_HOACH_DOANH_THU (
+ INSERT INTO ke_hoach_doanh_thu (
     ma_khu_vuc,
     ma_cua_hang,
     cap_ke_hoach,
@@ -176,7 +176,7 @@ VALUES (
     'DA_DUYET'
 );
 
-INSERT INTO KE_HOACH_DOANH_THU (
+INSERT INTO ke_hoach_doanh_thu (
     ma_khu_vuc,
     ma_cua_hang,
     cap_ke_hoach,
@@ -208,14 +208,14 @@ FROM (
     UNION ALL
     SELECT 3, 2400000000
 ) ds
-JOIN KHU_VUC kv
+JOIN khu_vuc kv
     ON kv.ma_khu_vuc = ds.ma_khu_vuc
-JOIN KE_HOACH_DOANH_THU cha
+JOIN ke_hoach_doanh_thu cha
     ON cha.cap_ke_hoach = 'TOAN_CHUOI'
    AND cha.chu_ky = 'NAM'
    AND cha.nam = 2027;
 
-   INSERT INTO KE_HOACH_DOANH_THU (
+   INSERT INTO ke_hoach_doanh_thu (
     ma_khu_vuc,
     ma_cua_hang,
     cap_ke_hoach,
@@ -253,9 +253,9 @@ FROM (
     UNION ALL
     SELECT 'CH005', 1100000000, 8
 ) ds
-JOIN CUA_HANG ch
+JOIN cua_hang ch
     ON ch.ma_cua_hang_code = ds.ma_cua_hang_code
-JOIN KE_HOACH_DOANH_THU cha
+JOIN ke_hoach_doanh_thu cha
     ON cha.ma_khu_vuc = ch.ma_khu_vuc
    AND cha.cap_ke_hoach = 'KHU_VUC'
    AND cha.chu_ky = 'NAM'

@@ -6,7 +6,7 @@ SET time_zone = '+07:00';
 -- =========================================
 -- 1. CHUOI CUA HANG
 -- =========================================
-INSERT INTO CHUOI_CUA_HANG (
+INSERT INTO chuoi_cua_hang (
     ma_chuoi, ten_chuoi, ma_so_thue, dia_chi,
     so_dien_thoai, email, trang_thai
 ) VALUES (
@@ -22,7 +22,7 @@ INSERT INTO CHUOI_CUA_HANG (
 -- =========================================
 -- 2. KHU VUC
 -- =========================================
-INSERT INTO KHU_VUC (
+INSERT INTO khu_vuc (
     ma_khu_vuc, ma_chuoi, ten_khu_vuc, mo_ta, trang_thai
 ) VALUES
 (1, 1, 'Khu vực Trung tâm', 'Quản lý các cửa hàng khu vực Hải Châu và Thanh Khê', 'HOAT_DONG'),
@@ -32,7 +32,7 @@ INSERT INTO KHU_VUC (
 -- =========================================
 -- 3. CUA HANG
 -- =========================================
-INSERT INTO CUA_HANG (
+INSERT INTO cua_hang (
     ma_cua_hang, ma_khu_vuc, ma_cua_hang_cha,
     ma_cua_hang_code, ten_cua_hang, dia_chi,
     so_dien_thoai, email, ngay_khai_truong, trang_thai
@@ -76,7 +76,7 @@ INSERT INTO CUA_HANG (
 -- =========================================
 -- 4. KHO
 -- =========================================
-INSERT INTO KHO (
+INSERT INTO kho (
     ma_kho, ma_cua_hang, ma_kho_code,
     ten_kho, dia_chi, trang_thai
 ) VALUES
