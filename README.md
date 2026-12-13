@@ -133,7 +133,7 @@ Thư mục phụ trách: modules/accounting/.
 
 4. Cấu trúc thư mục dự án
 Cấu trúc dưới đây được tổ chức theo kiến trúc MVC kết hợp Service và Repository. Tên thành viên được ghi ngay cạnh thư mục để xác định người chịu trách nhiệm chính.
-
+```text
 FOOD-CHAIN-MANAGEMENT/
 │
 ├── src/
@@ -268,7 +268,7 @@ FOOD-CHAIN-MANAGEMENT/
 ├── pom.xml
 └── README.md
 Lưu ý về cấu trúc:
-
+```
 Cây thư mục trên là cấu trúc đề xuất để nhóm thống nhất khi bắt đầu code.
 Mỗi thành viên chịu trách nhiệm các file trong module được giao.
 Các thư mục entity/, repository/ của từng module chỉ tạo khi thực sự cần; không tạo Entity trùng cho cùng một bảng dữ liệu.
