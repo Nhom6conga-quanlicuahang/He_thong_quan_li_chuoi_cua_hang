@@ -6,6 +6,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 
 @Controller
 public class HomeController {
@@ -25,7 +26,7 @@ public class HomeController {
         return "admin";
     }
 
-    @GetMapping("/403")
+    @RequestMapping("/403")
     public String accessDenied(Authentication authentication, Model model) {
         model.addAttribute("username", authentication != null ? authentication.getName() : null);
         return "error/403";
