@@ -277,6 +277,21 @@ Mỗi thành viên chịu trách nhiệm các file trong module được giao.
 Các thư mục entity/, repository/ của từng module chỉ tạo khi thực sự cần; không tạo Entity trùng cho cùng một bảng dữ liệu.
 Các thành viên phải thống nhất cách dùng Entity và Repository dùng chung trước khi triển khai.
 Các tên bảng, thuộc tính và quan hệ trong Database phải căn cứ vào thiết kế dữ liệu của báo cáo, không tự ý đặt thêm tùy tiện.
+
+4.1. Bảng phân quyền 9 vai trò chuẩn
+
+| STT | Module | Mã vai trò | URL prefix | Phạm vi hoạt động |
+|---|---|---|---|---|
+| 1 | Admin | `SUPER_ADMIN` | `/admin/**` | Toàn hệ thống (`TOAN_HE_THONG`) |
+| 2 | Giám đốc | `DIRECTOR` | `/director/**` | Toàn hệ thống (`TOAN_HE_THONG`) |
+| 3 | Quản lý chuỗi | `CHAIN_MANAGER` | `/chain/**` | Toàn chuỗi (`TOAN_CHUOI`) |
+| 4 | Quản lý cửa hàng | `STORE_MANAGER` | `/store/**` | Cửa hàng được giao (`CUA_HANG`) |
+| 5 | Quản lý kho | `WAREHOUSE_MANAGER` | `/warehouse/**` | Kho được giao (`KHO`) |
+| 6 | Nhân viên kho | `WAREHOUSE_STAFF` | `/warehouse-staff/**` | Kho được phân công (`KHO`) |
+| 7 | Nhân viên thu ngân | `CASHIER` | `/cashier/**` | Cửa hàng làm việc (`CUA_HANG`) |
+| 8 | Khách hàng | `CUSTOMER` | `/customer/**` | Toàn hệ thống (`TOAN_HE_THONG`) |
+| 9 | Kế toán | `ACCOUNTANT` | `/accounting/**` | Toàn hệ thống (`TOAN_HE_THONG`) |
+
 5. Quy định làm việc với Database
 Người chịu trách nhiệm chính: Phan Thị Thanh Huyền.
 
