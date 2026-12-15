@@ -109,7 +109,7 @@ INSERT INTO nhat_ky_dang_nhap (
 ) VALUES
 (1, 'admin', '192.168.1.101', 'Chrome / Windows 11', 'THANH_CONG', '2026-01-05 07:30:00'),
 (2, 'quanlychuoi', '192.168.1.102', 'Chrome / Windows 11', 'THANH_CONG', '2026-01-05 07:45:00'),
-(3, 'quanlykhuvuc', '192.168.1.103', 'Edge / Windows 11', 'THANH_CONG', '2026-01-05 08:00:00'),
+(3, 'giamdoc', '192.168.1.103', 'Edge / Windows 11', 'THANH_CONG', '2026-01-05 08:00:00'),
 (4, 'ql_haichau', '192.168.1.104', 'Chrome / Windows 10', 'THANH_CONG', '2026-01-05 08:10:00'),
 (5, 'ql_thanhkhe', '192.168.1.105', 'Chrome / Windows 11', 'THANH_CONG', '2026-01-05 08:15:00'),
 (6, 'ql_sontra', '192.168.1.106', 'Firefox / Windows 11', 'THANH_CONG', '2026-01-05 08:20:00'),
