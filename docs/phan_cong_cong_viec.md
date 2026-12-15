@@ -25,9 +25,11 @@
 | Vai trò | URL prefix |
 |---|---|
 | SUPER_ADMIN | /admin/** |
-| CHAIN_MANAGER, AREA_MANAGER | /director/**, /chain/** |
-| WAREHOUSE_STAFF | /warehouse/**, /warehouse-staff/** |
+| DIRECTOR | /director/** |
+| CHAIN_MANAGER | /chain/** |
 | STORE_MANAGER | /store/** |
-| CUSTOMER | /customer/** |
+| WAREHOUSE_MANAGER | /warehouse/** |
+| WAREHOUSE_STAFF | /warehouse-staff/** |
 | CASHIER | /cashier/** |
+| CUSTOMER | /customer/** |
 | ACCOUNTANT | /accounting/** |
