@@ -53,14 +53,16 @@
         <label for="phamViLoai">Phạm vi</label>
         <select id="phamViLoai" name="phamViLoai" required>
             <option value="TOAN_HE_THONG">Toàn hệ thống</option>
+            <option value="TOAN_CHUOI">Toàn chuỗi</option>
             <option value="KHU_VUC">Khu vực</option>
             <option value="CUA_HANG">Cửa hàng</option>
+            <option value="KHO">Kho</option>
         </select>
 
         <label for="maPhamVi">Mã phạm vi</label>
         <input id="maPhamVi" name="maPhamVi" type="number"
                min="0" step="1" value="0" required>
-        <p>Toàn hệ thống dùng mã 0; khu vực và cửa hàng dùng mã tương ứng.</p>
+        <p>Toàn hệ thống dùng mã 0; toàn chuỗi, khu vực, cửa hàng và kho dùng mã tương ứng.</p>
 
         <button type="submit">Thêm vai trò</button>
     </form>
