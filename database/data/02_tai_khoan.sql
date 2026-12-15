@@ -12,12 +12,13 @@ INSERT INTO vai_tro (
 ) VALUES
 (1, 'SUPER_ADMIN', 'Quản trị hệ thống', 'Quản lý toàn bộ hệ thống', 1, 'HOAT_DONG'),
 (2, 'CHAIN_MANAGER', 'Quản lý chuỗi', 'Quản lý hoạt động toàn chuỗi', 1, 'HOAT_DONG'),
-(3, 'AREA_MANAGER', 'Quản lý khu vực', 'Quản lý các cửa hàng thuộc khu vực', 0, 'HOAT_DONG'),
+(3, 'DIRECTOR', 'Giám đốc', 'Giám sát tài chính và phê duyệt cấp cao toàn hệ thống', 1, 'HOAT_DONG'),
 (4, 'STORE_MANAGER', 'Quản lý cửa hàng', 'Quản lý hoạt động tại cửa hàng', 0, 'HOAT_DONG'),
-(5, 'WAREHOUSE_STAFF', 'Nhân viên kho', 'Quản lý hoạt động nhập xuất kho', 0, 'HOAT_DONG'),
+(5, 'WAREHOUSE_STAFF', 'Nhân viên kho', 'Thực hiện nghiệp vụ nhập xuất và kiểm đếm kho', 0, 'HOAT_DONG'),
 (6, 'CASHIER', 'Thu ngân', 'Thực hiện bán hàng và thanh toán', 0, 'HOAT_DONG'),
 (7, 'ACCOUNTANT', 'Kế toán', 'Quản lý thu chi và công nợ', 1, 'HOAT_DONG'),
-(8, 'CUSTOMER', 'Khách hàng', 'Tài khoản dành cho khách hàng', 0, 'HOAT_DONG');
+(8, 'CUSTOMER', 'Khách hàng', 'Tài khoản dành cho khách hàng', 0, 'HOAT_DONG'),
+(9, 'WAREHOUSE_MANAGER', 'Quản lý kho', 'Giám sát tồn kho, kiểm kê và phê duyệt nhập xuất kho', 0, 'HOAT_DONG');
 
 -- =========================================
 -- 2. quyen
@@ -50,8 +51,8 @@ INSERT INTO vai_tro_quyen (ma_vai_tro, ma_quyen) VALUES
 (2,1),(2,2),(2,4),(2,5),(2,6),(2,7),
 (2,8),(2,9),(2,10),(2,11),
 
--- Quan ly khu vuc
-(3,1),(3,4),(3,5),(3,6),(3,7),(3,8),(3,9),(3,10),
+-- Giam doc
+(3,1),(3,4),(3,6),(3,10),(3,11),
 
 -- Quan ly cua hang
 (4,1),(4,5),(4,6),(4,7),(4,8),(4,9),(4,10),
@@ -66,7 +67,10 @@ INSERT INTO vai_tro_quyen (ma_vai_tro, ma_quyen) VALUES
 (7,10),(7,11),
 
 -- Khach hang
-(8,9);
+(8,9),
+
+-- Quan ly kho
+(9,5),(9,6),(9,7),(9,10);
 
 -- =========================================
 -- 4. NHAN VIEN
@@ -113,7 +117,16 @@ INSERT INTO nhan_vien (
  '0914000012', 'quynh@foodchain.vn', 'Liên Chiểu, Đà Nẵng', '2024-05-05', 'DANG_LAM'),
 
 (13, 5, 'NV013', 'Hoàng Văn Sơn', '1995-06-30', 'NAM',
- '0914000013', 'son@foodchain.vn', 'Cẩm Lệ, Đà Nẵng', '2024-05-10', 'DANG_LAM');
+ '0914000013', 'son@foodchain.vn', 'Cẩm Lệ, Đà Nẵng', '2024-05-10', 'DANG_LAM'),
+
+(14, 1, 'NV014', 'Nguyễn Hữu Tâm', '1994-03-10', 'NAM',
+ '0914000014', 'tam@foodchain.vn', 'Hải Châu, Đà Nẵng', '2024-06-01', 'DANG_LAM'),
+
+(15, 1, 'NV015', 'Trần Minh Quân', '1997-07-18', 'NAM',
+ '0914000015', 'quan@foodchain.vn', 'Hải Châu, Đà Nẵng', '2024-06-05', 'DANG_LAM'),
+
+(16, NULL, 'NV016', 'Lê Thị Thanh Tâm', '1991-09-25', 'NU',
+ '0914000016', 'thanhtam@foodchain.vn', 'Đà Nẵng', '2024-06-10', 'DANG_LAM');
 
 -- =========================================
 -- 5. KHACH HANG
@@ -158,7 +171,7 @@ INSERT INTO tai_khoan (
 ) VALUES
 (1, 'admin', '$2a$10$rAbbXDcS9nBI8DwyExFk6eNETMGh1Vs0UPBTtpquMcTZ2AoBlmX42', 1, NULL, 'HOAT_DONG', 1, NOW(), NOW()),
 (2, 'quanlychuoi', '$2a$10$rAbbXDcS9nBI8DwyExFk6eNETMGh1Vs0UPBTtpquMcTZ2AoBlmX42', 2, NULL, 'HOAT_DONG', 1, NOW(), NOW()),
-(3, 'quanlykhuvuc', '$2a$10$rAbbXDcS9nBI8DwyExFk6eNETMGh1Vs0UPBTtpquMcTZ2AoBlmX42', 3, NULL, 'HOAT_DONG', 1, NOW(), NOW()),
+(3, 'giamdoc', '$2a$10$rAbbXDcS9nBI8DwyExFk6eNETMGh1Vs0UPBTtpquMcTZ2AoBlmX42', 3, NULL, 'HOAT_DONG', 1, NOW(), NOW()),
 (4, 'ql_haichau', '$2a$10$rAbbXDcS9nBI8DwyExFk6eNETMGh1Vs0UPBTtpquMcTZ2AoBlmX42', 4, NULL, 'HOAT_DONG', 1, NOW(), NOW()),
 (5, 'ql_thanhkhe', '$2a$10$rAbbXDcS9nBI8DwyExFk6eNETMGh1Vs0UPBTtpquMcTZ2AoBlmX42', 5, NULL, 'HOAT_DONG', 1, NOW(), NOW()),
 (6, 'ql_sontra', '$2a$10$rAbbXDcS9nBI8DwyExFk6eNETMGh1Vs0UPBTtpquMcTZ2AoBlmX42', 6, NULL, 'HOAT_DONG', 1, NOW(), NOW()),
@@ -174,7 +187,11 @@ INSERT INTO tai_khoan (
 (15, 'khachhang02', '$2a$10$rAbbXDcS9nBI8DwyExFk6eNETMGh1Vs0UPBTtpquMcTZ2AoBlmX42', NULL, 2, 'HOAT_DONG', 1, NOW(), NOW()),
 (16, 'khachhang03', '$2a$10$rAbbXDcS9nBI8DwyExFk6eNETMGh1Vs0UPBTtpquMcTZ2AoBlmX42', NULL, 3, 'HOAT_DONG', 1, NOW(), NOW()),
 (17, 'khachhang04', '$2a$10$rAbbXDcS9nBI8DwyExFk6eNETMGh1Vs0UPBTtpquMcTZ2AoBlmX42', NULL, 4, 'HOAT_DONG', 1, NOW(), NOW()),
-(18, 'khachhang05', '$2a$10$rAbbXDcS9nBI8DwyExFk6eNETMGh1Vs0UPBTtpquMcTZ2AoBlmX42', NULL, 5, 'HOAT_DONG', 1, NOW(), NOW());
+(18, 'khachhang05', '$2a$10$rAbbXDcS9nBI8DwyExFk6eNETMGh1Vs0UPBTtpquMcTZ2AoBlmX42', NULL, 5, 'HOAT_DONG', 1, NOW(), NOW()),
+
+(19, 'quanlykho', '$2a$10$rAbbXDcS9nBI8DwyExFk6eNETMGh1Vs0UPBTtpquMcTZ2AoBlmX42', 14, NULL, 'HOAT_DONG', 1, NOW(), NOW()),
+(20, 'nhanvienkho', '$2a$10$rAbbXDcS9nBI8DwyExFk6eNETMGh1Vs0UPBTtpquMcTZ2AoBlmX42', 15, NULL, 'HOAT_DONG', 1, NOW(), NOW()),
+(21, 'ketoan', '$2a$10$rAbbXDcS9nBI8DwyExFk6eNETMGh1Vs0UPBTtpquMcTZ2AoBlmX42', 16, NULL, 'HOAT_DONG', 1, NOW(), NOW());
 
 -- =========================================
 -- 7. GAN VAI TRO CHO TAI KHOAN
@@ -184,8 +201,8 @@ INSERT INTO tai_khoan_vai_tro (
     pham_vi_loai, ma_pham_vi
 ) VALUES
 (1, 1, 1, 'TOAN_HE_THONG', 0),
-(2, 2, 2, 'TOAN_HE_THONG', 0),
-(3, 3, 3, 'KHU_VUC', 1),
+(2, 2, 2, 'TOAN_CHUOI', 1),
+(3, 3, 3, 'TOAN_HE_THONG', 0),
 
 (4, 4, 4, 'CUA_HANG', 1),
 (5, 5, 4, 'CUA_HANG', 2),
@@ -203,4 +220,7 @@ INSERT INTO tai_khoan_vai_tro (
 (15, 15, 8, 'TOAN_HE_THONG', 0),
 (16, 16, 8, 'TOAN_HE_THONG', 0),
 (17, 17, 8, 'TOAN_HE_THONG', 0),
-(18, 18, 8, 'TOAN_HE_THONG', 0);
+(18, 18, 8, 'TOAN_HE_THONG', 0),
+(19, 19, 9, 'KHO', 1),
+(20, 20, 5, 'KHO', 1),
+(21, 21, 7, 'TOAN_HE_THONG', 0);
