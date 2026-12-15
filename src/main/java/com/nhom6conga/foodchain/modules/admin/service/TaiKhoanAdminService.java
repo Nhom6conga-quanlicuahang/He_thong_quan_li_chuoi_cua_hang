@@ -12,9 +12,18 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class TaiKhoanAdminService {
+
+    private static final Set<String> PHAM_VI_HOP_LE = Set.of(
+            "TOAN_HE_THONG",
+            "TOAN_CHUOI",
+            "KHU_VUC",
+            "CUA_HANG",
+            "KHO"
+    );
 
     private final TaiKhoanRepository taiKhoanRepository;
     private final PasswordEncoder passwordEncoder;
@@ -170,17 +179,7 @@ public class TaiKhoanAdminService {
             throw new IllegalArgumentException("Vai trò này đang ngừng hoạt động.");
         }
 
-        if (phamViLoai == null || maPhamVi == null
-                || !("TOAN_HE_THONG".equals(phamViLoai)
-                     || "KHU_VUC".equals(phamViLoai)
-                     || "CUA_HANG".equals(phamViLoai))) {
-            throw new IllegalArgumentException("Phạm vi vai trò không hợp lệ.");
-        }
-
-        if (("TOAN_HE_THONG".equals(phamViLoai) && maPhamVi != 0)
-                || (!"TOAN_HE_THONG".equals(phamViLoai) && maPhamVi <= 0)) {
-            throw new IllegalArgumentException("Mã phạm vi không hợp lệ.");
-        }
+        kiemTraPhamVi(phamViLoai, maPhamVi);
 
         boolean daGan = taiKhoanVaiTroRepository
                 .existsByMaTaiKhoanAndMaVaiTroAndPhamViLoaiAndMaPhamVi(
@@ -249,17 +248,7 @@ public class TaiKhoanAdminService {
             throw new IllegalArgumentException("Vai trò này đang ngừng hoạt động.");
         }
 
-        if (phamViLoai == null || maPhamVi == null
-                || !("TOAN_HE_THONG".equals(phamViLoai)
-                     || "KHU_VUC".equals(phamViLoai)
-                     || "CUA_HANG".equals(phamViLoai))) {
-            throw new IllegalArgumentException("Phạm vi vai trò không hợp lệ.");
-        }
-
-        if (("TOAN_HE_THONG".equals(phamViLoai) && maPhamVi != 0)
-                || (!"TOAN_HE_THONG".equals(phamViLoai) && maPhamVi <= 0)) {
-            throw new IllegalArgumentException("Mã phạm vi không hợp lệ.");
-        }
+        kiemTraPhamVi(phamViLoai, maPhamVi);
 
         boolean daGan = taiKhoanVaiTroRepository
                 .existsByMaTaiKhoanAndMaVaiTroAndPhamViLoaiAndMaPhamVi(
@@ -291,5 +280,15 @@ public class TaiKhoanAdminService {
         }
 
         taiKhoanVaiTroRepository.delete(tkvt);
+    }
+
+    private void kiemTraPhamVi(String phamViLoai, Long maPhamVi) {
+        if (phamViLoai == null || maPhamVi == null || !PHAM_VI_HOP_LE.contains(phamViLoai)) {
+            throw new IllegalArgumentException("Phạm vi vai trò không hợp lệ.");
+        }
+        if (("TOAN_HE_THONG".equals(phamViLoai) && maPhamVi != 0)
+                || (!"TOAN_HE_THONG".equals(phamViLoai) && maPhamVi <= 0)) {
+            throw new IllegalArgumentException("Mã phạm vi không hợp lệ.");
+        }
     }
 }
