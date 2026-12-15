@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Theo dõi lợi nhuận | FoodChain</title>
+
+    <link rel="stylesheet" th:href="@{/css/shared.css}">
+    <link rel="stylesheet" th:href="@{/css/chain.css}">
+
+    <style>
+        /* Bảng màu dùng riêng cho trang này */
+        .profit-dashboard {
+            --p-card: #ffffff;
+            --p-line: #e3e7ee;
+            --p-line-soft: #eef1f5;
+            --p-text: #151c28;
+            --p-muted: #5b6575;
+            --p-faint: #8a94a3;
+            --p-primary: #155a91;
+            --p-primary-dark: #104a77;
+            --p-good: #16703f;
+            --p-bad: #b0400f;
+            --p-radius: 10px;
+
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+            color: var(--p-text);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .profit-dashboard .stat-card,
+        .profit-dashboard .table-section {
+            background: var(--p-card);
+            border: 1px solid var(--p-line);
+            border-radius: var(--p-radius);
+            box-shadow: none;
+        }
+
+        /* BỘ LỌC: không có khung, các nút nằm cùng một hàng, dồn sang phải */
+        .profit-dashboard .filter-section {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: flex-end;
+            gap: 14px 20px;
+            padding: 0;
+        }
+
+        .profit-dashboard .quick-filters {
+            order: 2;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 0;
+        }
+
+        .profit-dashboard .filter-form {
+            order: 3;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .profit-dashboard .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .profit-dashboard .filter-group input {
+            min-width: 150px;
+            height: 40px;
+            padding: 0 12px;
+            border: 1px solid var(--p-line);
+            border-radius: 8px;
+            background: var(--p-card);
+            color: var(--p-text);
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .profit-dashboard .filter-group input:focus {
+            border-color: var(--p-primary);
+        }
+
+        .profit-dashboard .btn-filter {
+            height: 40px;
+            padding: 0 20px;
+            border: 1px solid var(--p-primary);
+            border-radius: 8px;
+            background: var(--p-primary);
+            color: #fff;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .profit-dashboard .btn-filter:hover {
+            background: var(--p-primary-dark);
+            border-color: var(--p-primary-dark);
+        }
+
+        .profit-dashboard .quick-filter {
+            height: 40px;
+            padding: 0 16px;
+            border: 1px solid var(--p-line);
+            border-radius: 8px;
+            background: var(--p-card);
+            color: var(--p-text);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .profit-dashboard .quick-filter:hover {
+            background: #f3f5f9;
+            border-color: #cfd6e0;
+            color: var(--p-text);
+        }
+
+        .profit-dashboard .quick-filter:active {
+            background: #e3e7ee;
+        }
+
+        .profit-dashboard .quick-filter.active,
+        .profit-dashboard .quick-filter.active:hover {
+            background: var(--p-primary);
+            border-color: var(--p-primary);
+            color: #fff;
+        }
+
+        .profit-dashboard .quick-filter:focus-visible,
+        .profit-dashboard .btn-filter:focus-visible,
+        .profit-dashboard .filter-group input:focus-visible {
+            outline: 2px solid var(--p-primary);
+            outline-offset: 2px;
+        }
+
+        /* THẺ THỐNG KÊ */
+        .profit-dashboard .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .profit-dashboard .stat-card {
+            padding: 18px 20px;
+            min-width: 0;
+        }
+
+        .profit-dashboard .stat-label {
+            color: var(--p-muted);
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .profit-dashboard .stat-value {
+            color: var(--p-text);
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            overflow-wrap: anywhere;
+        }
+
+        .profit-dashboard .stat-unit {
+            margin-top: 8px;
+            color: var(--p-muted);
+            font-size: 12px;
+        }
+
+        /* BẢNG */
+        .profit-dashboard .table-section {
+            padding: 20px 22px;
+        }
+
+        .profit-dashboard .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .profit-dashboard .table-header h2 {
+            margin: 0 0 4px;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--p-text);
+        }
+
+        .profit-dashboard .table-description {
+            color: var(--p-muted);
+            font-size: 13px;
+        }
+
+        .profit-dashboard .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .profit-dashboard .profit-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1050px;
+        }
+
+        .profit-dashboard .profit-table th {
+            padding: 13px 12px;
+            background: transparent;
+            color: var(--p-muted);
+            font-size: 13px;
+            font-weight: 600;
+            text-align: left;
+            white-space: nowrap;
+            border-bottom: 1px solid var(--p-line);
+        }
+
+        .profit-dashboard .profit-table td {
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--p-line-soft);
+            color: var(--p-text);
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .profit-dashboard .profit-table tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .profit-dashboard .profit-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .profit-dashboard .money {
+            text-align: right !important;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .profit-dashboard .profit-positive {
+            color: var(--p-good) !important;
+            font-weight: 600;
+        }
+
+        .profit-dashboard .profit-negative {
+            color: var(--p-bad) !important;
+            font-weight: 600;
+        }
+
+        .profit-dashboard .missing-cost {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: #fdf0d5;
+            color: #8a5a00;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .profit-dashboard .warning-message {
+            padding: 14px 18px;
+            border: 1px solid #f0dca8;
+            border-radius: var(--p-radius);
+            background: #fdf0d5;
+            color: #8a5a00;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .profit-dashboard .error-message {
+            padding: 14px 18px;
+            border: 1px solid #f2cfb4;
+            border-radius: var(--p-radius);
+            background: #fbe6da;
+            color: #8a3a0e;
+            font-size: 14px;
+        }
+
+        .profit-dashboard .empty-state {
+            padding: 45px 15px;
+            text-align: center;
+            color: var(--p-faint);
+        }
+
+        .profit-dashboard .empty-state strong {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--p-muted);
+            font-size: 15px;
+        }
+
+        .profit-dashboard .footer-note {
+            color: var(--p-muted);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 1200px) {
+            .profit-dashboard .stats-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 700px) {
+            .profit-dashboard .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .profit-dashboard .filter-section {
+                justify-content: flex-start;
+            }
+
+            .profit-dashboard .quick-filters {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                width: 100%;
+            }
+
+            .profit-dashboard .filter-form {
+                align-items: stretch;
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .profit-dashboard .filter-group input {
+                width: 100%;
+            }
+
+            .profit-dashboard .btn-filter {
+                width: 100%;
+            }
+
+            .profit-dashboard .stat-value {
+                font-size: 18px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .profit-dashboard .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- Sidebar phân hệ quản lý chuỗi -->
+    <aside th:replace="~{chain/layout/chain-layout :: chainSidebar}"></aside>
+
+    <div class="main-wrapper">
+
+        <!-- Header dùng chung -->
+        <header th:replace="~{chain/layout/chain-layout :: chainHeader}"></header>
+
+        <main class="content-body">
+
+            <div class="profit-dashboard">
+
+                <!-- 1. Bộ lọc thời gian -->
+                <section class="filter-section">
+
+                    <form class="filter-form"
+                          th:action="@{/chain/profit}"
+                          method="get"
+                          id="profitFilterForm">
+
+                        <div class="filter-group">
+                            <input type="date"
+                                   id="tuNgay"
+                                   name="tuNgay"
+                                   aria-label="Từ ngày"
+                                   th:value="${tuNgay}"
+                                   required>
+                        </div>
+
+                        <div class="filter-group">
+                            <input type="date"
+                                   id="denNgay"
+                                   name="denNgay"
+                                   aria-label="Đến ngày"
+                                   th:value="${denNgay}"
+                                   required>
+                        </div>
+
+                        <button type="submit" class="btn-filter">
+                            Lọc dữ liệu
+                        </button>
+
+                    </form>
+
+                    <div class="quick-filters">
+                        <button type="button" class="quick-filter" data-range="today">
+                            Hôm nay
+                        </button>
+
+                        <button type="button" class="quick-filter" data-range="7days">
+                            7 ngày qua
+                        </button>
+
+                        <button type="button" class="quick-filter" data-range="month">
+                            Tháng này
+                        </button>
+
+                        <button type="button" class="quick-filter" data-range="previous">
+                            Tháng trước
+                        </button>
+                    </div>
+
+                </section>
+
+                <!-- 2. Thông báo lỗi -->
+                <div class="error-message"
+                     th:if="${errorMessage != null}"
+                     th:text="${errorMessage}">
+                </div>
+
+                <!-- 3. Cảnh báo thiếu giá vốn -->
+                <div class="warning-message"
+                     th:if="${soDongThieuGiaVon != null and soDongThieuGiaVon > 0}">
+                    <strong>Lưu ý:</strong>
+                    Có
+                    <strong th:text="${soDongThieuGiaVon}">0</strong>
+                    dòng sản phẩm chưa xác định được giá vốn.
+                    Vì vậy, hệ thống chưa thể xác định chính xác lợi nhuận gộp
+                    và lợi nhuận tạm tính trong kỳ.
+                </div>
+
+                <!-- 4. Các chỉ số lợi nhuận -->
+                <section class="stats-grid">
+
+                    <div class="stat-card revenue">
+                        <div class="stat-label">Tổng doanh thu</div>
+                        <div class="stat-value"
+                             th:text="${#numbers.formatDecimal(tongDoanhThu, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                            0 đ
+                        </div>
+                        <div class="stat-unit">Doanh thu trong kỳ</div>
+                    </div>
+
+                    <div class="stat-card cost">
+                        <div class="stat-label">Tổng giá vốn</div>
+                        <div class="stat-value"
+                             th:text="${#numbers.formatDecimal(tongGiaVon, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                            0 đ
+                        </div>
+                        <div class="stat-unit">Chi phí nhập hàng ước tính</div>
+                    </div>
+
+                    <div class="stat-card gross">
+                        <div class="stat-label">Lợi nhuận gộp</div>
+
+                        <div class="stat-value"
+                             th:if="${tongLoiNhuanGop != null}"
+                             th:text="${#numbers.formatDecimal(tongLoiNhuanGop, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                            0 đ
+                        </div>
+
+                        <div class="stat-value"
+                             th:if="${tongLoiNhuanGop == null}">
+                            Chưa xác định
+                        </div>
+
+                        <div class="stat-unit">Doanh thu - Giá vốn</div>
+                    </div>
+
+                    <div class="stat-card expense">
+                        <div class="stat-label">Chi phí hoạt động</div>
+                        <div class="stat-value"
+                             th:text="${#numbers.formatDecimal(tongChiPhi, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                            0 đ
+                        </div>
+                        <div class="stat-unit">Chi phí đã chi trong kỳ</div>
+                    </div>
+
+                    <div class="stat-card profit">
+                        <div class="stat-label">Lợi nhuận tạm tính</div>
+
+                        <div class="stat-value"
+                             th:if="${tongLoiNhuanTamTinh != null}"
+                             th:text="${#numbers.formatDecimal(tongLoiNhuanTamTinh, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                            0 đ
+                        </div>
+
+                        <div class="stat-value"
+                             th:if="${tongLoiNhuanTamTinh == null}">
+                            Chưa xác định
+                        </div>
+
+                        <div class="stat-unit">Lợi nhuận gộp - Chi phí hoạt động</div>
+                    </div>
+
+                </section>
+
+                <!-- 5. Bảng lợi nhuận theo cửa hàng -->
+                <section class="table-section">
+
+                    <div class="table-header">
+                        <div>
+                            <h2>Chi tiết lợi nhuận theo cửa hàng</h2>
+                            <div class="table-description">
+                                Dữ liệu được tổng hợp theo khu vực và từng cửa hàng.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+
+                        <table class="profit-table">
+
+                            <thead>
+                            <tr>
+                                <th>STT</th>
+                                <th>Khu vực</th>
+                                <th>Cửa hàng</th>
+                                <th class="money">Doanh thu</th>
+                                <th class="money">Giá vốn</th>
+                                <th class="money">Lợi nhuận gộp</th>
+                                <th class="money">Chi phí hoạt động</th>
+                                <th class="money">Lợi nhuận tạm tính</th>
+                                <th>Trạng thái dữ liệu</th>
+                            </tr>
+                            </thead>
+
+                            <tbody>
+
+                            <tr th:each="item, iterStat : ${profitList}">
+
+                                <td th:text="${iterStat.count}">1</td>
+
+                                <td th:text="${item.tenKhuVuc}">
+                                    Khu vực
+                                </td>
+
+                                <td th:text="${item.tenCuaHang}">
+                                    Cửa hàng
+                                </td>
+
+                                <td class="money"
+                                    th:text="${#numbers.formatDecimal(item.doanhThu, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                                    0 đ
+                                </td>
+
+                                <td class="money"
+                                    th:text="${#numbers.formatDecimal(item.giaVon, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                                    0 đ
+                                </td>
+
+                                <td class="money"
+                                    th:if="${item.loiNhuanGop != null}"
+                                    th:classappend="${item.loiNhuanGop < 0} ? ' profit-negative' : ' profit-positive'"
+                                    th:text="${#numbers.formatDecimal(item.loiNhuanGop, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                                    0 đ
+                                </td>
+
+                                <td class="money"
+                                    th:if="${item.loiNhuanGop == null}">
+                                    --
+                                </td>
+
+                                <td class="money"
+                                    th:text="${#numbers.formatDecimal(item.chiPhiHoatDong, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                                    0 đ
+                                </td>
+
+                                <td class="money"
+                                    th:if="${item.loiNhuanTamTinh != null}"
+                                    th:classappend="${item.loiNhuanTamTinh < 0} ? ' profit-negative' : ' profit-positive'"
+                                    th:text="${#numbers.formatDecimal(item.loiNhuanTamTinh, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                                    0 đ
+                                </td>
+
+                                <td class="money"
+                                    th:if="${item.loiNhuanTamTinh == null}">
+                                    --
+                                </td>
+
+                                <td>
+                                    <span class="missing-cost"
+                                          th:if="${item.soDongThieuGiaVon != null and item.soDongThieuGiaVon > 0}">
+                                        Thiếu giá vốn
+                                    </span>
+
+                                    <span th:if="${item.soDongThieuGiaVon == null or item.soDongThieuGiaVon == 0}"
+                                          class="profit-positive">
+                                        Đủ dữ liệu
+                                    </span>
+                                </td>
+
+                            </tr>
+
+                            <!-- Trạng thái khi chưa có dữ liệu -->
+                            <tr th:if="${profitList == null or #lists.isEmpty(profitList)}">
+                                <td colspan="9">
+                                    <div class="empty-state">
+                                        <strong>Chưa có dữ liệu lợi nhuận</strong>
+                                        Không tìm thấy dữ liệu trong khoảng thời gian đã chọn.
+                                    </div>
+                                </td>
+                            </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </section>
+
+                <!-- 6. Ghi chú -->
+                <div class="footer-note">
+                    * Lợi nhuận tạm tính = Doanh thu - Giá vốn - Chi phí hoạt động.
+                    Giá vốn được ước tính dựa trên giá nhập bình quân của sản phẩm.
+                    Kết quả có thể chưa phản ánh chính xác giá vốn thực tế của từng lô hàng.
+                </div>
+
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<script>
+    const tuNgayInput = document.getElementById("tuNgay");
+    const denNgayInput = document.getElementById("denNgay");
+    const filterForm = document.getElementById("profitFilterForm");
+
+    // Giới hạn ngày kết thúc không nhỏ hơn ngày bắt đầu.
+    tuNgayInput.addEventListener("change", function () {
+        denNgayInput.min = this.value;
+
+        if (denNgayInput.value && denNgayInput.value < this.value) {
+            denNgayInput.value = this.value;
+        }
+    });
+
+    // Giới hạn ngày bắt đầu không lớn hơn ngày kết thúc.
+    denNgayInput.addEventListener("change", function () {
+        tuNgayInput.max = this.value;
+
+        if (tuNgayInput.value && tuNgayInput.value > this.value) {
+            tuNgayInput.value = this.value;
+        }
+    });
+
+    function formatDate(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+
+        return `${year}-${month}-${day}`;
+    }
+
+    // Bộ lọc nhanh theo ngày.
+    document.querySelectorAll(".quick-filter").forEach(button => {
+        button.addEventListener("click", function () {
+
+            const today = new Date();
+            const endDate = new Date(today);
+            const startDate = new Date(today);
+
+            const range = this.dataset.range;
+
+            if (range === "today") {
+                // Giữ nguyên ngày hiện tại.
+            }
+
+            if (range === "7days") {
+                startDate.setDate(today.getDate() - 6);
+            }
+
+            if (range === "month") {
+                startDate.setDate(1);
+            }
+
+            if (range === "previous") {
+                startDate.setDate(1);
+                startDate.setMonth(startDate.getMonth() - 1);
+
+                endDate.setDate(0);
+            }
+
+            tuNgayInput.value = formatDate(startDate);
+            denNgayInput.value = formatDate(endDate);
+
+            tuNgayInput.max = formatDate(endDate);
+            denNgayInput.min = formatDate(startDate);
+
+            filterForm.requestSubmit();
+        });
+    });
+
+    // Thiết lập giới hạn ngày khi tải trang.
+    if (tuNgayInput.value) {
+        denNgayInput.min = tuNgayInput.value;
+    }
+
+    if (denNgayInput.value) {
+        tuNgayInput.max = denNgayInput.value;
+    }
+
+    // Tô màu nút lọc nhanh đang được chọn
+    const quickButtons = document.querySelectorAll(".quick-filter");
+
+    function markActiveRange(range) {
+        quickButtons.forEach(button => {
+            button.classList.toggle("active", button.dataset.range === range);
+        });
+    }
+
+    function detectRange() {
+        if (!tuNgayInput.value || !denNgayInput.value) {
+            return "";
+        }
+
+        const now = new Date();
+        const todayText = formatDate(now);
+
+        const last7 = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
+        const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+        const prevStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        const prevEnd = new Date(now.getFullYear(), now.getMonth(), 0);
+
+        if (tuNgayInput.value === todayText && denNgayInput.value === todayText) {
+            return "today";
+        }
+
+        if (tuNgayInput.value === formatDate(last7) && denNgayInput.value === todayText) {
+            return "7days";
+        }
+
+        if (tuNgayInput.value === formatDate(monthStart) && denNgayInput.value === todayText) {
+            return "month";
+        }
+
+        if (tuNgayInput.value === formatDate(prevStart) && denNgayInput.value === formatDate(prevEnd)) {
+            return "previous";
+        }
+
+        return "";
+    }
+
+    quickButtons.forEach(button => {
+        button.addEventListener("click", function () {
+            markActiveRange(this.dataset.range);
+        });
+    });
+
+    markActiveRange(detectRange());
+</script>
+
+</body>
+</html>
