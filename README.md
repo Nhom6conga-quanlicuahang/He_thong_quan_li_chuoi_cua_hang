@@ -308,20 +308,67 @@ Giao diện dùng chung	Phúc	Cả nhóm thống nhất
 Kiểm thử chức năng	Từng thành viên	Các thành viên liên quan
 Tích hợp toàn hệ thống	Cả nhóm	Tài hỗ trợ kỹ thuật, Huyền quản lý Database
 
-6.1. Bảng quy ước phân hệ, Entity dùng chung và tệp chia sẻ
+6.1. Bảng quy ước phân hệ, vai trò và Entity dùng chung
+A. Phân quyền 9 phân hệ
+STT	Phân hệ	Role DB	URL Prefix	Quyền hạn chính
+1	Admin	SUPER_ADMIN	/admin/**	Quản lý tài khoản, vai trò, phân quyền, cấu hình hệ thống, danh mục, sao lưu và nhật ký hoạt động.
+2	Giám đốc	DIRECTOR	/director/**	Xem báo cáo tổng hợp toàn chuỗi, doanh thu, lợi nhuận, chi phí, công nợ; giám sát hoạt động và phê duyệt đề xuất quan trọng.
+3	Quản lý chuỗi	CHAIN_MANAGER	/chain/**	Theo dõi hoạt động toàn chuỗi, điều phối hàng hóa, quản lý giá bán, khuyến mãi và đề nghị nhập hàng.
+4	Quản lý cửa hàng	STORE_MANAGER	/store/**	Quản lý hoạt động cửa hàng, doanh thu, nhân viên, ca làm việc, tồn kho và đề xuất vận hành.
+5	Quản lý kho	WAREHOUSE_MANAGER	/warehouse/**	Giám sát tồn kho, hàng sắp hết hạn, kiểm kê, phê duyệt phiếu nhập và xuất kho.
+6	Nhân viên kho	WAREHOUSE_STAFF	/warehouse-staff/**	Tiếp nhận hàng, nhập kho, xuất kho, kiểm đếm và cập nhật tình trạng hàng hóa theo quyền được cấp.
+7	Nhân viên thu ngân	CASHIER	/cashier/**	Bán hàng tại quầy, lập hóa đơn, thanh toán và xử lý nghiệp vụ khách hàng tại quầy.
+8	Khách hàng	CUSTOMER	/customer/**	Đăng ký thành viên, tra cứu sản phẩm, xem khuyến mãi, điểm thưởng và lịch sử hóa đơn.
+9	Kế toán	ACCOUNTANT	/accounting/**	Quản lý thu chi, doanh thu, chi phí, công nợ, thanh toán và báo cáo tài chính.
+B. Phân công Entity và thư mục theo thành viên
+Thành viên	Package Java và Templates	Entity/Bảng phụ trách chính	Entity phải dùng lại
+Phan Thị Thanh Huyền	modules/admin/, templates/admin/	TaiKhoan, VaiTro, Quyen, TaiKhoanVaiTro, ChuoiCuaHang, KhuVuc, DanhMucSanPham, DonViTinh, LichSaoLuu, NhatKyHoatDong	Các Entity dùng chung của những module khác
+Lý Thị Dung	modules/director/, modules/chain/, templates/director/, templates/chain/	ChuongTrinhKhuyenMai, KmSanPham, LichSuGiaBan, PhieuDieuChuyen, CtDieuChuyen, DeXuatPheDuyet	CuaHang, KhuVuc, SanPham, NhaCungCap, TonKho, HoaDon
+Huỳnh Cát Thanh Trúc	modules/warehouse/, modules/warehouse_staff/, templates/warehouse/, templates/warehouse_staff/	Kho, TonKho, LoHang, BienDongTonKho, PhieuNhap, CtPhieuNhap, PhieuXuat, CtPhieuXuat, PhieuKiemKe, CtKiemKe, PhieuHangHong, CtHangHong, SanPham, NhaCungCap, NhanVien	CuaHang, DanhMucSanPham, DonViTinh, TaiKhoan
+Huỳnh Anh Tài	modules/store/, templates/store/	CuaHang, CaLamViec, CaLamThucTe, DeNghiNhapHang, CtDeNghiNhap	KhuVuc, NhanVien, SanPham, Kho, TonKho, PhieuHangHong, HoaDon
+Đồng Ngọc Phúc	modules/customer/, modules/cashier/, templates/customer/, templates/cashier/	KhachHang, SoDuDiem, HangThanhVien, LichSuDiem, Voucher, VoucherKhachHang, SuDungVoucher, DanhGiaSanPham, HinhAnhDanhGia, CtHoaDon, ThanhToan, PhieuTraHang, CtTraHang, PhieuHoanTien	CuaHang, TaiKhoan, SanPham, HoaDon
+Nguyễn Đức Hoàng	modules/accounting/, templates/accounting/	PhieuThu, PhieuChi, DeNghiChiPhi, CongNoNcc, ThanhToanNcc, KeHoachDoanhThu	CuaHang, TaiKhoan, NhaCungCap, HoaDon
+Lưu ý: Bảng Entity trên là phân công quản lý chính. Những bảng dùng chung như HoaDon, SanPham, CuaHang chỉ được có một Entity duy nhất trong toàn bộ dự án.
+C. Quy tắc phân quyền bắt buộc
+1. Mỗi phân hệ tương ứng với một mã vai trò riêng.
+2. Không gộp DIRECTOR và CHAIN_MANAGER.
+3. Không gộp WAREHOUSE_MANAGER và WAREHOUSE_STAFF.
+4. Không sử dụng AREA_MANAGER vì không có trong đặc tả.
+5. Người dùng chỉ được truy cập chức năng thuộc vai trò được cấp.
+6. Các phân hệ quản lý dữ liệu theo phạm vi được phân công; không mặc định nhân viên cửa hàng này có thể truy cập dữ liệu cửa hàng khác.
+7. Admin quản trị tài khoản, vai trò và cấu hình hệ thống; không mặc định Admin thay thế các nghiệp vụ chuyên môn của từng phân hệ.
+8. Giám đốc có quyền theo dõi, giám sát và phê duyệt theo nghiệp vụ; Quản lý chuỗi chịu trách nhiệm vận hành toàn chuỗi.
+D. Quy tắc cấu hình Spring Security
+Các URL cần được phân quyền độc lập:
+.requestMatchers("/admin/**")
+    .hasRole("SUPER_ADMIN")
 
-| Thành viên | Nhánh Git | Package Java & Templates | URL Prefix | Role DB (`ROLE_*`) | Entity/Bảng tự quản lý | Entity PHẢI dùng lại (không tạo mới) | Lưu ý phối hợp |
-|---|---|---|---|---|---|---|---|
-| Phan Thị Thanh Huyền *(Database + Admin)* | `feature/admin-database` | `modules/admin/`, `modules/store/` *(phần cửa hàng gốc)*, `templates/admin/` | `/admin/**` | `SUPER_ADMIN` | `TaiKhoan`, `VaiTro`, `Quyen`, `TaiKhoanVaiTro`, `ChuoiCuaHang`, `KhuVuc`, `DanhMucSanPham`, `DonViTinh`, `LichSaoLuu`, `NhatKyHoatDong`, `CuaHang` *(ở `modules/store/`)* | — | Phụ trách DB chung (`database/`), `SecurityConfig` và điều phối Entity dùng chung. |
-| Lý Thị Dung *(Giám đốc + Chuỗi)* | `feature/director-chain` | `modules/director/`, `modules/chain/`, `templates/director/`, `templates/chain/` | `/director/**`, `/chain/**` | `CHAIN_MANAGER`, `AREA_MANAGER` | `ChuongTrinhKhuyenMai`, `KmSanPham`, `LichSuGiaBan`, `PhieuDieuChuyen`, `CtDieuChuyen`, `DeXuatPheDuyet` *(chốt với Tài)*, `HoaDon` *(chốt 1 bản với Phúc)* | `CuaHang` (`modules/store`), `KhuVuc` (`modules/admin`), `SanPham`, `NhaCungCap`, `TonKho` (`modules/warehouse`) | Không tạo lại `CuaHang`, `KhuVuc` trong `modules/director/entity/`; kéo `develop` mới nhất trước khi mở PR. |
-| Huỳnh Cát Thanh Trúc *(Quản lý kho + NV kho)* | `feature/warehouse-warehouse_staff` *(hoặc `feature/warehouse`)* | `modules/warehouse/`, `modules/warehouse_staff/`, `templates/warehouse/`, `templates/warehouse_staff/` | `/warehouse/**`, `/warehouse-staff/**` | `WAREHOUSE_STAFF` | `Kho`, `TonKho`, `LoHang`, `BienDongTonKho`, `PhieuNhap`, `CtPhieuNhap`, `PhieuXuat`, `CtPhieuXuat`, `PhieuKiemKe`, `CtKiemKe`, `PhieuHangHong`, `CtHangHong`, `SanPham`, `NhaCungCap`, `NhanVien` | `CuaHang` (`modules/store`), `DanhMucSanPham`, `DonViTinh`, `TaiKhoan` (`modules/admin`) | Các module khác dùng lại `SanPham`, `NhanVien`, `Kho`, `TonKho`, `NhaCungCap`, `PhieuHangHong` từ `modules/warehouse/entity/`. |
-| Huỳnh Anh Tài *(Quản lý cửa hàng)* | `feature/store` | `modules/store/`, `templates/store/` | `/store/**` *(hoặc `/cua-hang/**`)* | `STORE_MANAGER` | `CaLamViec`, `CaLamThucTe`, `DeNghiNhapHang`, `CtDeNghiNhap` *(thống nhất với Dung/Trúc)* | `CuaHang` (`modules/store`), `KhuVuc` (`modules/admin`), `NhanVien`, `SanPham`, `Kho`, `TonKho`, `PhieuHangHong` (`modules/warehouse`), `HoaDon` | Dùng trực tiếp `CuaHang`, `CuaHangRepository`, `CuaHangService` có sẵn trong `modules/store/`; không tạo package `store` trùng ở ngoài `modules/`. |
-| Đồng Ngọc Phúc *(Khách hàng + Thu ngân + UI chung)* | `feature/customer-cashier` | `modules/customer/`, `modules/cashier/`, `templates/customer/`, `templates/cashier/`, `templates/layout/`, `static/` | `/customer/**`, `/cashier/**` | `CUSTOMER`, `CASHIER` | `KhachHang`, `SoDuDiem`, `HangThanhVien`, `LichSuDiem`, `Voucher`, `VoucherKhachHang`, `SuDungVoucher`, `DanhGiaSanPham`, `HinhAnhDanhGia`, `CtHoaDon`, `ThanhToan`, `PhieuTraHang`, `CtTraHang`, `PhieuHoanTien`, `HoaDon` *(chốt 1 bản với Dung)* | `CuaHang` (`modules/store`), `TaiKhoan` (`modules/admin`), `SanPham` (`modules/warehouse`) | Thống nhất dùng chung 1 bộ Thymeleaf layout (`header`, `sidebar`, `footer`) và CSS/JS chung với các module khác. |
-| Nguyễn Đức Hoàng *(Kế toán)* | `feature/accounting` | `modules/accounting/`, `templates/accounting/` | `/accounting/**` | `ACCOUNTANT` | `PhieuThu`, `PhieuChi`, `DeNghiChiPhi`, `CongNoNcc`, `ThanhToanNcc`, `KeHoachDoanhThu` *(chốt với Dung)* | `CuaHang` (`modules/store`), `TaiKhoan` (`modules/admin`), `NhaCungCap` (`modules/warehouse`), `HoaDon` | Không tạo lại `CuaHang`, `NhaCungCap`, `HoaDon`, `TaiKhoan`; đối chiếu tên bảng/cột trong `database/schema.sql`. |
+.requestMatchers("/director/**")
+    .hasRole("DIRECTOR")
 
-Quy ước chống trùng Entity (JPA/Hibernate):
-- Trong Spring Boot + Hibernate, mỗi bảng trong MySQL chỉ được có đúng 1 class `@Entity` duy nhất trong toàn bộ project (dù nằm khác package).
-- Khi cần dữ liệu từ bảng do module khác quản lý, import trực tiếp Entity và Repository của module gốc đó (ví dụ `com.nhom6conga.foodchain.modules.store.entity.CuaHang`) hoặc dùng DTO + query trên repository riêng, tuyệt đối không tạo class `@Entity` trùng tên bảng.
+.requestMatchers("/chain/**")
+    .hasRole("CHAIN_MANAGER")
+
+.requestMatchers("/store/**")
+    .hasRole("STORE_MANAGER")
+
+.requestMatchers("/warehouse/**")
+    .hasRole("WAREHOUSE_MANAGER")
+
+.requestMatchers("/warehouse-staff/**")
+    .hasRole("WAREHOUSE_STAFF")
+
+.requestMatchers("/cashier/**")
+    .hasRole("CASHIER")
+
+.requestMatchers("/customer/**")
+    .hasRole("CUSTOMER")
+
+.requestMatchers("/accounting/**")
+    .hasRole("ACCOUNTANT")
+
+
+Đây là các quy tắc phân quyền theo vai trò; phạm vi cửa hàng, kho và dữ liệu thực tế vẫn phải được kiểm tra trong Service.
 
 Quy ước tệp dùng chung:
 
