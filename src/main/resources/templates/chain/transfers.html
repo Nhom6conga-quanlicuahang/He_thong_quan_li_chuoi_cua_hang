@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Điều chuyển hàng hóa | FoodChain</title>
+    <link rel="stylesheet" th:href="@{/css/shared.css}">
+    <link rel="stylesheet" th:href="@{/css/chain.css}">
+    <style>
+        * { box-sizing: border-box; }
+
+        /* Bảng màu dùng riêng cho trang này */
+        .chain-content {
+            --t-card: #ffffff;
+            --t-line: #e3e7ee;
+            --t-line-soft: #eef1f5;
+            --t-text: #151c28;
+            --t-muted: #5b6575;
+            --t-faint: #8a94a3;
+            --t-primary: #155a91;
+            --t-primary-dark: #104a77;
+            --t-radius: 10px;
+
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+            color: var(--t-text);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .chain-content .panel,
+        .chain-content .stat-card {
+            background: var(--t-card);
+            border: 1px solid var(--t-line);
+            border-radius: var(--t-radius);
+            padding: 20px 22px;
+            box-shadow: none;
+        }
+
+        .chain-content .panel h2 {
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0 0 8px;
+            color: var(--t-text);
+        }
+
+        /* Vùng thông báo: không có khung, chỉ hiện khi có lỗi */
+        .chain-content .message-panel {
+            display: contents;
+        }
+
+        .chain-content .error {
+            padding: 14px 18px;
+            border: 1px solid #f2cfb4;
+            border-radius: var(--t-radius);
+            background: #fbe6da;
+            color: #8a3a0e;
+            font-size: 14px;
+        }
+
+        /* BỘ LỌC: không có khung, các nút nằm cùng một hàng, dồn sang phải */
+        .chain-content .filter-panel {
+            background: transparent;
+            border: none;
+            border-radius: 0;
+            padding: 0;
+        }
+
+        .chain-content .filter-form {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .chain-content .filter-form label {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .chain-content .filter-form input,
+        .chain-content .filter-form select {
+            height: 40px;
+            padding: 0 12px;
+            border: 1px solid var(--t-line);
+            border-radius: 8px;
+            background: var(--t-card);
+            color: var(--t-text);
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .chain-content .filter-form input[type="date"] {
+            min-width: 150px;
+        }
+
+        .chain-content .filter-form input[type="text"] {
+            min-width: 240px;
+        }
+
+        .chain-content .filter-form select {
+            min-width: 190px;
+        }
+
+        .chain-content .filter-form input:focus,
+        .chain-content .filter-form select:focus {
+            border-color: var(--t-primary);
+        }
+
+        .chain-content .filter-form button,
+        .chain-content .reset-btn {
+            height: 40px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 20px;
+            border: 1px solid var(--t-primary);
+            border-radius: 8px;
+            background: var(--t-primary);
+            color: #fff;
+            text-decoration: none;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .chain-content .filter-form button:hover {
+            background: var(--t-primary-dark);
+            border-color: var(--t-primary-dark);
+        }
+
+        .chain-content .reset-btn {
+            background: var(--t-card);
+            color: var(--t-text);
+            border: 1px solid var(--t-line);
+            font-weight: 500;
+            padding: 0 16px;
+        }
+
+        .chain-content .reset-btn:hover {
+            background: #f3f5f9;
+            border-color: #cfd6e0;
+        }
+
+        .chain-content .filter-form button:focus-visible,
+        .chain-content .reset-btn:focus-visible,
+        .chain-content .filter-form input:focus-visible,
+        .chain-content .filter-form select:focus-visible,
+        .chain-content .detail-link:focus-visible,
+        .chain-content .close-detail:focus-visible {
+            outline: 2px solid var(--t-primary);
+            outline-offset: 2px;
+        }
+
+        /* THỐNG KÊ */
+        .chain-content .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(130px, 1fr));
+            gap: 16px;
+        }
+
+        .chain-content .stat-card {
+            padding: 18px 20px;
+        }
+
+        .chain-content .stat-label {
+            color: var(--t-muted);
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .chain-content .stat-value {
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            color: var(--t-text);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* BẢNG */
+        .chain-content .table-wrap { overflow-x: auto; }
+
+        .chain-content table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+
+        .chain-content th {
+            background: transparent;
+            color: var(--t-muted);
+            font-size: 13px;
+            font-weight: 600;
+            text-align: left;
+            white-space: nowrap;
+            padding: 13px 12px;
+            border-bottom: 1px solid var(--t-line);
+        }
+
+        .chain-content td {
+            font-size: 13px;
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--t-line-soft);
+            vertical-align: top;
+        }
+
+        .chain-content tbody tr:hover { background: #f8fafc; }
+        .chain-content tbody tr:last-child td { border-bottom: none; }
+
+        .chain-content .empty {
+            text-align: center;
+            padding: 32px;
+            color: var(--t-faint);
+        }
+
+        .chain-content .status {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .chain-content .st-pending { background: #fdf0d5; color: #8a5a00; }
+        .chain-content .st-approved { background: #dbe8f5; color: #104a77; }
+        .chain-content .st-moving { background: #eef3f9; color: #155a91; box-shadow: inset 0 0 0 1px #c7d6e8; }
+        .chain-content .st-received { background: #dcf0e4; color: #16703f; }
+        .chain-content .st-diff { background: #fff6ee; color: #8a3a0e; box-shadow: inset 0 0 0 1px #f2cfb4; }
+        .chain-content .st-rejected,
+        .chain-content .st-cancelled { background: #fbe6da; color: #8a3a0e; }
+
+        .chain-content .number { font-variant-numeric: tabular-nums; }
+
+        .chain-content .cell-main {
+            font-weight: 600;
+            color: var(--t-text);
+        }
+
+        .chain-content .cell-sub {
+            margin-top: 2px;
+            font-size: 12px;
+            color: var(--t-muted);
+        }
+
+        .chain-content .detail-link {
+            display: inline-flex;
+            padding: 6px 12px;
+            border: 1px solid var(--t-line);
+            border-radius: 8px;
+            color: var(--t-primary);
+            background: var(--t-card);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .chain-content .detail-link:hover {
+            background: #eef3f9;
+            border-color: var(--t-primary);
+        }
+
+        /* CHI TIẾT PHIẾU */
+        .chain-content .detail-panel { scroll-margin-top: 18px; }
+
+        .chain-content .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(150px, 1fr));
+            gap: 16px;
+        }
+
+        .chain-content .detail-item { min-width: 0; }
+
+        .chain-content .detail-label {
+            color: var(--t-muted);
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .chain-content .detail-value {
+            color: var(--t-text);
+            font-size: 13px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .chain-content .route-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .chain-content .route-box {
+            padding: 16px 18px;
+            border: 1px solid var(--t-line);
+            border-radius: var(--t-radius);
+            background: #f8fafc;
+        }
+
+        .chain-content .route-label {
+            color: var(--t-muted);
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        .chain-content .route-name {
+            color: var(--t-text);
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .chain-content .route-sub {
+            color: var(--t-muted);
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .chain-content .close-detail {
+            display: inline-flex;
+            padding: 7px 14px;
+            border: 1px solid var(--t-line);
+            border-radius: 8px;
+            color: var(--t-text);
+            background: var(--t-card);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .chain-content .close-detail:hover {
+            background: #f3f5f9;
+            border-color: #cfd6e0;
+        }
+
+        .chain-content .note-box {
+            padding: 14px 16px;
+            border: 1px solid var(--t-line);
+            border-radius: 8px;
+            background: #f8fafc;
+            color: var(--t-text);
+            font-size: 13px;
+            white-space: pre-wrap;
+        }
+
+        .chain-content .table-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .chain-content .table-title h3,
+        .chain-content .panel-title {
+            margin: 0;
+            color: var(--t-text);
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .chain-content .panel-title {
+            margin-bottom: 14px;
+        }
+
+        .chain-content .table-count {
+            color: var(--t-muted);
+            font-size: 13px;
+        }
+
+        .chain-content .table-count strong { color: var(--t-text); }
+
+        @media (max-width: 1000px) {
+            .chain-content .stats-grid { grid-template-columns: repeat(3, minmax(130px, 1fr)); }
+            .chain-content .detail-grid { grid-template-columns: repeat(2, minmax(150px, 1fr)); }
+        }
+
+        @media (max-width: 650px) {
+            .chain-content .stats-grid { grid-template-columns: repeat(2, minmax(120px, 1fr)); }
+            .chain-content .stat-value { font-size: 22px; }
+            .chain-content .detail-grid,
+            .chain-content .route-grid { grid-template-columns: 1fr; }
+
+            .chain-content .filter-form {
+                flex-direction: column;
+                align-items: stretch;
+                justify-content: flex-start;
+            }
+
+            .chain-content .filter-form label,
+            .chain-content .filter-form input,
+            .chain-content .filter-form select,
+            .chain-content .filter-form button,
+            .chain-content .reset-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <aside th:replace="~{chain/layout/chain-layout :: chainSidebar}"></aside>
+    <div class="main-wrapper">
+        <header th:replace="~{chain/layout/chain-layout :: chainHeader}"></header>
+        <main class="content-body">
+            <div class="chain-content">
+                <section class="message-panel">
+                    <div class="error" th:if="${errorMessage != null}" th:text="${errorMessage}"></div>
+                </section>
+
+                <section class="panel filter-panel">
+                    <form class="filter-form" method="get" th:action="@{/chain/transfers}" id="transferFilterForm">
+                        <label>
+                            <input type="date" name="tuNgay" aria-label="Từ ngày" id="tuNgay" th:value="${tuNgay}">
+                        </label>
+                        <label>
+                            <input type="date" name="denNgay" aria-label="Đến ngày" id="denNgay" th:value="${denNgay}">
+                        </label>
+                        <label>
+                            <select name="trangThai" aria-label="Trạng thái">
+                                <option value="">Tất cả trạng thái</option>
+                                <option value="CHO_DUYET" th:selected="${trangThai == 'CHO_DUYET'}">Chờ duyệt</option>
+                                <option value="DA_DUYET" th:selected="${trangThai == 'DA_DUYET'}">Đã duyệt</option>
+                                <option value="DANG_VAN_CHUYEN" th:selected="${trangThai == 'DANG_VAN_CHUYEN'}">Đang vận chuyển</option>
+                                <option value="DA_NHAN" th:selected="${trangThai == 'DA_NHAN'}">Đã nhận</option>
+                                <option value="CHO_XU_LY_CHENH_LECH" th:selected="${trangThai == 'CHO_XU_LY_CHENH_LECH'}">Chờ xử lý chênh lệch</option>
+                                <option value="TU_CHOI" th:selected="${trangThai == 'TU_CHOI'}">Từ chối</option>
+                                <option value="HUY" th:selected="${trangThai == 'HUY'}">Đã hủy</option>
+                            </select>
+                        </label>
+                        <label>
+                            <input type="text" name="tuKhoa" aria-label="Tìm kiếm" th:value="${tuKhoa}" placeholder="Số phiếu, kho, cửa hàng...">
+                        </label>
+                        <button type="submit">Lọc dữ liệu</button>
+                        <a class="reset-btn" th:href="@{/chain/transfers}">Đặt lại</a>
+                    </form>
+                </section>
+
+                <section class="stats-grid">
+                    <div class="stat-card"><div class="stat-label">Tổng số phiếu</div><div class="stat-value" th:text="${tongPhieu}">0</div></div>
+                    <div class="stat-card"><div class="stat-label">Chờ duyệt</div><div class="stat-value" th:text="${choDuyet}">0</div></div>
+                    <div class="stat-card"><div class="stat-label">Đang xử lý</div><div class="stat-value" th:text="${dangXuLy}">0</div></div>
+                    <div class="stat-card"><div class="stat-label">Đã nhận</div><div class="stat-value" th:text="${daNhan}">0</div></div>
+                    <div class="stat-card"><div class="stat-label">Chờ xử lý chênh lệch</div><div class="stat-value" th:text="${canXuLyChenhLech}">0</div></div>
+                </section>
+
+                <section class="panel">
+                    <div class="table-title">
+                        <h3>Danh sách phiếu điều chuyển</h3>
+                        <span class="table-count">Hiển thị <strong th:text="${tongPhieu}">0</strong> phiếu theo bộ lọc</span>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Số phiếu</th><th>Thời gian tạo</th>
+                                <th>Nơi xuất</th><th>Nơi nhận</th>
+                                <th>Số dòng hàng</th><th>Trạng thái</th><th>Thao tác</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="item : ${transferList}">
+                                <td><b th:text="${item.soPhieu}"></b></td>
+                                <td th:text="${item.taoLuc}"></td>
+                                <td>
+                                    <div class="cell-main" th:text="${item.cuaHangXuat}"></div>
+                                    <div class="cell-sub" th:text="${item.khoXuat}"></div>
+                                </td>
+                                <td>
+                                    <div class="cell-main" th:text="${item.cuaHangNhan}"></div>
+                                    <div class="cell-sub" th:text="${item.khoNhan}"></div>
+                                </td>
+                                <td class="number" th:text="${item.soDongHang}"></td>
+                                <td>
+                                    <span class="status st-pending" th:if="${item.trangThai == 'CHO_DUYET'}">Chờ duyệt</span>
+                                    <span class="status st-approved" th:if="${item.trangThai == 'DA_DUYET'}">Đã duyệt</span>
+                                    <span class="status st-moving" th:if="${item.trangThai == 'DANG_VAN_CHUYEN'}">Đang vận chuyển</span>
+                                    <span class="status st-received" th:if="${item.trangThai == 'DA_NHAN'}">Đã nhận</span>
+                                    <span class="status st-diff" th:if="${item.trangThai == 'CHO_XU_LY_CHENH_LECH'}">Chờ xử lý chênh lệch</span>
+                                    <span class="status st-rejected" th:if="${item.trangThai == 'TU_CHOI'}">Từ chối</span>
+                                    <span class="status st-cancelled" th:if="${item.trangThai == 'HUY'}">Đã hủy</span>
+                                </td>
+                                <td>
+                                    <a class="detail-link"
+   th:href="@{/chain/transfers(tuNgay=${tuNgay},denNgay=${denNgay},trangThai=${trangThai},tuKhoa=${tuKhoa},chiTietId=${item.maDieuChuyen})} + '#chiTietPhieu'">
+    Chi tiết
+</a>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                        <div class="empty" th:if="${#lists.isEmpty(transferList)}">Không tìm thấy phiếu điều chuyển phù hợp.</div>
+                    </div>
+                </section>
+
+                <!-- Chi tiết hiển thị ngay bên dưới danh sách, không chuyển sang trang khác -->
+                <th:block th:if="${transfer != null}">
+                    <section class="panel detail-panel" id="chiTietPhieu">
+                        <div class="table-title">
+                            <div>
+                                <h3>Chi tiết phiếu điều chuyển</h3>
+                                <span class="table-count" th:text="${transfer.soPhieu}"></span>
+                            </div>
+                            <a class="close-detail"
+                               th:href="@{/chain/transfers(tuNgay=${tuNgay},denNgay=${denNgay},trangThai=${trangThai},tuKhoa=${tuKhoa})}">Đóng chi tiết</a>
+                        </div>
+
+                        <div class="detail-grid">
+                            <div class="detail-item"><div class="detail-label">Số phiếu</div><div class="detail-value" th:text="${transfer.soPhieu}"></div></div>
+                            <div class="detail-item"><div class="detail-label">Thời gian tạo</div><div class="detail-value" th:text="${transfer.taoLuc}"></div></div>
+                            <div class="detail-item"><div class="detail-label">Người yêu cầu</div><div class="detail-value" th:text="${transfer.nguoiTao}"></div></div>
+                            <div class="detail-item"><div class="detail-label">Người duyệt</div><div class="detail-value" th:text="${transfer.nguoiDuyet}"></div></div>
+                            <div class="detail-item"><div class="detail-label">Người xuất hàng</div><div class="detail-value" th:text="${transfer.nguoiXuat}"></div></div>
+                            <div class="detail-item"><div class="detail-label">Thời gian xuất</div><div class="detail-value" th:text="${transfer.xuatLuc != null ? transfer.xuatLuc : 'Chưa xuất'}"></div></div>
+                            <div class="detail-item"><div class="detail-label">Người nhận hàng</div><div class="detail-value" th:text="${transfer.nguoiNhan}"></div></div>
+                            <div class="detail-item"><div class="detail-label">Thời gian nhận</div><div class="detail-value" th:text="${transfer.nhanLuc != null ? transfer.nhanLuc : 'Chưa nhận'}"></div></div>
+                        </div>
+                    </section>
+
+                    <section class="panel">
+                        <h3 class="table-title">Thông tin kho điều chuyển</h3>
+                        <div class="route-grid">
+                            <div class="route-box">
+                                <div class="route-label">KHO XUẤT</div>
+                                <div class="route-name" th:text="${transfer.khoXuat}"></div>
+                                <div class="route-sub" th:text="${transfer.maKhoXuat}"></div>
+                                <div class="route-sub" th:text="${transfer.cuaHangXuat + ' · ' + transfer.khuVucXuat}"></div>
+                            </div>
+                            <div class="route-box">
+                                <div class="route-label">KHO NHẬN</div>
+                                <div class="route-name" th:text="${transfer.khoNhan}"></div>
+                                <div class="route-sub" th:text="${transfer.maKhoNhan}"></div>
+                                <div class="route-sub" th:text="${transfer.cuaHangNhan + ' · ' + transfer.khuVucNhan}"></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="panel">
+                        <h3 class="panel-title">Danh sách hàng hóa điều chuyển</h3>
+                        <div class="table-wrap">
+                            <table style="min-width:850px">
+                                <thead><tr><th>STT</th><th>Mã sản phẩm</th><th>Tên sản phẩm</th><th>Đơn vị</th><th>Lô hàng</th><th>Hạn sử dụng</th><th>Số lượng xuất</th><th>Số lượng nhận</th><th>Chênh lệch</th><th>Lý do chênh lệch</th></tr></thead>
+                                <tbody>
+                                <tr th:each="item,iter : ${transferItems}">
+                                    <td th:text="${iter.count}"></td>
+                                    <td th:text="${item.maSanPham}"></td>
+                                    <td th:text="${item.tenSanPham}"></td>
+                                    <td th:text="${item.donVi}"></td>
+                                    <td th:text="${item.maLoHang != null ? item.maLoHang : '—'}"></td>
+                                    <td th:text="${item.hanSuDung != null ? item.hanSuDung : '—'}"></td>
+                                    <td class="number" th:text="${item.soLuongXuat}"></td>
+                                    <td class="number" th:text="${item.soLuongNhan != null ? item.soLuongNhan : 'Chưa nhận'}"></td>
+                                    <td class="number" th:text="${item.chenhLech != null ? item.chenhLech : '—'}"></td>
+                                    <td th:text="${item.lyDoChenhLech != null && !#strings.isEmpty(item.lyDoChenhLech) ? item.lyDoChenhLech : '—'}"></td>
+                                </tr>
+                                </tbody>
+                            </table>
+                            <div class="empty" th:if="${#lists.isEmpty(transferItems)}">Phiếu này chưa có dòng hàng hóa.</div>
+                        </div>
+                    </section>
+
+                    <section class="panel">
+                        <h3 class="panel-title">Ghi chú</h3>
+                        <div class="note-box" th:text="${transfer.ghiChu != null && !#strings.isEmpty(transfer.ghiChu) ? transfer.ghiChu : 'Không có ghi chú.'}"></div>
+                    </section>
+                </th:block>
+            </div>
+        </main>
+    </div>
+</div>
+<script>
+    const fromDate = document.getElementById('tuNgay');
+    const toDate = document.getElementById('denNgay');
+    fromDate.addEventListener('change', () => { toDate.min = fromDate.value; });
+    toDate.addEventListener('change', () => { fromDate.max = toDate.value; });
+</script>
+</body>
+</html>
