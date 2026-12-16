@@ -4,47 +4,45 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Thực hiện kiểm kê</title>
+    <title>Thực hiện kiểm kê - FoodChain</title>
+
+    <link rel="stylesheet" th:href="@{/css/shared.css}">
 
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f5f6fa;
-            margin: 0;
-            padding: 30px;
-            color: #333;
-        }
-
-        .container {
-            max-width: 1400px;
-            margin: auto;
-            padding: 25px;
-            background: white;
-            border-radius: 10px;
-        }
-
-        h1, h3 {
-            color: #245b45;
-        }
-
-        .back-button {
-            display: inline-block;
+        .page-header {
             margin-bottom: 20px;
-            padding: 9px 16px;
-            background: #6c757d;
-            color: white;
-            text-decoration: none;
-            border-radius: 5px;
         }
 
-        .back-button:hover {
-            background: #545b62;
+        .page-header h2 {
+            margin: 0 0 8px;
+            color: var(--text-main, #263238);
+            font-size: 21px;
+        }
+
+        .page-description {
+            color: var(--text-muted, #64748b);
+            font-size: 14px;
+        }
+
+        .content-card {
+            background: white;
+            border: 1px solid var(--border, #e5e7eb);
+            border-radius: 10px;
+            padding: 22px;
+            margin-bottom: 22px;
+        }
+
+        .section-title {
+            color: var(--text-main, #263238);
+            font-size: 17px;
+            margin: 0 0 18px;
         }
 
         .message {
-            padding: 12px;
-            border-radius: 5px;
-            margin: 10px 0;
+            padding: 12px 15px;
+            border-radius: 7px;
+            margin-bottom: 15px;
+            font-size: 14px;
         }
 
         .success {
@@ -57,105 +55,152 @@
             color: #b42318;
         }
 
-        .info-section {
-            background: #f8fbf9;
-            border: 1px solid #d5e4da;
-            border-radius: 8px;
-            padding: 15px 20px;
-            margin: 20px 0;
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px 25px;
         }
 
-        .info-section p {
-            margin: 10px 0;
+        .info-item {
+            padding: 12px;
+            background: #f8faf9;
+            border-radius: 7px;
+            border: 1px solid #edf0ee;
+        }
+
+        .info-item strong {
+            display: block;
+            color: var(--text-muted, #64748b);
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .info-item span {
+            color: var(--text-main, #263238);
+            font-size: 14px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
         }
 
         .table-wrapper {
+            width: 100%;
             overflow-x: auto;
         }
 
         table {
             width: 100%;
-            min-width: 1000px;
+            min-width: 1050px;
             border-collapse: collapse;
-            margin-top: 15px;
         }
 
         th, td {
             padding: 12px;
-            border: 1px solid #ddd;
+            border-bottom: 1px solid var(--border, #e5e7eb);
             text-align: center;
+            font-size: 14px;
         }
 
         th {
-            background: #eaf3ee;
+            background: #f1f6f3;
             color: #245b45;
+            font-weight: 700;
+            white-space: nowrap;
         }
 
         tbody tr:nth-child(even) {
-            background: #f9fafb;
+            background: #fafbfc;
+        }
+
+        tbody tr:hover {
+            background: #f0f7f2;
         }
 
         td input {
             width: 100%;
-            min-width: 100px;
+            min-width: 120px;
             box-sizing: border-box;
-            padding: 8px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
+            padding: 9px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        td input:focus {
+            outline: none;
+            border-color: var(--primary, #d9232e);
+            box-shadow: 0 0 0 2px rgba(217, 35, 46, 0.1);
         }
 
         .actions {
             display: flex;
             align-items: center;
             gap: 12px;
-            margin-top: 20px;
             flex-wrap: wrap;
+            margin-top: 22px;
         }
 
-        button {
+        .btn-submit {
             padding: 10px 18px;
-            background: #26734d;
+            background: var(--primary, #d9232e);
             color: white;
             border: none;
-            border-radius: 5px;
+            border-radius: 6px;
+            font-weight: 600;
             cursor: pointer;
         }
 
-        button:hover:not(:disabled) {
-            background: #1e5c3d;
+        .btn-submit:hover:not(:disabled) {
+            opacity: 0.9;
         }
 
-        button:disabled {
+        .btn-submit:disabled {
             background: #aaa;
             cursor: not-allowed;
         }
 
-        .cancel-button {
+        .btn-back {
             display: inline-block;
             padding: 10px 18px;
-            background: #777;
-            color: white;
+            background: #e5e7eb;
+            color: #374151;
             text-decoration: none;
-            border-radius: 5px;
+            border-radius: 6px;
+            font-size: 14px;
         }
 
-        .cancel-button:hover {
-            background: #555;
+        .btn-back:hover {
+            background: #d1d5db;
         }
 
         .empty {
-            padding: 25px;
-            color: #777;
+            padding: 28px;
+            color: var(--text-muted, #64748b);
             text-align: center;
         }
 
+        .note {
+            color: var(--text-muted, #64748b);
+            font-size: 13px;
+            margin-top: 12px;
+        }
+
         @media (max-width: 700px) {
-            body {
-                padding: 10px;
+            .content-card {
+                padding: 14px;
             }
 
-            .container {
-                padding: 15px;
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .actions {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .actions button,
+            .actions a {
+                text-align: center;
             }
         }
     </style>
@@ -163,137 +208,216 @@
 
 <body>
 
-<div class="container">
+<div class="role-bar" id="roleBar"></div>
 
-    <a th:href="@{/warehouse-staff}" class="back-button">
-        ← Quay lại menu nhân viên kho
-    </a>
+<div class="app-container">
 
-    <h1>THỰC HIỆN KIỂM KÊ</h1>
-
-    <!-- Thông báo -->
-    <div th:if="${thongBao}"
-         class="message success">
-        <span th:text="${thongBao}"></span>
-    </div>
-
-    <div th:if="${loi}"
-         class="message error">
-        <span th:text="${loi}"></span>
-    </div>
-
-    <!-- Thông tin phiếu kiểm kê -->
-    <div class="info-section">
-
-        <h3>THÔNG TIN PHIẾU KIỂM KÊ</h3>
-
-        <p>
-            <strong>Mã phiếu:</strong>
-            <span th:text="${phieuKiemKe.soPhieu}"></span>
-        </p>
-
-        <p>
-            <strong>Mã kho:</strong>
-            <span th:text="${phieuKiemKe.maKho}"></span>
-        </p>
-
-        <p>
-            <strong>Ngày kiểm kê:</strong>
-            <span th:text="${#temporals.format(phieuKiemKe.ngayKiemKe, 'dd/MM/yyyy HH:mm')}"></span>
-        </p>
-
-        <p>
-            <strong>Ghi chú:</strong>
-            <span th:text="${phieuKiemKe.ghiChu}"></span>
-        </p>
-
-    </div>
-
-    <hr>
-
-    <h3>DANH SÁCH SẢN PHẨM CẦN KIỂM KÊ</h3>
-
-    <form th:action="@{/warehouse-staff/kiem-ke/chi-tiet/{id}/ket-qua(id=${phieuKiemKe.maKiemKe})}"
-          method="post">
-
-        <div class="table-wrapper">
-
-            <table>
-                <thead>
-                    <tr>
-                        <th>STT</th>
-                        <th>Mã sản phẩm</th>
-                        <th>Tên sản phẩm</th>
-                        <th>Mã lô hàng</th>
-                        <th>Số lượng hệ thống</th>
-                        <th>Số lượng thực tế</th>
-                        <th>Lý do chênh lệch</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    <tr th:each="sp, stat : ${dsSanPham}">
-                        <td th:text="${stat.count}"></td>
-
-                        <td>
-                            <span th:text="${sp[1]}"></span>
-                            <input type="hidden"
-                                   name="maSanPham"
-                                   th:value="${sp[1]}">
-                        </td>
-
-                        <td th:text="${sp[2]}"></td>
-
-                        <td>
-                            <span th:text="${sp[4] != null ? sp[4] : 'Không có mã lô'}"></span>
-                            <input type="hidden"
-                                   name="maLoHang"
-                                   th:value="${sp[3] != null ? sp[3] : ''}">
-                        </td>
-
-                        <td th:text="${sp[5]}"></td>
-
-                        <td>
-                            <input type="number"
-                                   name="soLuongThucTe"
-                                   min="0"
-                                   step="0.001"
-                                   required>
-                        </td>
-
-                        <td>
-                            <input type="text"
-                                   name="lyDoChenhLech"
-                                   placeholder="Nhập lý do nếu có">
-                        </td>
-                    </tr>
-
-                    <tr th:if="${#lists.isEmpty(dsSanPham)}">
-                        <td colspan="7" class="empty">
-                            Kho hiện chưa có sản phẩm tồn kho.
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand-box">
+            <h2>FoodChain</h2>
+            <span>Quản lý chuỗi cửa hàng</span>
         </div>
 
-        <div class="actions">
+        <div class="nav-section-title">NGHIỆP VỤ NHÂN VIÊN KHO</div>
 
-            <button type="submit"
-                    th:disabled="${#lists.isEmpty(dsSanPham)}">
-                Gửi kết quả kiểm kê
-            </button>
-
-            <a th:href="@{/warehouse-staff/kiem-ke/ke-hoach}"
-               class="cancel-button">
-                Quay lại danh sách
+        <nav>
+            <a th:href="@{/warehouse-staff}">
+                Tổng quan
             </a>
 
-        </div>
+            <a th:href="@{/warehouse-staff/phieu-nhap/tao-moi}">
+                Tạo phiếu nhập kho
+            </a>
 
-    </form>
+            <a th:href="@{/warehouse-staff/phieu-nhap/danh-sach}">
+                Danh sách phiếu nhập
+            </a>
 
+            <a th:href="@{/warehouse-staff/phieu-xuat/tao-moi}">
+                Tạo phiếu xuất kho
+            </a>
+
+            <a th:href="@{/warehouse-staff/phieu-xuat/danh-sach}">
+                Danh sách phiếu xuất
+            </a>
+
+            <a th:href="@{/warehouse-staff/kiem-ke/ke-hoach}"
+               class="active">
+                Kế hoạch kiểm kê
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Nội dung chính -->
+    <div class="main-wrapper">
+
+        <header class="topbar">
+            <div>
+                <h1>Thực hiện kiểm kê</h1>
+                <p>Kiểm đếm số lượng thực tế trong kho</p>
+            </div>
+
+            <div class="user-chip">
+                Nhân viên kho
+            </div>
+        </header>
+
+        <main class="content-body">
+
+            <div class="page-header">
+                <h2>THỰC HIỆN KIỂM KÊ</h2>
+                <p class="page-description">
+                    Kiểm tra số lượng thực tế và ghi nhận chênh lệch so với hệ thống.
+                </p>
+            </div>
+
+            <!-- Thông báo -->
+            <div th:if="${thongBao}"
+                 class="message success">
+                <span th:text="${thongBao}"></span>
+            </div>
+
+            <div th:if="${loi}"
+                 class="message error">
+                <span th:text="${loi}"></span>
+            </div>
+
+            <!-- Thông tin phiếu kiểm kê -->
+            <section class="content-card">
+
+                <h3 class="section-title">THÔNG TIN PHIẾU KIỂM KÊ</h3>
+
+                <div class="info-grid">
+
+                    <div class="info-item">
+                        <strong>Mã phiếu</strong>
+                        <span th:text="${phieuKiemKe.soPhieu}"></span>
+                    </div>
+
+                    <div class="info-item">
+                        <strong>Mã kho</strong>
+                        <span th:text="${phieuKiemKe.maKho}"></span>
+                    </div>
+
+                    <div class="info-item">
+                        <strong>Ngày kiểm kê</strong>
+                        <span th:text="${#temporals.format(phieuKiemKe.ngayKiemKe, 'dd/MM/yyyy HH:mm')}"></span>
+                    </div>
+
+                    <div class="info-item">
+                        <strong>Ghi chú</strong>
+                        <span th:text="${phieuKiemKe.ghiChu}"></span>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- Danh sách sản phẩm -->
+            <section class="content-card">
+
+                <h3 class="section-title">
+                    DANH SÁCH SẢN PHẨM CẦN KIỂM KÊ
+                </h3>
+
+                <form th:action="@{/warehouse-staff/kiem-ke/chi-tiet/{id}/ket-qua(id=${phieuKiemKe.maKiemKe})}"
+                      method="post">
+
+                    <div class="table-wrapper">
+
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>STT</th>
+                                    <th>Mã sản phẩm</th>
+                                    <th>Tên sản phẩm</th>
+                                    <th>Mã lô hàng</th>
+                                    <th>Số lượng hệ thống</th>
+                                    <th>Số lượng thực tế</th>
+                                    <th>Lý do chênh lệch</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <tr th:each="sp, stat : ${dsSanPham}">
+
+                                    <td th:text="${stat.count}"></td>
+
+                                    <td>
+                                        <span th:text="${sp[1]}"></span>
+
+                                        <input type="hidden"
+                                               name="maSanPham"
+                                               th:value="${sp[1]}">
+                                    </td>
+
+                                    <td th:text="${sp[2]}"></td>
+
+                                    <td>
+                                        <span th:text="${sp[4] != null ? sp[4] : 'Không có mã lô'}"></span>
+
+                                        <input type="hidden"
+                                               name="maLoHang"
+                                               th:value="${sp[3] != null ? sp[3] : ''}">
+                                    </td>
+
+                                    <td th:text="${sp[5]}"></td>
+
+                                    <td>
+                                        <input type="number"
+                                               name="soLuongThucTe"
+                                               min="0"
+                                               step="0.001"
+                                               required>
+                                    </td>
+
+                                    <td>
+                                        <input type="text"
+                                               name="lyDoChenhLech"
+                                               placeholder="Nhập lý do nếu có">
+                                    </td>
+
+                                </tr>
+
+                                <tr th:if="${#lists.isEmpty(dsSanPham)}">
+                                    <td colspan="7" class="empty">
+                                        Kho hiện chưa có sản phẩm tồn kho.
+                                    </td>
+                                </tr>
+
+                            </tbody>
+                        </table>
+
+                    </div>
+
+                    <p class="note">
+                        Nhập số lượng thực tế của từng sản phẩm. Nếu có chênh lệch,
+                        hãy ghi rõ lý do để quản lý xem xét.
+                    </p>
+
+                    <div class="actions">
+
+                        <button type="submit"
+                                class="btn-submit"
+                                th:disabled="${#lists.isEmpty(dsSanPham)}">
+                            Gửi kết quả kiểm kê
+                        </button>
+
+                        <a th:href="@{/warehouse-staff/kiem-ke/ke-hoach}"
+                           class="btn-back">
+                            Quay lại danh sách
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+        </main>
+    </div>
 </div>
 
 </body>

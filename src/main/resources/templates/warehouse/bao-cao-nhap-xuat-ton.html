@@ -4,16 +4,53 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Báo cáo nhập - xuất - tồn</title>
+    <title>Báo cáo nhập - xuất - tồn - FoodChain</title>
 
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/shared.css}">
+
     <style>
-        .report-container {
-            max-width: 1200px;
-            margin: 30px auto;
-            padding: 24px;
-            background: #fff;
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .page-header h2 {
+            margin: 0;
+            color: var(--text-main, #263238);
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            padding: 9px 15px;
+            background: #64748b;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .back-button:hover {
+            opacity: 0.9;
+        }
+
+        .section-card {
+            background: white;
+            border: 1px solid var(--border, #e5e7eb);
             border-radius: 10px;
+            padding: 22px;
+            margin-bottom: 22px;
+        }
+
+        .section-title {
+            margin: 0 0 18px;
+            color: var(--text-main, #263238);
+            font-size: 17px;
         }
 
         .filter-form {
@@ -21,165 +58,288 @@
             flex-wrap: wrap;
             align-items: end;
             gap: 16px;
-            margin: 24px 0;
         }
 
-        .filter-form .form-group {
+        .form-group {
             display: flex;
             flex-direction: column;
             gap: 7px;
-        }
-
-        .filter-form input,
-        .filter-form select {
             min-width: 170px;
-            padding: 9px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
+            flex: 1;
         }
 
-        .filter-form button {
-            padding: 10px 18px;
+        .form-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main, #263238);
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 12px;
+            border: 1px solid var(--border, #d1d5db);
+            border-radius: 6px;
+            background: white;
+            color: var(--text-main, #263238);
+            font-size: 14px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary, #d9232e);
+        }
+
+        .btn-search {
+            padding: 10px 20px;
+            min-height: 39px;
             border: none;
-            border-radius: 5px;
-            background: #1976d2;
+            border-radius: 6px;
+            background: var(--primary, #d9232e);
             color: white;
+            font-size: 14px;
+            font-weight: 600;
             cursor: pointer;
         }
 
-        .report-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-        }
-
-        .report-table th,
-        .report-table td {
-            padding: 12px;
-            border: 1px solid #ddd;
-            text-align: center;
-        }
-
-        .report-table th {
-            background: #f1f4f8;
-        }
-
-        .report-table tbody tr:nth-child(even) {
-            background: #f9fafb;
+        .btn-search:hover {
+            opacity: 0.9;
         }
 
         .error-message {
             color: #c62828;
-            margin: 15px 0;
-        }
-
-        .empty-message {
-            margin-top: 20px;
-            color: #666;
+            background: #fff1f0;
+            border: 1px solid #ffc9c5;
+            border-radius: 6px;
+            padding: 11px 14px;
+            margin: 15px 0 0;
         }
 
         .table-wrapper {
+            width: 100%;
             overflow-x: auto;
+        }
+
+        .report-table {
+            width: 100%;
+            min-width: 800px;
+            border-collapse: collapse;
+        }
+
+        .report-table th,
+        .report-table td {
+            padding: 13px 14px;
+            border-bottom: 1px solid var(--border, #e5e7eb);
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .report-table th {
+            background: #f8fafc;
+            color: var(--text-main, #263238);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .report-table tbody tr:hover {
+            background: #fafafa;
+        }
+
+        .report-table td:nth-child(2) {
+            text-align: left;
+        }
+
+        .empty-message {
+            margin-top: 18px;
+            padding: 15px;
+            text-align: center;
+            color: var(--text-muted, #64748b);
+            background: #f8fafc;
+            border-radius: 6px;
+        }
+
+        @media (max-width: 700px) {
+            .section-card {
+                padding: 15px;
+            }
+
+            .filter-form {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .form-group {
+                width: 100%;
+            }
+
+            .btn-search {
+                width: 100%;
+            }
         }
     </style>
 </head>
 
 <body>
 
-<div class="report-container">
+<div class="role-bar" id="roleBar"></div>
 
-    <a th:href="@{/warehouse}"
-       style="display: inline-block; margin-bottom: 20px; padding: 9px 16px;
-              background: #6c757d; color: white; text-decoration: none;
-              border-radius: 5px;">
-        ← Quay lại menu quản lý kho
-    </a>
+<div class="app-container">
 
-    <h2>BÁO CÁO NHẬP - XUẤT - TỒN KHO</h2>
-
-    <!-- Bộ lọc báo cáo -->
-    <form th:action="@{/warehouse/bao-cao/nhap-xuat-ton}"
-          method="get"
-          class="filter-form">
-
-        <div class="form-group">
-            <label>Kho hàng</label>
-            <select name="maKho" required>
-                <option value="">-- Chọn kho --</option>
-
-                <option th:each="kho : ${dsKho}"
-                        th:value="${kho.maKho}"
-                        th:text="${kho.tenKho}"
-                        th:selected="${maKho != null and maKho == kho.maKho}">
-                </option>
-            </select>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand-box">
+            <h2>FoodChain</h2>
+            <span>Quản lý chuỗi cửa hàng</span>
         </div>
 
-        <div class="form-group">
-            <label>Từ ngày</label>
-            <input type="date"
-                   name="tuNgay"
-                   th:value="${tuNgay}"
-                   required>
-        </div>
+        <div class="nav-section-title">QUẢN LÝ KHO</div>
 
-        <div class="form-group">
-            <label>Đến ngày</label>
-            <input type="date"
-                   name="denNgay"
-                   th:value="${denNgay}"
-                   required>
-        </div>
+        <nav>
+            <a th:href="@{/warehouse}">Tổng quan kho</a>
+            <a th:href="@{/warehouse/ton-kho}">Quản lý tồn kho</a>
+            <a th:href="@{/warehouse/ton-kho/canh-bao}">Cảnh báo tồn kho</a>
+            <a th:href="@{/warehouse/ton-kho/sap-het-han}">Cảnh báo lô hàng sắp hết hạn</a>
+            <a th:href="@{/warehouse/lo-hang}">Quản lý lô hàng</a>
+            <a th:href="@{/warehouse/kiem-ke/ke-hoach}">Lập kế hoạch kiểm kê</a>
+            <a th:href="@{/warehouse/kiem-ke/danh-sach}">Danh sách kiểm kê</a>
+            <a th:href="@{/warehouse/kiem-ke/cho-duyet}">Kiểm kê chờ duyệt</a>
+            <a th:href="@{/warehouse/phieu-nhap/cho-duyet}">Phiếu nhập chờ duyệt</a>
+            <a th:href="@{/warehouse/phieu-xuat/cho-duyet}">Phiếu xuất chờ duyệt</a>
+            <a th:href="@{/warehouse/bao-cao/nhap-xuat-ton}"
+               class="active">Báo cáo nhập - xuất - tồn</a>
+            <a th:href="@{/warehouse/lich-su-ton-kho}">Lịch sử tồn kho</a>
+        </nav>
+    </aside>
 
-        <button type="submit">Xem báo cáo</button>
-    </form>
+    <!-- Nội dung chính -->
+    <div class="main-wrapper">
 
-    <!-- Thông báo lỗi -->
-    <p class="error-message"
-       th:if="${loi}"
-       th:text="${loi}">
-    </p>
+        <header class="topbar">
+            <div>
+                <h1>Báo cáo nhập - xuất - tồn</h1>
+                <p>Thống kê tình hình nhập, xuất và tồn kho theo thời gian</p>
+            </div>
 
-    <!-- Bảng kết quả -->
-    <div th:if="${dsBaoCao != null}">
+            <div class="user-chip">
+                Nhân viên quản lý kho
+            </div>
+        </header>
 
-        <h3>Kết quả báo cáo</h3>
+        <main class="content-body">
 
-        <div class="table-wrapper">
-            <table class="report-table">
+            <div class="page-header">
+                <h2>BÁO CÁO NHẬP - XUẤT - TỒN KHO</h2>
 
-                <thead>
-                <tr>
-                    <th>Mã sản phẩm</th>
-                    <th>Tên sản phẩm</th>
-                    <th>Tổng nhập</th>
-                    <th>Tổng xuất</th>
-                    <th>Điều chỉnh</th>
-                    <th>Tồn hiện tại</th>
-                </tr>
-                </thead>
+                <a th:href="@{/warehouse}" class="back-button">
+                    ← Quay lại menu quản lý kho
+                </a>
+            </div>
 
-                <tbody>
-                <tr th:each="item : ${dsBaoCao}">
-                    <td th:text="${item.maSanPham}"></td>
-                    <td th:text="${item.tenSanPham}"></td>
-                    <td th:text="${#numbers.formatDecimal(item.tongNhap, 1, 'COMMA', 2, 'POINT')}"></td>
-                    <td th:text="${#numbers.formatDecimal(item.tongXuat, 1, 'COMMA', 2, 'POINT')}"></td>
-                    <td th:text="${#numbers.formatDecimal(item.tongDieuChinh, 1, 'COMMA', 2, 'POINT')}"></td>
-                    <td th:text="${#numbers.formatDecimal(item.tonHienTai, 1, 'COMMA', 2, 'POINT')}"></td>
-                </tr>
-                </tbody>
+            <!-- Bộ lọc báo cáo -->
+            <section class="section-card">
 
-            </table>
-        </div>
+                <h3 class="section-title">Điều kiện lọc báo cáo</h3>
 
-        <p class="empty-message"
-           th:if="${#lists.isEmpty(dsBaoCao)}">
-            Không có dữ liệu nhập, xuất, tồn trong kho này.
-        </p>
+                <form th:action="@{/warehouse/bao-cao/nhap-xuat-ton}"
+                      method="get"
+                      class="filter-form">
 
+                    <div class="form-group">
+                        <label>Kho hàng</label>
+
+                        <select name="maKho" required>
+                            <option value="">-- Chọn kho --</option>
+
+                            <option th:each="kho : ${dsKho}"
+                                    th:value="${kho.maKho}"
+                                    th:text="${kho.tenKho}"
+                                    th:selected="${maKho != null and maKho == kho.maKho}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Từ ngày</label>
+
+                        <input type="date"
+                               name="tuNgay"
+                               th:value="${tuNgay}"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Đến ngày</label>
+
+                        <input type="date"
+                               name="denNgay"
+                               th:value="${denNgay}"
+                               required>
+                    </div>
+
+                    <button type="submit" class="btn-search">
+                        Xem báo cáo
+                    </button>
+
+                </form>
+
+                <!-- Thông báo lỗi -->
+                <p class="error-message"
+                   th:if="${loi}"
+                   th:text="${loi}">
+                </p>
+
+            </section>
+
+            <!-- Bảng kết quả -->
+            <section class="section-card"
+                     th:if="${dsBaoCao != null}">
+
+                <h3 class="section-title">Kết quả báo cáo</h3>
+
+                <div class="table-wrapper">
+                    <table class="report-table">
+
+                        <thead>
+                            <tr>
+                                <th>Mã sản phẩm</th>
+                                <th>Tên sản phẩm</th>
+                                <th>Tổng nhập</th>
+                                <th>Tổng xuất</th>
+                                <th>Điều chỉnh</th>
+                                <th>Tồn hiện tại</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr th:each="item : ${dsBaoCao}">
+                                <td th:text="${item.maSanPham}"></td>
+
+                                <td th:text="${item.tenSanPham}"></td>
+
+                                <td th:text="${#numbers.formatDecimal(item.tongNhap, 1, 'COMMA', 2, 'POINT')}"></td>
+
+                                <td th:text="${#numbers.formatDecimal(item.tongXuat, 1, 'COMMA', 2, 'POINT')}"></td>
+
+                                <td th:text="${#numbers.formatDecimal(item.tongDieuChinh, 1, 'COMMA', 2, 'POINT')}"></td>
+
+                                <td th:text="${#numbers.formatDecimal(item.tonHienTai, 1, 'COMMA', 2, 'POINT')}"></td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+                </div>
+
+                <p class="empty-message"
+                   th:if="${#lists.isEmpty(dsBaoCao)}">
+                    Không có dữ liệu nhập, xuất, tồn trong kho này.
+                </p>
+
+            </section>
+
+        </main>
     </div>
-
 </div>
 
 </body>

@@ -4,81 +4,70 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lập phiếu xuất kho</title>
+    <title>Lập phiếu xuất kho - FoodChain</title>
 
+    <link rel="stylesheet" th:href="@{/css/shared.css}">
     <script src="https://unpkg.com/html5-qrcode"></script>
 
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f5f6fa;
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .page-header h2 {
             margin: 0;
-            padding: 30px;
-            color: #333;
+            color: var(--text-main, #263238);
+            font-size: 21px;
         }
 
-        .container {
-            max-width: 1100px;
-            margin: auto;
+        .section-card {
             background: white;
-            padding: 25px;
+            border: 1px solid var(--border, #e5e7eb);
             border-radius: 10px;
+            padding: 22px;
+            margin-bottom: 22px;
         }
 
-        h2 {
-            color: #245b45;
-            margin-top: 0;
-        }
-
-        h3 {
-            color: #245b45;
-            margin-bottom: 18px;
-        }
-
-        .back-menu {
-            display: inline-block;
-            margin-bottom: 20px;
-            padding: 9px 16px;
-            background: #6c757d;
-            color: white;
-            text-decoration: none;
-            border-radius: 5px;
-        }
-
-        .back-menu:hover {
-            background: #545b62;
-        }
-
-        .section {
-            margin-top: 25px;
-            padding: 20px;
-            background: #fafcfb;
-            border: 1px solid #e1e9e3;
-            border-radius: 8px;
+        .section-title {
+            color: var(--text-main, #263238);
+            font-size: 17px;
+            margin: 0 0 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border, #e5e7eb);
         }
 
         .form-group {
             margin-bottom: 18px;
         }
 
-        label {
+        .form-group label {
             display: block;
-            font-weight: bold;
+            font-weight: 600;
             margin-bottom: 7px;
+            font-size: 14px;
+            color: var(--text-main, #263238);
         }
 
         input, select, textarea {
             width: 100%;
             box-sizing: border-box;
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
             font-family: Arial, sans-serif;
+            font-size: 14px;
+            color: #333;
+            background: white;
         }
 
         input:focus, select:focus, textarea:focus {
             outline: none;
-            border-color: #26734d;
+            border-color: var(--primary, #d9232e);
         }
 
         textarea {
@@ -86,9 +75,10 @@
         }
 
         .message {
-            padding: 12px;
-            margin-bottom: 15px;
-            border-radius: 5px;
+            padding: 12px 15px;
+            margin-bottom: 18px;
+            border-radius: 6px;
+            font-size: 14px;
         }
 
         .success {
@@ -106,19 +96,25 @@
             color: #946200;
             background: #fff8e6;
             border: 1px solid #f1d58a;
-            border-radius: 5px;
-            padding: 12px;
+            border-radius: 6px;
+            padding: 12px 15px;
             margin: 15px 0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .warning p {
+            margin: 0;
         }
 
         .note {
-            color: #666;
-            font-size: 13px;
+            color: var(--text-muted, #64748b);
+            font-size: 12px;
             margin-top: 6px;
         }
 
         .scan-area {
-            background: #f8fbf9;
+            background: #f8fafc;
             padding: 18px;
             border-radius: 8px;
             border: 1px dashed #9bbba5;
@@ -138,6 +134,7 @@
 
         .scan-input button {
             margin-top: 0;
+            white-space: nowrap;
         }
 
         #khungCamera {
@@ -147,20 +144,22 @@
         }
 
         #trangThaiCamera {
-            color: #666;
-            font-size: 14px;
+            color: var(--text-muted, #64748b);
+            font-size: 13px;
         }
 
         #ketQuaQuetMaVach {
             margin-top: 10px;
             padding: 12px;
-            border-radius: 5px;
+            border-radius: 6px;
             display: none;
+            font-size: 14px;
+            line-height: 1.5;
         }
 
         .san-pham {
-            background: white;
-            border: 1px solid #ddd;
+            background: #fafafa;
+            border: 1px solid var(--border, #e5e7eb);
             border-radius: 8px;
             padding: 18px;
             margin-bottom: 15px;
@@ -174,26 +173,36 @@
 
         .product-grid {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 15px;
+        }
+
+        .so-luong-ton {
+            display: inline-block;
+            padding: 10px 0;
+            font-weight: 700;
+            color: var(--text-main, #263238);
         }
 
         button {
             padding: 10px 16px;
             border: none;
-            border-radius: 5px;
+            border-radius: 6px;
             cursor: pointer;
             font-size: 14px;
+            font-weight: 600;
             margin-top: 15px;
         }
 
-        .btn-primary {
-            background: #26734d;
+        .btn-primary,
+        .btn-submit {
+            background: var(--primary, #d9232e);
             color: white;
         }
 
-        .btn-primary:hover {
-            background: #1e5c3d;
+        .btn-primary:hover,
+        .btn-submit:hover {
+            opacity: 0.9;
         }
 
         .btn-secondary {
@@ -207,7 +216,7 @@
 
         .btn-danger {
             background: #ffe8e8;
-            color: #c0392b;
+            color: #b42318;
         }
 
         .btn-danger:hover {
@@ -224,32 +233,30 @@
         }
 
         .btn-submit {
-            background: #26734d;
-            color: white;
-            font-weight: bold;
+            font-weight: 700;
             padding: 12px 22px;
         }
 
-        .btn-submit:hover {
-            background: #1e5c3d;
-        }
-
         .btn-back {
-            background: #ddd;
-            color: #333;
+            background: #64748b;
+            color: white;
             text-decoration: none;
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             padding: 12px 18px;
-            border-radius: 5px;
+            border-radius: 6px;
             margin-top: 15px;
+            font-size: 14px;
+            font-weight: 600;
         }
 
         .btn-back:hover {
-            background: #ccc;
+            opacity: 0.9;
         }
 
         .form-actions {
-            margin-top: 25px;
+            margin-top: 20px;
             display: flex;
             gap: 12px;
             flex-wrap: wrap;
@@ -257,11 +264,7 @@
         }
 
         @media (max-width: 700px) {
-            body {
-                padding: 10px;
-            }
-
-            .container {
+            .section-card {
                 padding: 15px;
             }
 
@@ -273,219 +276,329 @@
                 flex-direction: column;
                 align-items: stretch;
             }
+
+            .scan-input button {
+                width: 100%;
+            }
+
+            .form-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .form-actions button,
+            .form-actions a {
+                width: 100%;
+                box-sizing: border-box;
+                text-align: center;
+            }
         }
     </style>
 </head>
 
 <body>
 
-<div class="container">
+<div class="role-bar" id="roleBar"></div>
 
-    <a th:href="@{/warehouse-staff}" class="back-menu">
-        ← Quay lại menu nhân viên kho
-    </a>
+<div class="app-container">
 
-    <h2 id="tieuDe">LẬP PHIẾU XUẤT KHO</h2>
-
-    <p th:if="${thongBao}" th:text="${thongBao}"
-       class="message success"></p>
-
-    <p th:if="${loi}" th:text="${loi}"
-       class="message error"></p>
-
-    <form th:action="@{/warehouse-staff/phieu-xuat/tao-moi}"
-          method="post">
-
-        <!-- 1. Thông tin phiếu xuất -->
-        <div class="section">
-
-            <h3>1. Thông tin phiếu xuất</h3>
-
-            <div class="form-group">
-                <label>Kho xuất:</label>
-                <select name="maKho" id="maKho" required>
-                    <option value="">-- Chọn kho --</option>
-                    <option th:each="kho : ${dsKho}"
-                            th:value="${kho.maKho}"
-                            th:text="${kho.tenKho}">
-                    </option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label>Nhân viên lập phiếu:</label>
-                <select name="maNhanVien" required>
-                    <option value="">-- Chọn nhân viên --</option>
-                    <option th:each="nv : ${dsNhanVien}"
-                            th:value="${nv.maNhanVien}"
-                            th:text="${nv.maNhanVien + ' - ' + nv.hoTen}">
-                    </option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label>Loại xuất:</label>
-                <select name="loaiXuat" id="loaiXuat" required>
-                    <option value="">-- Chọn loại xuất --</option>
-                    <option value="BAN_HANG">Bán hàng</option>
-                    <option value="DIEU_CHUYEN">Điều chuyển</option>
-                    <option value="HANG_HONG">Hàng hỏng</option>
-                    <option value="HET_HAN">Hết hạn</option>
-                    <option value="KHAC">Khác</option>
-                </select>
-            </div>
-
-            <div id="thongTinLoaiXuat" class="warning">
-                <p>
-                    Phiếu ghi nhận hàng hỏng sẽ được gửi đến quản lý để duyệt.
-                    Tồn kho chỉ được cập nhật sau khi phiếu được duyệt.
-                </p>
-            </div>
-
-            <div class="form-group">
-                <label id="nhanLyDo">Lý do xuất:</label>
-                <textarea id="lyDo" name="lyDo" maxlength="500"
-                          placeholder="Nhập lý do xuất kho"
-                          rows="3"></textarea>
-            </div>
-
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand-box">
+            <h2>FoodChain</h2>
+            <span>Quản lý chuỗi cửa hàng</span>
         </div>
 
-        <!-- 2. Quét mã vạch -->
-        <div class="section">
+        <div class="nav-section-title">NGHIỆP VỤ NHÂN VIÊN KHO</div>
 
-            <h3>2. QUÉT MÃ VẠCH SẢN PHẨM</h3>
+        <nav>
+            <a th:href="@{/warehouse-staff}">
+                Tổng quan
+            </a>
 
-            <p>
-                Chọn kho xuất trước, sau đó dùng máy quét mã vạch
-                hoặc nhập mã sản phẩm vào ô bên dưới.
-            </p>
+            <a th:href="@{/warehouse-staff/phieu-nhap/tao-moi}">
+                Tạo phiếu nhập kho
+            </a>
 
-            <div class="scan-area">
+            <a th:href="@{/warehouse-staff/phieu-nhap/danh-sach}">
+                Danh sách phiếu nhập
+            </a>
 
-                <div class="scan-input">
-                    <input type="text"
-                           id="maVach"
-                           placeholder="Quét hoặc nhập mã vạch sản phẩm"
-                           autocomplete="off">
+            <a th:href="@{/warehouse-staff/phieu-xuat/tao-moi}"
+               class="active">
+                Tạo phiếu xuất kho
+            </a>
 
-                    <button type="button"
-                            class="btn-primary"
-                            onclick="traCuuMaVach()">
-                        Tra cứu sản phẩm
-                    </button>
+            <a th:href="@{/warehouse-staff/phieu-xuat/danh-sach}">
+                Danh sách phiếu xuất
+            </a>
 
-                    <button type="button"
-                            class="btn-camera"
-                            onclick="batCamera()">
-                        📷 Quét bằng camera
-                    </button>
+            <a th:href="@{/warehouse-staff/kiem-ke/ke-hoach}">
+                Kế hoạch kiểm kê
+            </a>
+        </nav>
+    </aside>
 
-                    <button type="button"
-                            class="btn-danger"
-                            onclick="tatCamera()">
-                        Tắt camera
-                    </button>
-                </div>
+    <!-- Nội dung chính -->
+    <div class="main-wrapper">
 
-                <div id="khungCamera"></div>
-
-                <p id="trangThaiCamera"></p>
-
-                <div id="ketQuaQuetMaVach"></div>
-
+        <header class="topbar">
+            <div>
+                <h1>Lập phiếu xuất kho</h1>
+                <p>Tạo phiếu xuất hàng và gửi quản lý phê duyệt</p>
             </div>
 
-        </div>
+            <div class="user-chip">
+                Nhân viên kho
+            </div>
+        </header>
 
-        <!-- 3. Danh sách sản phẩm xuất -->
-        <div class="section">
+        <main class="content-body">
 
-            <h3 id="tieuDeSanPham">3. Danh sách sản phẩm xuất</h3>
+            <div class="page-header">
+                <h2 id="tieuDe">LẬP PHIẾU XUẤT KHO</h2>
 
-            <div id="danhSachSanPham">
+                <a th:href="@{/warehouse-staff}"
+                   class="btn-back">
+                    ← Quay lại menu nhân viên kho
+                </a>
+            </div>
 
-                <div class="san-pham">
+            <p th:if="${thongBao}"
+               th:text="${thongBao}"
+               class="message success"></p>
 
-                    <div class="product-grid">
+            <p th:if="${loi}"
+               th:text="${loi}"
+               class="message error"></p>
 
-                        <div class="form-group">
-                            <label>Sản phẩm:</label>
-                            <select name="maSanPham"
-                                    class="chon-san-pham"
-                                    required disabled>
-                                <option value="">-- Chọn kho trước --</option>
-                            </select>
+            <form th:action="@{/warehouse-staff/phieu-xuat/tao-moi}"
+                  method="post">
+
+                <!-- 1. Thông tin phiếu xuất -->
+                <section class="section-card">
+
+                    <h3 class="section-title">
+                        1. Thông tin phiếu xuất
+                    </h3>
+
+                    <div class="form-group">
+                        <label>Kho xuất:</label>
+
+                        <select name="maKho" id="maKho" required>
+                            <option value="">-- Chọn kho --</option>
+
+                            <option th:each="kho : ${dsKho}"
+                                    th:value="${kho.maKho}"
+                                    th:text="${kho.tenKho}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Nhân viên lập phiếu:</label>
+
+                        <select name="maNhanVien" required>
+                            <option value="">-- Chọn nhân viên --</option>
+
+                            <option th:each="nv : ${dsNhanVien}"
+                                    th:value="${nv.maNhanVien}"
+                                    th:text="${nv.maNhanVien + ' - ' + nv.hoTen}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Loại xuất:</label>
+
+                        <select name="loaiXuat" id="loaiXuat" required>
+                            <option value="">-- Chọn loại xuất --</option>
+                            <option value="BAN_HANG">Bán hàng</option>
+                            <option value="DIEU_CHUYEN">Điều chuyển</option>
+                            <option value="HANG_HONG">Hàng hỏng</option>
+                            <option value="HET_HAN">Hết hạn</option>
+                            <option value="KHAC">Khác</option>
+                        </select>
+                    </div>
+
+                    <div id="thongTinLoaiXuat" class="warning">
+                        <p>
+                            Phiếu ghi nhận hàng hỏng sẽ được gửi đến quản lý để duyệt.
+                            Tồn kho chỉ được cập nhật sau khi phiếu được duyệt.
+                        </p>
+                    </div>
+
+                    <div class="form-group">
+                        <label id="nhanLyDo">Lý do xuất:</label>
+
+                        <textarea id="lyDo"
+                                  name="lyDo"
+                                  maxlength="500"
+                                  placeholder="Nhập lý do xuất kho"
+                                  rows="3"></textarea>
+                    </div>
+
+                </section>
+
+                <!-- 2. Quét mã vạch -->
+                <section class="section-card">
+
+                    <h3 class="section-title">
+                        2. QUÉT MÃ VẠCH SẢN PHẨM
+                    </h3>
+
+                    <p>
+                        Chọn kho xuất trước, sau đó dùng máy quét mã vạch
+                        hoặc nhập mã sản phẩm vào ô bên dưới.
+                    </p>
+
+                    <div class="scan-area">
+
+                        <div class="scan-input">
+
+                            <input type="text"
+                                   id="maVach"
+                                   placeholder="Quét hoặc nhập mã vạch sản phẩm"
+                                   autocomplete="off">
+
+                            <button type="button"
+                                    class="btn-primary"
+                                    onclick="traCuuMaVach()">
+                                Tra cứu sản phẩm
+                            </button>
+
+                            <button type="button"
+                                    class="btn-camera"
+                                    onclick="batCamera()">
+                                📷 Quét bằng camera
+                            </button>
+
+                            <button type="button"
+                                    class="btn-danger"
+                                    onclick="tatCamera()">
+                                Tắt camera
+                            </button>
+
                         </div>
 
-                        <div class="form-group">
-                            <label>Lô hàng:</label>
-                            <select name="maLoHang" class="chon-lo-hang">
-                                <option value="">-- Chọn sản phẩm trước --</option>
-                            </select>
-                        </div>
+                        <div id="khungCamera"></div>
 
-                        <div class="form-group">
-                            <label>Số lượng tồn:</label>
-                            <span class="so-luong-ton">--</span>
-                        </div>
+                        <p id="trangThaiCamera"></p>
 
-                        <div class="form-group">
-                            <label>Số lượng:</label>
-                            <input type="number" name="soLuong"
-                                   min="0.001" step="0.001" required>
+                        <div id="ketQuaQuetMaVach"></div>
+
+                    </div>
+
+                </section>
+
+                <!-- 3. Danh sách sản phẩm xuất -->
+                <section class="section-card">
+
+                    <h3 class="section-title" id="tieuDeSanPham">
+                        3. Danh sách sản phẩm xuất
+                    </h3>
+
+                    <div id="danhSachSanPham">
+
+                        <div class="san-pham">
+
+                            <div class="product-grid">
+
+                                <div class="form-group">
+                                    <label>Sản phẩm:</label>
+
+                                    <select name="maSanPham"
+                                            class="chon-san-pham"
+                                            required
+                                            disabled>
+                                        <option value="">
+                                            -- Chọn kho trước --
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Lô hàng:</label>
+
+                                    <select name="maLoHang"
+                                            class="chon-lo-hang">
+                                        <option value="">
+                                            -- Chọn sản phẩm trước --
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Số lượng tồn:</label>
+                                    <span class="so-luong-ton">--</span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Số lượng:</label>
+
+                                    <input type="number"
+                                           name="soLuong"
+                                           min="0.001"
+                                           step="0.001"
+                                           required>
+                                </div>
+
+                            </div>
+
+                            <button type="button"
+                                    class="btn-danger"
+                                    onclick="xoaSanPham(this)">
+                                Xóa sản phẩm
+                            </button>
+
+                            <hr>
+
                         </div>
 
                     </div>
 
                     <button type="button"
-                            class="btn-danger"
-                            onclick="xoaSanPham(this)">
-                        Xóa sản phẩm
+                            class="btn-secondary"
+                            onclick="themSanPham()">
+                        + Thêm sản phẩm
                     </button>
 
-                    <hr>
-                </div>
+                </section>
 
-            </div>
+                <!-- 4. Hoàn tất -->
+                <section class="section-card">
 
-            <button type="button"
-                    class="btn-secondary"
-                    onclick="themSanPham()">
-                + Thêm sản phẩm
-            </button>
+                    <h3 class="section-title">
+                        4. Hoàn tất phiếu xuất
+                    </h3>
 
-        </div>
+                    <p>
+                        Sau khi lập phiếu, phiếu sẽ được gửi đến quản lý
+                        để kiểm tra và duyệt. Tồn kho chỉ được cập nhật
+                        sau khi phiếu được duyệt.
+                    </p>
 
-        <!-- 4. Hoàn tất -->
-        <div class="section">
+                    <div class="form-actions">
 
-            <h3>4. Hoàn tất phiếu xuất</h3>
+                        <button type="submit"
+                                id="nutGui"
+                                class="btn-submit">
+                            Lập phiếu xuất
+                        </button>
 
-            <p>
-                Sau khi lập phiếu, phiếu sẽ được gửi đến quản lý
-                để kiểm tra và duyệt. Tồn kho chỉ được cập nhật
-                sau khi phiếu được duyệt.
-            </p>
+                        <a th:href="@{/warehouse-staff/phieu-xuat/danh-sach}"
+                           class="btn-back">
+                            Quay lại danh sách phiếu xuất
+                        </a>
 
-            <div class="form-actions">
+                    </div>
 
-                <button type="submit"
-                        id="nutGui"
-                        class="btn-submit">
-                    Lập phiếu xuất
-                </button>
+                </section>
 
-                <a th:href="@{/warehouse-staff/phieu-xuat/danh-sach}"
-                   class="btn-back">
-                    Quay lại danh sách phiếu xuất
-                </a>
+            </form>
 
-            </div>
-
-        </div>
-
-    </form>
+        </main>
+    </div>
 </div>
 
 <script>
@@ -859,7 +972,6 @@ window.addEventListener("load", function() {
     maVachInput.focus();
 });
 
-
 let boQuetCamera = null;
 
 // Bật camera
@@ -947,7 +1059,6 @@ async function tatCamera() {
     document.getElementById("trangThaiCamera").textContent =
         "Camera đã tắt.";
 }
-
 </script>
 
 </body>

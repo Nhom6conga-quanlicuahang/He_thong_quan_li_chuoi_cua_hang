@@ -4,105 +4,240 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cảnh báo lô hàng sắp hết hạn</title>
+    <title>Cảnh báo lô hàng sắp hết hạn - FoodChain</title>
+
+    <link rel="stylesheet" th:href="@{/css/shared.css}">
 
     <style>
-        .container {
-            max-width: 1200px;
-            margin: 30px auto;
-            padding: 24px;
-            background: #fff;
+        .warehouse-content {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .warehouse-page-heading h2 {
+            margin: 0 0 8px;
+            color: var(--text-main, #333);
+        }
+
+        .warehouse-page-heading p {
+            margin: 0;
+            color: var(--text-muted, #777);
+            line-height: 1.6;
+        }
+
+        .warehouse-card {
+            padding: 22px;
+            background: var(--bg-card, #fff);
+            border: 1px solid var(--border, #e5e7eb);
             border-radius: 10px;
         }
 
-        .back-button {
+        .warehouse-card-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .warehouse-card-heading h3 {
+            margin: 0;
+            color: var(--text-main, #333);
+            font-size: 17px;
+        }
+
+        .expiry-warning-label {
             display: inline-block;
-            margin-bottom: 20px;
-            padding: 9px 16px;
-            background: #6c757d;
-            color: white;
-            text-decoration: none;
-            border-radius: 5px;
+            padding: 7px 13px;
+            border-radius: 20px;
+            background: #fff0e8;
+            color: #d9531e;
+            font-size: 13px;
+            font-weight: 600;
         }
 
-        .back-button:hover {
-            background: #545b62;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-        }
-
-        th, td {
-            padding: 12px;
-            border: 1px solid #ddd;
-            text-align: center;
-        }
-
-        th {
-            background: #f1f4f8;
-        }
-
-        tbody tr:nth-child(even) {
-            background: #f9fafb;
-        }
-
-        .table-wrapper {
+        .warehouse-table-wrapper {
             overflow-x: auto;
+        }
+
+        .warehouse-table {
+            width: 100%;
+            min-width: 900px;
+            border-collapse: collapse;
+        }
+
+        .warehouse-table th,
+        .warehouse-table td {
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--border, #e5e7eb);
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .warehouse-table th {
+            background: #f8f9fb;
+            color: var(--text-main, #333);
+            font-weight: 700;
+        }
+
+        .warehouse-table tbody tr:hover {
+            background: #fffaf7;
+        }
+
+        .warehouse-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .expiry-date {
+            color: #d9531e;
+            font-weight: 700;
+        }
+
+        .warehouse-empty {
+            padding: 30px !important;
+            color: var(--text-muted, #777);
+        }
+
+        .warehouse-back-link {
+            display: inline-block;
+            color: var(--primary, #d9232e);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .warehouse-back-link:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .warehouse-card {
+                padding: 15px;
+            }
         }
     </style>
 </head>
+
 <body>
 
-<div class="container">
+<div class="role-bar" id="roleBar"></div>
 
-    <a th:href="@{/warehouse}" class="back-button">
-        ← Quay lại menu quản lý kho
-    </a>
+<div class="app-container">
 
-    <h1>CẢNH BÁO LÔ HÀNG SẮP HẾT HẠN</h1>
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="brand-box">
+            <div class="brand-badge">ĐN</div>
+            <div>
+                <div class="brand-title">DANANG FRESH CHAIN</div>
+                <div class="brand-sub">Nhóm 6 con gà • 24CNTT1</div>
+            </div>
+        </div>
 
-    <p>
-        Danh sách các lô hàng có hạn sử dụng trong vòng 14 ngày
-        và vẫn còn số lượng tồn kho.
-    </p>
+        <div class="nav-section-title">Chức năng phân hệ</div>
 
-    <div class="table-wrapper">
-        <table>
-            <thead>
-                <tr>
-                    <th>Mã lô hàng</th>
-                    <th>Mã lô</th>
-                    <th>Mã kho</th>
-                    <th>Mã sản phẩm</th>
-                    <th>Tên sản phẩm</th>
-                    <th>Hạn sử dụng</th>
-                    <th>Số lượng tồn</th>
-                </tr>
-            </thead>
+        <ul class="nav-list">
+            <li><a th:href="@{/warehouse}">Tổng quan kho</a></li>
+            <li><a th:href="@{/warehouse/ton-kho}">Quản lý tồn kho</a></li>
+            <li><a th:href="@{/warehouse/ton-kho/canh-bao}">Cảnh báo tồn kho</a></li>
+            <li><a th:href="@{/warehouse/ton-kho/sap-het-han}">Cảnh báo lô hàng sắp hết hạn</a></li>
+            <li><a th:href="@{/warehouse/lo-hang}">Quản lý lô hàng</a></li>
+            <li><a th:href="@{/warehouse/kiem-ke/ke-hoach}">Lập kế hoạch kiểm kê</a></li>
+            <li><a th:href="@{/warehouse/kiem-ke/danh-sach}">Danh sách kiểm kê</a></li>
+            <li><a th:href="@{/warehouse/kiem-ke/cho-duyet}">Kiểm kê chờ duyệt</a></li>
+            <li><a th:href="@{/warehouse/phieu-nhap/cho-duyet}">Phiếu nhập chờ duyệt</a></li>
+            <li><a th:href="@{/warehouse/phieu-xuat/cho-duyet}">Phiếu xuất chờ duyệt</a></li>
+            <li><a th:href="@{/warehouse/bao-cao/nhap-xuat-ton}">Báo cáo nhập - xuất - tồn</a></li>
+            <li><a th:href="@{/warehouse/lich-su-ton-kho}">Lịch sử tồn kho</a></li>
+        </ul>
+    </aside>
 
-            <tbody>
-                <tr th:each="loHang : ${danhSachLoHangSapHetHan}">
-                    <td th:text="${loHang[0]}"></td>
-                    <td th:text="${loHang[1]}"></td>
-                    <td th:text="${loHang[2]}"></td>
-                    <td th:text="${loHang[3]}"></td>
-                    <td th:text="${loHang[4]}"></td>
-                    <td th:text="${loHang[5]}"></td>
-                    <td th:text="${loHang[6]}"></td>
-                </tr>
+    <!-- MAIN CONTENT -->
+    <div class="main-wrapper">
 
-                <tr th:if="${#lists.isEmpty(danhSachLoHangSapHetHan)}">
-                    <td colspan="7">
-                        Hiện không có lô hàng nào sắp hết hạn.
-                    </td>
-                </tr>
-            </tbody>
-        </table>
+        <header class="topbar">
+            <div class="page-heading">
+                <h1>Cảnh báo lô hàng sắp hết hạn</h1>
+                <p>Phân hệ: Quản lý kho</p>
+            </div>
+
+            <div class="topbar-controls">
+                <div class="user-chip">Nhân viên quản lý kho</div>
+            </div>
+        </header>
+
+        <main class="content-body">
+
+            <div class="warehouse-content">
+
+                <div class="warehouse-page-heading">
+                    <h2>Danh sách lô hàng sắp hết hạn</h2>
+                    <p>
+                        Theo dõi các lô hàng có hạn sử dụng trong vòng 14 ngày
+                        và vẫn còn số lượng tồn kho.
+                    </p>
+                </div>
+
+                <section class="warehouse-card">
+
+                    <div class="warehouse-card-heading">
+                        <h3>Thông tin lô hàng cần theo dõi</h3>
+
+                        <span class="expiry-warning-label">
+                            ⚠ Cảnh báo hạn sử dụng
+                        </span>
+                    </div>
+
+                    <div class="warehouse-table-wrapper">
+                        <table class="warehouse-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Mã lô hàng</th>
+                                    <th>Mã lô</th>
+                                    <th>Mã kho</th>
+                                    <th>Mã sản phẩm</th>
+                                    <th>Tên sản phẩm</th>
+                                    <th>Hạn sử dụng</th>
+                                    <th>Số lượng tồn</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                <tr th:each="loHang : ${danhSachLoHangSapHetHan}">
+                                    <td th:text="${loHang[0]}"></td>
+                                    <td th:text="${loHang[1]}"></td>
+                                    <td th:text="${loHang[2]}"></td>
+                                    <td th:text="${loHang[3]}"></td>
+                                    <td th:text="${loHang[4]}"></td>
+                                    <td class="expiry-date"
+                                        th:text="${loHang[5]}"></td>
+                                    <td th:text="${loHang[6]}"></td>
+                                </tr>
+
+                                <tr th:if="${#lists.isEmpty(danhSachLoHangSapHetHan)}">
+                                    <td colspan="7" class="warehouse-empty">
+                                        ✓ Hiện không có lô hàng nào sắp hết hạn.
+                                    </td>
+                                </tr>
+                            </tbody>
+
+                        </table>
+                    </div>
+
+                </section>
+
+                <div>
+                    <a th:href="@{/warehouse}" class="warehouse-back-link">
+                        ← Quay lại menu quản lý kho
+                    </a>
+                </div>
+
+            </div>
+
+        </main>
     </div>
-
 </div>
 
 </body>

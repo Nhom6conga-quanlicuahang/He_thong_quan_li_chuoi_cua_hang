@@ -4,142 +4,201 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lịch sử biến động tồn kho</title>
+    <title>Lịch sử biến động tồn kho - FoodChain</title>
 
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/shared.css}">
 
     <style>
-        .ban {
-            color: #1976d2;
-            font-weight: bold;
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 22px;
         }
 
-        .hao-hut {
-            color: #d32f2f;
-            font-weight: bold;
-        }
-
-        .hang-hong {
-            color: #e58a00;
-            font-weight: bold;
-        }
-
-        .container {
-            max-width: 1250px;
-            margin: 30px auto;
-            padding: 24px;
-            background: white;
-            border-radius: 10px;
+        .page-header h2 {
+            margin: 0;
+            color: var(--text-main, #263238);
         }
 
         .back-button {
-            display: inline-block;
-            margin-bottom: 20px;
-            padding: 9px 16px;
-            background: #6c757d;
+            display: inline-flex;
+            align-items: center;
+            padding: 9px 15px;
+            background: #64748b;
             color: white;
             text-decoration: none;
-            border-radius: 5px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
         }
 
         .back-button:hover {
-            background: #545b62;
+            opacity: 0.9;
+        }
+
+        .section-card {
+            background: white;
+            border: 1px solid var(--border, #e5e7eb);
+            border-radius: 10px;
+            padding: 22px;
+            margin-bottom: 22px;
+        }
+
+        .section-title {
+            margin: 0 0 18px;
+            color: var(--text-main, #263238);
+            font-size: 17px;
         }
 
         .filter-form {
             display: flex;
             flex-wrap: wrap;
             align-items: end;
-            gap: 15px;
-            margin: 25px 0;
+            gap: 16px;
         }
 
         .form-group {
             display: flex;
             flex-direction: column;
             gap: 7px;
+            min-width: 160px;
+            flex: 1;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main, #263238);
         }
 
         .form-group select,
         .form-group input {
-            min-width: 160px;
-            padding: 9px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-        }
-
-        button {
-            padding: 10px 18px;
-            background: #1976d2;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: #125ca5;
-        }
-
-        .table-wrapper {
-            overflow-x: auto;
-        }
-
-        table {
             width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
+            box-sizing: border-box;
+            padding: 10px 12px;
+            border: 1px solid var(--border, #d1d5db);
+            border-radius: 6px;
+            background: white;
+            font-size: 14px;
+            color: var(--text-main, #263238);
         }
 
-        th, td {
-            padding: 12px;
-            border: 1px solid #ddd;
-            text-align: center;
+        .form-group select:focus,
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary, #d9232e);
         }
 
-        th {
-            background: #f1f4f8;
+        .btn-search {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            background: var(--primary, #d9232e);
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            min-height: 39px;
         }
 
-        tbody tr:nth-child(even) {
-            background: #f9fafb;
-        }
-
-        .nhap {
-            color: #16803c;
-            font-weight: bold;
-        }
-
-        .xuat {
-            color: #d32f2f;
-            font-weight: bold;
-        }
-
-        .dieu-chinh {
-            color: #e58a00;
-            font-weight: bold;
+        .btn-search:hover {
+            opacity: 0.9;
         }
 
         .error {
             color: #d32f2f;
-            margin: 15px 0;
+            background: #fff1f0;
+            border: 1px solid #ffc9c5;
+            border-radius: 6px;
+            padding: 11px 14px;
+            margin: 15px 0 0;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            min-width: 1050px;
+            border-collapse: collapse;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 12px 13px;
+            border-bottom: 1px solid var(--border, #e5e7eb);
+            text-align: center;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .data-table th {
+            background: #f8fafc;
+            color: var(--text-main, #263238);
+            font-weight: 700;
+        }
+
+        .data-table tbody tr:hover {
+            background: #fafafa;
+        }
+
+        .nhap {
+            color: #16803c;
+            font-weight: 700;
+        }
+
+        .xuat {
+            color: #d32f2f;
+            font-weight: 700;
+        }
+
+        .ban {
+            color: #1976d2;
+            font-weight: 700;
+        }
+
+        .hao-hut {
+            color: #d32f2f;
+            font-weight: 700;
+        }
+
+        .hang-hong {
+            color: #e58a00;
+            font-weight: 700;
+        }
+
+        .dieu-chinh {
+            color: #e58a00;
+            font-weight: 700;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px !important;
+            color: var(--text-muted, #64748b);
         }
 
         @media (max-width: 700px) {
-            .container {
-                margin: 10px;
+            .section-card {
                 padding: 15px;
             }
 
             .filter-form {
-                align-items: stretch;
                 flex-direction: column;
+                align-items: stretch;
             }
 
-            .form-group select,
-            .form-group input {
+            .form-group {
                 width: 100%;
-                box-sizing: border-box;
+            }
+
+            .btn-search {
+                width: 100%;
             }
         }
     </style>
@@ -147,135 +206,208 @@
 
 <body>
 
-<div class="container">
+<div class="role-bar" id="roleBar"></div>
 
-    <a th:href="@{/warehouse}" class="back-button">
-        ← Quay lại menu quản lý kho
-    </a>
+<div class="app-container">
 
-    <h2>LỊCH SỬ BIẾN ĐỘNG TỒN KHO</h2>
-
-    <!-- Bộ lọc -->
-    <form th:action="@{/warehouse/lich-su-ton-kho}"
-          method="get"
-          class="filter-form">
-
-        <div class="form-group">
-            <label>Kho hàng</label>
-            <select name="maKho" required>
-                <option value="">-- Chọn kho --</option>
-                <option th:each="kho : ${dsKho}"
-                        th:value="${kho.maKho}"
-                        th:text="${kho.tenKho}"
-                        th:selected="${maKho != null and maKho == kho.maKho}">
-                </option>
-            </select>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand-box">
+            <h2>FoodChain</h2>
+            <span>Quản lý chuỗi cửa hàng</span>
         </div>
 
-        <div class="form-group">
-            <label>Loại biến động</label>
-            <select name="loaiBienDong">
-                <option value="">Tất cả</option>
-                <option value="NHAP"
-                        th:selected="${loaiBienDong == 'NHAP'}">
-                    Nhập kho
-                </option>
-                <option value="XUAT"
-                        th:selected="${loaiBienDong == 'XUAT'}">
-                    Xuất kho
-                </option>
-                <option value="DIEU_CHINH"
-                        th:selected="${loaiBienDong == 'DIEU_CHINH'}">
-                    Điều chỉnh
-                </option>
-            </select>
-        </div>
+        <div class="nav-section-title">QUẢN LÝ KHO</div>
 
-        <div class="form-group">
-            <label>Từ ngày</label>
-            <input type="date" name="tuNgay" th:value="${tuNgay}">
-        </div>
+        <nav>
+            <a th:href="@{/warehouse}">Tổng quan kho</a>
+            <a th:href="@{/warehouse/ton-kho}">Quản lý tồn kho</a>
+            <a th:href="@{/warehouse/ton-kho/canh-bao}">Cảnh báo tồn kho</a>
+            <a th:href="@{/warehouse/ton-kho/sap-het-han}">Cảnh báo lô hàng sắp hết hạn</a>
+            <a th:href="@{/warehouse/lo-hang}">Quản lý lô hàng</a>
+            <a th:href="@{/warehouse/kiem-ke/ke-hoach}">Lập kế hoạch kiểm kê</a>
+            <a th:href="@{/warehouse/kiem-ke/danh-sach}">Danh sách kiểm kê</a>
+            <a th:href="@{/warehouse/kiem-ke/cho-duyet}">Kiểm kê chờ duyệt</a>
+            <a th:href="@{/warehouse/phieu-nhap/cho-duyet}">Phiếu nhập chờ duyệt</a>
+            <a th:href="@{/warehouse/phieu-xuat/cho-duyet}">Phiếu xuất chờ duyệt</a>
+            <a th:href="@{/warehouse/bao-cao/nhap-xuat-ton}">Báo cáo nhập - xuất - tồn</a>
+            <a th:href="@{/warehouse/lich-su-ton-kho}"
+               class="active">Lịch sử tồn kho</a>
+        </nav>
+    </aside>
 
-        <div class="form-group">
-            <label>Đến ngày</label>
-            <input type="date" name="denNgay" th:value="${denNgay}">
-        </div>
+    <!-- Nội dung chính -->
+    <div class="main-wrapper">
 
-        <button type="submit">Tìm kiếm</button>
-    </form>
+        <header class="topbar">
+            <div>
+                <h1>Lịch sử biến động tồn kho</h1>
+                <p>Theo dõi lịch sử nhập, xuất và điều chỉnh tồn kho</p>
+            </div>
 
-    <p class="error" th:if="${loi}" th:text="${loi}"></p>
+            <div class="user-chip">
+                Nhân viên quản lý kho
+            </div>
+        </header>
 
-    <!-- Bảng lịch sử -->
-    <div th:if="${dsLichSu != null}" class="table-wrapper">
+        <main class="content-body">
 
-        <table>
-            <thead>
-            <tr>
-                <th>Mã biến động</th>
-                <th>Mã sản phẩm</th>
-                <th>Mã lô hàng</th>
-                <th>Loại biến động</th>
-                <th>Số lượng thay đổi</th>
-                <th>Tồn sau biến động</th>
-                <th>Loại chứng từ</th>
-                <th>Mã chứng từ</th>
-                <th>Thời điểm</th>
-            </tr>
-            </thead>
+            <div class="page-header">
+                <h2>LỊCH SỬ BIẾN ĐỘNG TỒN KHO</h2>
 
-            <tbody>
-            <tr th:each="item : ${dsLichSu}">
-                <td th:text="${item.maBienDong}"></td>
-                <td th:text="${item.maSanPham}"></td>
-                <td th:text="${item.maLoHang != null ? item.maLoHang : '-'}"></td>
+                <a th:href="@{/warehouse}" class="back-button">
+                    ← Quay lại menu quản lý kho
+                </a>
+            </div>
 
-                <td>
-                    <span th:if="${item.loaiBienDong == 'NHAP'}"
-                        class="nhap">Nhập kho</span>
+            <!-- Bộ lọc -->
+            <section class="section-card">
 
-                    <span th:if="${item.loaiBienDong == 'XUAT'}"
-                        class="xuat">Xuất kho</span>
+                <h3 class="section-title">Bộ lọc lịch sử tồn kho</h3>
 
-                    <span th:if="${item.loaiBienDong == 'BAN'}"
-                        class="ban">Bán hàng</span>
+                <form th:action="@{/warehouse/lich-su-ton-kho}"
+                      method="get"
+                      class="filter-form">
 
-                    <span th:if="${item.loaiBienDong == 'HAO_HUT'}"
-                        class="hao-hut">Hao hụt</span>
+                    <div class="form-group">
+                        <label>Kho hàng</label>
+                        <select name="maKho" required>
+                            <option value="">-- Chọn kho --</option>
+                            <option th:each="kho : ${dsKho}"
+                                    th:value="${kho.maKho}"
+                                    th:text="${kho.tenKho}"
+                                    th:selected="${maKho != null and maKho == kho.maKho}">
+                            </option>
+                        </select>
+                    </div>
 
-                    <span th:if="${item.loaiBienDong == 'HANG_HONG'}"
-                        class="hang-hong">Hàng hỏng</span>
+                    <div class="form-group">
+                        <label>Loại biến động</label>
+                        <select name="loaiBienDong">
+                            <option value="">Tất cả</option>
+                            <option value="NHAP"
+                                    th:selected="${loaiBienDong == 'NHAP'}">
+                                Nhập kho
+                            </option>
+                            <option value="XUAT"
+                                    th:selected="${loaiBienDong == 'XUAT'}">
+                                Xuất kho
+                            </option>
+                            <option value="DIEU_CHINH"
+                                    th:selected="${loaiBienDong == 'DIEU_CHINH'}">
+                                Điều chỉnh
+                            </option>
+                        </select>
+                    </div>
 
-                    <span th:if="${item.loaiBienDong == 'DIEU_CHINH'}"
-                        class="dieu-chinh">Điều chỉnh</span>
+                    <div class="form-group">
+                        <label>Từ ngày</label>
+                        <input type="date" name="tuNgay" th:value="${tuNgay}">
+                    </div>
 
-                    <span th:if="${item.loaiBienDong != 'NHAP'
-                        and item.loaiBienDong != 'XUAT'
-                        and item.loaiBienDong != 'BAN'
-                        and item.loaiBienDong != 'HAO_HUT'
-                        and item.loaiBienDong != 'HANG_HONG'
-                        and item.loaiBienDong != 'DIEU_CHINH'}"
-                        th:text="${item.loaiBienDong}">
-                    </span>
-                </td>
+                    <div class="form-group">
+                        <label>Đến ngày</label>
+                        <input type="date" name="denNgay" th:value="${denNgay}">
+                    </div>
 
-                <td th:text="${item.soLuongThayDoi}"></td>
-                <td th:text="${item.tonSau}"></td>
-                <td th:text="${item.loaiChungTu}"></td>
-                <td th:text="${item.maChungTu}"></td>
-                <td th:text="${item.thoiDiem != null
-                    ? #temporals.format(item.thoiDiem, 'dd/MM/yyyy HH:mm:ss')
-                    : '-'}"></td>
-            </tr>
-            </tbody>
-        </table>
+                    <button type="submit" class="btn-search">
+                        Tìm kiếm
+                    </button>
 
-        <p th:if="${#lists.isEmpty(dsLichSu)}">
-            Không tìm thấy lịch sử biến động tồn kho.
-        </p>
+                </form>
 
+                <p class="error" th:if="${loi}" th:text="${loi}"></p>
+
+            </section>
+
+            <!-- Bảng lịch sử -->
+            <section class="section-card"
+                     th:if="${dsLichSu != null}">
+
+                <h3 class="section-title">Danh sách biến động tồn kho</h3>
+
+                <div class="table-wrapper">
+                    <table class="data-table">
+
+                        <thead>
+                            <tr>
+                                <th>Mã biến động</th>
+                                <th>Mã sản phẩm</th>
+                                <th>Mã lô hàng</th>
+                                <th>Loại biến động</th>
+                                <th>Số lượng thay đổi</th>
+                                <th>Tồn sau biến động</th>
+                                <th>Loại chứng từ</th>
+                                <th>Mã chứng từ</th>
+                                <th>Thời điểm</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr th:each="item : ${dsLichSu}">
+                                <td th:text="${item.maBienDong}"></td>
+
+                                <td th:text="${item.maSanPham}"></td>
+
+                                <td th:text="${item.maLoHang != null
+                                    ? item.maLoHang : '-'}"></td>
+
+                                <td>
+                                    <span th:if="${item.loaiBienDong == 'NHAP'}"
+                                          class="nhap">Nhập kho</span>
+
+                                    <span th:if="${item.loaiBienDong == 'XUAT'}"
+                                          class="xuat">Xuất kho</span>
+
+                                    <span th:if="${item.loaiBienDong == 'BAN'}"
+                                          class="ban">Bán hàng</span>
+
+                                    <span th:if="${item.loaiBienDong == 'HAO_HUT'}"
+                                          class="hao-hut">Hao hụt</span>
+
+                                    <span th:if="${item.loaiBienDong == 'HANG_HONG'}"
+                                          class="hang-hong">Hàng hỏng</span>
+
+                                    <span th:if="${item.loaiBienDong == 'DIEU_CHINH'}"
+                                          class="dieu-chinh">Điều chỉnh</span>
+
+                                    <span th:if="${item.loaiBienDong != 'NHAP'
+                                        and item.loaiBienDong != 'XUAT'
+                                        and item.loaiBienDong != 'BAN'
+                                        and item.loaiBienDong != 'HAO_HUT'
+                                        and item.loaiBienDong != 'HANG_HONG'
+                                        and item.loaiBienDong != 'DIEU_CHINH'}"
+                                          th:text="${item.loaiBienDong}">
+                                    </span>
+                                </td>
+
+                                <td th:text="${item.soLuongThayDoi}"></td>
+
+                                <td th:text="${item.tonSau}"></td>
+
+                                <td th:text="${item.loaiChungTu}"></td>
+
+                                <td th:text="${item.maChungTu}"></td>
+
+                                <td th:text="${item.thoiDiem != null
+                                    ? #temporals.format(item.thoiDiem, 'dd/MM/yyyy HH:mm:ss')
+                                    : '-'}"></td>
+                            </tr>
+
+                            <tr th:if="${#lists.isEmpty(dsLichSu)}">
+                                <td colspan="9" class="empty">
+                                    Không tìm thấy lịch sử biến động tồn kho.
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+                </div>
+
+            </section>
+
+        </main>
     </div>
-
 </div>
 
 </body>
