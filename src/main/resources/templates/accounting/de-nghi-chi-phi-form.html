@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Thêm đề nghị chi phí</title>
+    <link rel="stylesheet" th:href="@{/css/accounting.css}">
+</head>
+<body>
+<div class="container">
+    <h1>Thêm đề nghị chi phí</h1>
+
+    <div class="card">
+        <form th:action="@{/accounting/de-nghi-chi-phi/them}"
+              th:object="${deNghiChiPhi}" method="post">
+
+            <div class="form-group">
+                <label>Số đề nghị</label>
+                <input type="text" th:field="*{soDeNghi}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Mã cửa hàng</label>
+                <input type="number" th:field="*{maCuaHang}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Mã người đề nghị</label>
+                <input type="number" th:field="*{maNguoiDeNghi}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Mã kế toán kiểm tra (có thể bỏ trống)</label>
+                <input type="number" th:field="*{maKeToanKiemTra}">
+            </div>
+
+            <div class="form-group">
+                <label>Mã người duyệt (có thể bỏ trống)</label>
+                <input type="number" th:field="*{maNguoiDuyet}">
+            </div>
+
+            <div class="form-group">
+                <label>Nội dung</label>
+                <textarea th:field="*{noiDung}" required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Số tiền đề xuất</label>
+                <input type="number" min="0.01" step="0.01"
+                       th:field="*{soTienDeXuat}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Chứng từ minh chứng</label>
+                <input type="text" th:field="*{chungTuMinhChung}">
+            </div>
+
+            <div class="actions">
+                <button class="btn" type="submit">Lưu đề nghị</button>
+                <a class="btn btn-secondary" th:href="@{/accounting/de-nghi-chi-phi}">Quay lại</a>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>
