@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Chỉnh sửa quyền | FoodChain</title>
+    <link rel="stylesheet" th:href="@{/css/foodchain.css}">
+    <script th:src="@{/js/foodchain.js}" defer></script>
+</head>
+<body>
+<div class="fc-shell">
+    <aside th:replace="~{layout/sidebar :: sidebar}"></aside>
+    <div class="fc-main-column">
+        <header th:replace="~{layout/header :: header}"></header>
+        <main class="fc-content">
+            <section class="fc-card">
+                <h1>Phân quyền vai trò</h1>
+                <p>Vai trò: <strong th:text="${role.tenVaiTro}">Tên vai trò</strong></p>
+                <p>Mã: <code th:text="${role.maVaiTroCode}">ROLE_CODE</code></p>
+
+                <form class="fc-form"
+                      th:action="@{/admin/roles/{id}/permissions(id=${role.maVaiTro})}"
+                      method="post">
+                    <label class="permission" th:each="permission : ${permissions}">
+                        <span>
+                            <input type="checkbox" name="maQuyen" th:value="${permission.maQuyen}"
+                                   th:checked="${selectedPermissionIds.contains(permission.maQuyen)}">
+                            <strong th:text="${permission.tenQuyen}">Tên quyền</strong>
+                            <small th:text="${permission.maQuyenCode}">PERMISSION_CODE</small>
+                            <span th:if="${permission.moTa != null}"
+                                  th:text="${permission.moTa}"></span>
+                        </span>
+                    </label>
+                    <button class="fc-button" type="submit">Lưu phân quyền</button>
+                </form>
+                <p><a th:href="@{/admin/roles}">Quay lại danh sách vai trò</a></p>
+            </section>
+        </main>
+        <footer th:replace="~{layout/footer :: footer}"></footer>
+    </div>
+</div>
+</body>
+</html>

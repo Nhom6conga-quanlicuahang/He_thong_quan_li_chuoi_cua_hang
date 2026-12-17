@@ -3,9 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Điều chuyển hàng hóa | FoodChain</title>
+    <title>Điều phối hàng hóa | FoodChain</title>
     <link rel="stylesheet" th:href="@{/css/shared.css}">
     <link rel="stylesheet" th:href="@{/css/chain.css}">
+    <link rel="stylesheet" th:href="@{/css/foodchain.css}">
+    
     <style>
         * { box-sizing: border-box; }
 
@@ -380,6 +382,8 @@
 
         .chain-content .table-count strong { color: var(--t-text); }
 
+
+
         @media (max-width: 1000px) {
             .chain-content .stats-grid { grid-template-columns: repeat(3, minmax(130px, 1fr)); }
             .chain-content .detail-grid { grid-template-columns: repeat(2, minmax(150px, 1fr)); }
@@ -405,6 +409,28 @@
                 width: 100%;
             }
         }
+        /* BỐ CỤC ĐỒNG BỘ VỚI TRANG KHUYẾN MÃI */
+        .chain-content .table-title h2 { margin: 0 0 2px; }
+        .chain-content .transfer-dialog section form button { height: 40px; padding: 0 18px; border: 1px solid var(--t-primary); border-radius: 8px; background: var(--t-primary); color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+        .chain-content .transfer-dialog section form button:hover { background: var(--t-primary-dark); }
+        .chain-content .transfer-dialog section input { min-height: 40px; padding: 0 12px; border: 1px solid var(--t-line); border-radius: 8px; font: inherit; font-size: 13px; }
+
+        .chain-content .transfer-dialog { position: fixed; inset: 0; margin: auto; height: fit-content; width: min(760px, calc(100% - 32px)); max-height: 90vh; overflow-y: auto; padding: 24px; border: 1px solid var(--t-line); border-radius: 12px; color: var(--t-text); box-shadow: 0 12px 40px rgba(21,28,40,.18); }
+        .chain-content .transfer-dialog:not([open]) { display: none !important; }
+        .chain-content .transfer-dialog.wide { width: min(980px, calc(100% - 32px)); }
+        .chain-content .transfer-dialog::backdrop { background: rgba(21,28,40,.5); }
+        .chain-content .transfer-dialog .panel { border: 0; border-radius: 0; padding: 0; }
+        .chain-content .transfer-dialog .panel + .panel { margin-top: 22px; }
+
+        .chain-content .transfer-dialog .detail-grid { display: block; border: 1px solid var(--t-line); border-radius: 8px; overflow: hidden; }
+        .chain-content .transfer-dialog .detail-item { display: grid; grid-template-columns: 32% 1fr; border-bottom: 1px solid var(--t-line-soft); }
+        .chain-content .transfer-dialog .detail-item:last-child { border-bottom: 0; }
+        .chain-content .transfer-dialog .detail-label { margin: 0; padding: 12px 16px; background: #f8fafc; border-right: 1px solid var(--t-line-soft); font-weight: 600; font-size: 13px; }
+        .chain-content .transfer-dialog .detail-value { padding: 12px 16px; font-weight: 500; }
+
+        @media (max-width: 650px) {
+            .chain-content .table-title { flex-wrap: wrap; }
+        }
     </style>
 </head>
 <body>
@@ -414,17 +440,10 @@
         <header th:replace="~{chain/layout/chain-layout :: chainHeader}"></header>
         <main class="content-body">
             <div class="chain-content">
-                <section class="message-panel">
-                    <div class="error" th:if="${errorMessage != null}" th:text="${errorMessage}"></div>
-                </section>
-
                 <section class="panel filter-panel">
                     <form class="filter-form" method="get" th:action="@{/chain/transfers}" id="transferFilterForm">
                         <label>
-                            <input type="date" name="tuNgay" aria-label="Từ ngày" id="tuNgay" th:value="${tuNgay}">
-                        </label>
-                        <label>
-                            <input type="date" name="denNgay" aria-label="Đến ngày" id="denNgay" th:value="${denNgay}">
+                            <input type="text" name="tuKhoa" aria-label="Tìm kiếm" th:value="${tuKhoa}" placeholder="Số phiếu, kho, cửa hàng...">
                         </label>
                         <label>
                             <select name="trangThai" aria-label="Trạng thái">
@@ -439,11 +458,19 @@
                             </select>
                         </label>
                         <label>
-                            <input type="text" name="tuKhoa" aria-label="Tìm kiếm" th:value="${tuKhoa}" placeholder="Số phiếu, kho, cửa hàng...">
+                            <input type="date" name="tuNgay" aria-label="Từ ngày" id="tuNgay" th:value="${tuNgay}">
                         </label>
-                        <button type="submit">Lọc dữ liệu</button>
-                        <a class="reset-btn" th:href="@{/chain/transfers}">Đặt lại</a>
+                        <label>
+                            <input type="date" name="denNgay" aria-label="Đến ngày" id="denNgay" th:value="${denNgay}">
+                        </label>
+                        <button type="submit">Tìm kiếm / Lọc</button>
+                        <a class="reset-btn" th:href="@{/chain/transfers}">Xóa bộ lọc</a>
                     </form>
+                </section>
+
+                <section class="message-panel">
+                    <div class="error" th:if="${errorMessage != null}" th:text="${errorMessage}"></div>
+                    <div class="error" th:if="${successMessage != null}" style="background:#e7f6ec;border-color:#b8e0c4;color:#176b35" th:text="${successMessage}"></div>
                 </section>
 
                 <section class="stats-grid">
@@ -456,8 +483,10 @@
 
                 <section class="panel">
                     <div class="table-title">
-                        <h3>Danh sách phiếu điều chuyển</h3>
-                        <span class="table-count">Hiển thị <strong th:text="${tongPhieu}">0</strong> phiếu theo bộ lọc</span>
+                        <div>
+                            <h2>Danh sách phiếu điều phối</h2>
+                            <span class="table-count">Hiển thị <strong th:text="${tongPhieu}">0</strong> phiếu theo bộ lọc</span>
+                        </div>
                     </div>
                     <div class="table-wrap">
                         <table>
@@ -504,11 +533,11 @@
                 </section>
 
                 <!-- Chi tiết hiển thị ngay bên dưới danh sách, không chuyển sang trang khác -->
-                <th:block th:if="${transfer != null}">
-                    <section class="panel detail-panel" id="chiTietPhieu">
+                <dialog class="transfer-dialog wide" id="chiTietPhieu" th:if="${transfer != null}">
+                    <section class="panel detail-panel">
                         <div class="table-title">
                             <div>
-                                <h3>Chi tiết phiếu điều chuyển</h3>
+                                <h3>Chi tiết phiếu điều phối</h3>
                                 <span class="table-count" th:text="${transfer.soPhieu}"></span>
                             </div>
                             <a class="close-detail"
@@ -528,7 +557,7 @@
                     </section>
 
                     <section class="panel">
-                        <h3 class="table-title">Thông tin kho điều chuyển</h3>
+                        <h3 class="table-title">Thông tin kho điều phối</h3>
                         <div class="route-grid">
                             <div class="route-box">
                                 <div class="route-label">KHO XUẤT</div>
@@ -573,11 +602,63 @@
                         <h3 class="panel-title">Ghi chú</h3>
                         <div class="note-box" th:text="${transfer.ghiChu != null && !#strings.isEmpty(transfer.ghiChu) ? transfer.ghiChu : 'Không có ghi chú.'}"></div>
                     </section>
-                </th:block>
+                    <section class="panel" th:if="${transfer.trangThai == 'CHO_DUYET'}">
+                        <h3 class="panel-title">Xử lý yêu cầu</h3>
+                        <div style="display:flex;gap:10px;flex-wrap:wrap">
+                            <form method="post" th:action="@{/chain/transfers/{id}/approve(id=${transfer.maDieuChuyen})}"><button type="submit">Phê duyệt</button></form>
+                            <form method="post" th:action="@{/chain/transfers/{id}/reject(id=${transfer.maDieuChuyen})}" style="display:flex;gap:8px"><input name="lyDo" placeholder="Lý do từ chối" maxlength="450"><button type="submit">Từ chối</button></form>
+                        </div>
+                    </section>
+                    <section class="panel" th:if="${transfer.trangThai == 'DA_DUYET'}">
+                        <h3 class="panel-title">Xuất hàng khỏi kho nguồn</h3>
+                        <p>Hệ thống sẽ kiểm tra tồn kho, trừ tồn kho nguồn và ghi nhận biến động kho.</p>
+                        <form method="post" th:action="@{/chain/transfers/{id}/dispatch(id=${transfer.maDieuChuyen})}"><button type="submit">Xác nhận xuất kho</button></form>
+                    </section>
+                    <section class="panel" th:if="${transfer.trangThai == 'DANG_VAN_CHUYEN'}">
+                        <h3 class="panel-title">Xác nhận hàng thực nhận</h3>
+                        <form method="post" th:action="@{/chain/transfers/{id}/receive(id=${transfer.maDieuChuyen})}">
+                            <div class="table-wrap"><table style="min-width:700px"><thead><tr><th>Sản phẩm</th><th>Số lượng xuất</th><th>Số lượng thực nhận</th><th>Lý do chênh lệch (nếu có)</th></tr></thead><tbody>
+                            <tr th:each="item : ${transferItems}"><td th:text="${item.tenSanPham}"></td><td th:text="${item.soLuongXuat}"></td>
+                            <td><input type="number" min="0" step="0.001" required th:name="${'soLuongNhan_' + item.maCtDieuChuyen}" th:value="${item.soLuongXuat}"></td>
+                            <td><input type="text" maxlength="500" th:name="${'lyDo_' + item.maCtDieuChuyen}" placeholder="Nhập nếu có chênh lệch"></td></tr>
+                            </tbody></table></div><button type="submit">Xác nhận nhận hàng</button>
+                        </form>
+                    </section>
+                    <section class="panel" th:if="${transfer.trangThai == 'CHO_XU_LY_CHENH_LECH'}">
+                        <h3 class="panel-title">Xử lý chênh lệch</h3>
+                        <p>Hàng thực nhận đã được cộng vào kho nhận. Kiểm tra biên bản chênh lệch trước khi hoàn tất phiếu.</p>
+                        <form method="post" th:action="@{/chain/transfers/{id}/resolve-difference(id=${transfer.maDieuChuyen})}"><button type="submit">Xác nhận đã xử lý chênh lệch</button></form>
+                    </section>
+                </dialog>
+
             </div>
         </main>
+        <footer th:replace="~{layout/footer :: footer}"></footer>
     </div>
 </div>
+
+<script>
+(() => {
+    // Nút "Đóng chi tiết" tắt cửa sổ ngay tại chỗ
+    document.addEventListener('click', event => {
+        const button = event.target.closest('.transfer-dialog .close-detail');
+        if (!button) return;
+        event.preventDefault();
+        button.closest('dialog').close();
+    });
+
+    // Chi tiết được tải từ máy chủ: mở sẵn, đóng thì bỏ chiTietId khỏi địa chỉ
+    const detail = document.getElementById('chiTietPhieu');
+    if (!detail) return;
+    detail.addEventListener('close', () => {
+        const url = new URL(location.href);
+        url.searchParams.delete('chiTietId');
+        url.hash = '';
+        history.replaceState(null, '', url);
+    });
+    detail.showModal();
+})();
+</script>
 <script>
     const fromDate = document.getElementById('tuNgay');
     const toDate = document.getElementById('denNgay');

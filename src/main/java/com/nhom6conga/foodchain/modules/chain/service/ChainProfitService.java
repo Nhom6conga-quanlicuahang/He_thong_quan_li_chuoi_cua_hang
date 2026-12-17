@@ -65,7 +65,7 @@ public class ChainProfitService {
         // Quản lý chuỗi: được xem toàn bộ khu vực.
         boolean xemToanChuoi = scopes.stream().anyMatch(scope ->
                 "CHAIN_MANAGER".equals(scope.getMaVaiTroCode())
-                && "TOAN_HE_THONG".equals(scope.getPhamViLoai())
+                && "TOAN_CHUOI".equals(scope.getPhamViLoai())
         );
 
         // Quản lý khu vực: chỉ xem các khu vực được phân công.

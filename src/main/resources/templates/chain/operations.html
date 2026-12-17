@@ -1,6 +1,329 @@
+
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Giám sát hoạt động | FoodChain</title><link rel="stylesheet" th:href="@{/css/shared.css}"><link rel="stylesheet" th:href="@{/css/chain.css}"><style>*{box-sizing:border-box}.chain-content{display:flex;flex-direction:column;gap:18px}.panel{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:20px;box-shadow:0 2px 8px rgba(15,23,42,.04)}.panel h2{font-size:16px;margin:0 0 15px;color:#17324d}.hint{font-size:12px;color:#64748b;margin:0 0 14px}.error{padding:12px 15px;border-radius:7px;background:#fee2e2;color:#991b1b}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:850px}th{background:#f8fafc;color:#64748b;font-size:12px;text-align:left;white-space:nowrap;padding:12px;border-bottom:1px solid #e2e8f0}td{font-size:13px;padding:12px;border-bottom:1px solid #edf2f7;vertical-align:top}tbody tr:hover{background:#fafcff}.empty{text-align:center;padding:32px;color:#64748b}.status{display:inline-block;padding:4px 8px;border-radius:20px;background:#eef2ff;color:#3730a3;font-size:11px;font-weight:600}.toolbar{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.toolbar label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#64748b}.toolbar input{height:36px;padding:0 10px;border:1px solid #cbd5e1;border-radius:6px}.toolbar button{height:36px;padding:0 16px;border:0;border-radius:6px;background:#195c91;color:white;cursor:pointer}.num{font-variant-numeric:tabular-nums;white-space:nowrap}</style></head>
-<body><div class="app-container"><aside th:replace="~{chain/layout/chain-layout :: chainSidebar}"></aside><div class="main-wrapper"><header th:replace="~{chain/layout/chain-layout :: chainHeader}"></header><main class="content-body"><div class="chain-content">
-<div class="panel"><h2>Giám sát hoạt động</h2><p class="hint">Nhật ký hoạt động theo khoảng thời gian; tối đa 500 bản ghi mới nhất trong phạm vi được phân quyền.</p><form class="toolbar" method="get" th:action="@{/chain/operations}"><label>Từ ngày<input type="date" name="tuNgay" th:value="${tuNgay}" required></label><label>Đến ngày<input type="date" name="denNgay" th:value="${denNgay}" required></label><button type="submit">Lọc nhật ký</button></form><div class="error" th:if="${errorMessage != null}" th:text="${errorMessage}"></div></div>
-<div class="panel"><div class="table-wrap"><table><thead><tr><th>Thời gian</th><th>Tài khoản</th><th>Hành động</th><th>Đối tượng</th><th>Mã đối tượng</th><th>Khu vực</th><th>Cửa hàng</th><th>Địa chỉ IP</th></tr></thead><tbody><tr th:each="item : ${operationList}"><td><span th:text="${item.taoLuc}"></span></td><td><span th:text="${item.taiKhoan}"></span></td><td><span th:text="${item.hanhDong}"></span></td><td><span th:text="${item.doiTuong}"></span></td><td><span th:text="${item.maDoiTuong != null ? item.maDoiTuong : '—'}"></span></td><td><span th:text="${item.tenKhuVuc != null ? item.tenKhuVuc : '—'}"></span></td><td><span th:text="${item.tenCuaHang != null ? item.tenCuaHang : '—'}"></span></td><td><span th:text="${item.diaChiIp != null ? item.diaChiIp : '—'}"></span></td></tr></tbody></table><div class="empty" th:if="${#lists.isEmpty(operationList)}">Chưa có dữ liệu phù hợp.</div></div></div>
-</div></main></div></div></body></html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Giám sát hoạt động | FoodChain</title>
+
+    <link rel="stylesheet" th:href="@{/css/shared.css}">
+    <link rel="stylesheet" th:href="@{/css/chain.css}">
+    <link rel="stylesheet" th:href="@{/css/foodchain.css}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        /* Bảng màu dùng riêng cho trang này */
+        .chain-content {
+            --g-card: #ffffff;
+            --g-line: #e3e7ee;
+            --g-line-soft: #eef1f5;
+            --g-text: #151c28;
+            --g-muted: #5b6575;
+            --g-faint: #8a94a3;
+            --g-primary: #155a91;
+            --g-primary-dark: #104a77;
+            --g-radius: 10px;
+
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+            color: var(--g-text);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .chain-content .panel {
+            background: var(--g-card);
+            border: 1px solid var(--g-line);
+            border-radius: var(--g-radius);
+            padding: 20px 22px;
+            box-shadow: none;
+        }
+
+        /* BỘ LỌC: không có khung, các nút nằm cùng một hàng, dồn sang phải */
+        .chain-content .filter-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            background: transparent;
+            border: none;
+            border-radius: 0;
+            padding: 0;
+        }
+
+        .chain-content .error {
+            order: -1;
+            padding: 14px 18px;
+            border: 1px solid #f2cfb4;
+            border-radius: var(--g-radius);
+            background: #fbe6da;
+            color: #8a3a0e;
+            font-size: 14px;
+        }
+
+        .chain-content .toolbar {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .chain-content .toolbar label {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .chain-content .toolbar input {
+            height: 40px;
+            min-width: 150px;
+            padding: 0 12px;
+            border: 1px solid var(--g-line);
+            border-radius: 8px;
+            background: var(--g-card);
+            color: var(--g-text);
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .chain-content .toolbar input:focus {
+            border-color: var(--g-primary);
+        }
+
+        .chain-content .toolbar button {
+            height: 40px;
+            padding: 0 20px;
+            border: 1px solid var(--g-primary);
+            border-radius: 8px;
+            background: var(--g-primary);
+            color: #fff;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .15s ease;
+        }
+
+        .chain-content .toolbar button:hover {
+            background: var(--g-primary-dark);
+            border-color: var(--g-primary-dark);
+        }
+
+        .chain-content .toolbar button:focus-visible,
+        .chain-content .toolbar input:focus-visible {
+            outline: 2px solid var(--g-primary);
+            outline-offset: 2px;
+        }
+
+        /* Bảng */
+        .chain-content .table-wrap {
+            overflow-x: auto;
+        }
+
+        .chain-content table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        .chain-content th {
+            background: transparent;
+            color: var(--g-muted);
+            font-size: 13px;
+            font-weight: 600;
+            text-align: left;
+            white-space: nowrap;
+            padding: 13px 12px;
+            border-bottom: 1px solid var(--g-line);
+        }
+
+        .chain-content td {
+            font-size: 13px;
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--g-line-soft);
+            vertical-align: top;
+        }
+
+        .chain-content tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .chain-content tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .chain-content .empty {
+            text-align: center;
+            padding: 32px;
+            color: var(--g-faint);
+        }
+
+        /* Responsive */
+        @media (max-width: 650px) {
+            .chain-content .panel {
+                padding: 16px;
+            }
+
+            .chain-content .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+                justify-content: flex-start;
+            }
+
+            .chain-content .toolbar label,
+            .chain-content .toolbar input,
+            .chain-content .toolbar button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- Sidebar -->
+        <aside th:replace="~{chain/layout/chain-layout :: chainSidebar}"></aside>
+
+        <div class="main-wrapper">
+
+            <!-- Header -->
+            <header th:replace="~{chain/layout/chain-layout :: chainHeader}"></header>
+
+            <main class="content-body">
+
+                <div class="chain-content">
+
+                    <!-- Bộ lọc nhật ký hoạt động -->
+                    <div class="panel filter-panel">
+
+                        <form class="toolbar"
+                              method="get"
+                              th:action="@{/chain/operations}">
+
+                            <label>
+                                <input type="date"
+                                       name="tuNgay"
+                                       aria-label="Từ ngày"
+                                       th:value="${tuNgay}"
+                                       required>
+                            </label>
+
+                            <label>
+                                <input type="date"
+                                       name="denNgay"
+                                       aria-label="Đến ngày"
+                                       th:value="${denNgay}"
+                                       required>
+                            </label>
+
+                            <button type="submit">
+                                Lọc nhật ký
+                            </button>
+
+                        </form>
+
+                        <!-- Thông báo lỗi -->
+                        <div class="error"
+                             th:if="${errorMessage != null}"
+                             th:text="${errorMessage}">
+                        </div>
+
+                    </div>
+
+                    <!-- Bảng nhật ký hoạt động -->
+                    <div class="panel">
+
+                        <div class="table-wrap">
+
+                            <table>
+
+                                <thead>
+                                    <tr>
+                                        <th>Thời gian</th>
+                                        <th>Tài khoản</th>
+                                        <th>Hành động</th>
+                                        <th>Đối tượng</th>
+                                        <th>Mã đối tượng</th>
+                                        <th>Khu vực</th>
+                                        <th>Cửa hàng</th>
+                                        <th>Địa chỉ IP</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+
+                                    <tr th:each="item : ${operationList}">
+
+                                        <td>
+                                            <span th:text="${item.taoLuc}"></span>
+                                        </td>
+
+                                        <td>
+                                            <span th:text="${item.taiKhoan}"></span>
+                                        </td>
+
+                                        <td>
+                                            <span th:text="${item.hanhDong}"></span>
+                                        </td>
+
+                                        <td>
+                                            <span th:text="${item.doiTuong}"></span>
+                                        </td>
+
+                                        <td>
+                                            <span th:text="${item.maDoiTuong != null ? item.maDoiTuong : '—'}"></span>
+                                        </td>
+
+                                        <td>
+                                            <span th:text="${item.tenKhuVuc != null ? item.tenKhuVuc : '—'}"></span>
+                                        </td>
+
+                                        <td>
+                                            <span th:text="${item.tenCuaHang != null ? item.tenCuaHang : '—'}"></span>
+                                        </td>
+
+                                        <td>
+                                            <span th:text="${item.diaChiIp != null ? item.diaChiIp : '—'}"></span>
+                                        </td>
+
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                            <!-- Trường hợp không có dữ liệu -->
+                            <div class="empty"
+                                 th:if="${#lists.isEmpty(operationList)}">
+
+                                Chưa có dữ liệu phù hợp.
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </main>
+
+            <!-- Footer -->
+            <footer th:replace="~{layout/footer :: footer}"></footer>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

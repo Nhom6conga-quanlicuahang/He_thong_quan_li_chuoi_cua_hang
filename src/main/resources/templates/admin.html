@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quản trị | FoodChain</title>
+    <link rel="stylesheet" th:href="@{/css/foodchain.css}">
+    <script th:src="@{/js/foodchain.js}" defer></script>
+</head>
+<body>
+<div class="fc-shell">
+    <aside th:replace="~{layout/sidebar :: sidebar}"></aside>
+    <div class="fc-main-column">
+        <header th:replace="~{layout/header :: header}"></header>
+        <main class="fc-content">
+            <h1>Bảng điều khiển</h1>
+            <p>Quản lý tài khoản và cấu hình hệ thống FoodChain.</p>
+
+            <section class="fc-card-grid">
+                <article class="fc-card">
+                    <h2>Tài khoản</h2>
+                    <p>Tạo tài khoản, gán vai trò, khóa hoặc mở khóa và đặt lại mật khẩu.</p>
+                    <a th:href="@{/admin/accounts}">Quản lý tài khoản</a>
+                </article>
+                <article class="fc-card">
+                    <h2>Vai trò và quyền</h2>
+                    <p>Xem các vai trò và chỉnh sửa quyền được cấp.</p>
+                    <a th:href="@{/admin/roles}">Quản lý vai trò</a>
+                </article>
+                <article class="fc-card">
+                    <h2>Chuỗi và cửa hàng</h2>
+                    <p>Cấu hình thông tin chuỗi, khu vực và cửa hàng.</p>
+                    <a th:href="@{/admin/chain}">Cấu hình thông tin chuỗi</a>
+                    <br>
+                    <a th:href="@{/admin/areas}">Quản lý khu vực</a>
+                    <br>
+                    <a th:href="@{/admin/stores}">Quản lý cửa hàng</a>
+                </article>
+                <article class="fc-card">
+                    <h2>Danh mục và đơn vị</h2>
+                    <p>Quản lý danh mục sản phẩm và đơn vị tính.</p>
+                    <a th:href="@{/admin/categories}">Quản lý danh mục sản phẩm</a>
+                         <br>
+                     <a th:href="@{/admin/units}">Quản lý đơn vị tính</a>
+                </article>
+                <article class="fc-card">
+                    <h2>Nhật ký hoạt động</h2>
+                    <p>Theo dõi các thao tác trong hệ thống.</p>
+                    <a th:href="@{/admin/activity-logs}">Xem nhật ký hoạt động</a>
+                </article>
+                <article class="fc-card">
+                    <h2>Sao lưu dữ liệu</h2>
+                    <p>Hướng dẫn sao lưu và phục hồi cơ sở dữ liệu.</p>
+                    <a th:href="@{/admin/backups}">Xem lịch sử sao lưu</a>
+                </article>
+            </section>
+        </main>
+        <footer th:replace="~{layout/footer :: footer}"></footer>
+    </div>
+</div>
+</body>
+</html>

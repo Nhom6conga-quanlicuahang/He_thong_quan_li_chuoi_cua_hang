@@ -58,7 +58,7 @@
                th:classappend="${currentPage == 'transfers'} ? ' active'"
                th:href="@{/chain/transfers}">
                 <span class="nav-code">05</span>
-                <span>Điều chuyển hàng hóa</span>
+                <span>Điều phối hàng hóa</span>
             </a>
         </li>
 
@@ -67,7 +67,7 @@
                th:classappend="${currentPage == 'prices'} ? ' active'"
                th:href="@{/chain/prices}">
                 <span class="nav-code">06</span>
-                <span>Quản lý giá bán</span>
+                <span>Thiết lập & duyệt giá bán</span>
             </a>
         </li>
 
@@ -122,12 +122,6 @@
         <div class="user-chip">
             Quản lý chuỗi
         </div>
-
-        <!-- Chuyển sang phân hệ Giám đốc -->
-        <a th:href="@{/director/reports/revenue}"
-           class="btn btn-outline">
-            ⇄ Giám đốc
-        </a>
 
         <form th:action="@{/logout}" method="post">
             <button type="submit" class="btn btn-outline">

@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>FoodChain - Trang chủ</title>
+</head>
+<body>
+    <h1>Đăng nhập thành công</h1>
+    <p>Tài khoản: <strong th:text="${username}"></strong></p>
+    <form th:action="@{/logout}" method="post">
+        <button type="submit">Đăng xuất</button>
+    </form>
+</body>
+</html>

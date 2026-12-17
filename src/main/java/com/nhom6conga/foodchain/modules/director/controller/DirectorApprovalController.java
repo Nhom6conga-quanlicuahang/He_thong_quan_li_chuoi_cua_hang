@@ -2,7 +2,7 @@
 package com.nhom6conga.foodchain.modules.director.controller;
 
 import com.nhom6conga.foodchain.modules.director.service.DirectorApprovalService;
-import jakarta.servlet.http.HttpSession;
+import java.security.Principal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -86,13 +86,13 @@ public class DirectorApprovalController {
     public String approve(
             @RequestParam String type,
             @RequestParam Long id,
-            HttpSession session,
+            Principal principal,
             RedirectAttributes redirectAttributes
     ) {
         try {
-            Long maTaiKhoan = getCurrentAccountId(session);
+            String username = getCurrentUsername(principal);
 
-            approvalService.approve(type, id, maTaiKhoan);
+            approvalService.approve(type, id, username);
 
             redirectAttributes.addFlashAttribute(
                     "successMessage",
@@ -113,13 +113,13 @@ public class DirectorApprovalController {
     public String reject(
             @RequestParam String type,
             @RequestParam Long id,
-            HttpSession session,
+            Principal principal,
             RedirectAttributes redirectAttributes
     ) {
         try {
-            Long maTaiKhoan = getCurrentAccountId(session);
+            String username = getCurrentUsername(principal);
 
-            approvalService.reject(type, id, maTaiKhoan);
+            approvalService.reject(type, id, username);
 
             redirectAttributes.addFlashAttribute(
                     "successMessage",
@@ -136,22 +136,16 @@ public class DirectorApprovalController {
         return "redirect:/director/approvals";
     }
 
-    private Long getCurrentAccountId(HttpSession session) {
-        Object value = session.getAttribute("maTaiKhoan");
-
-        if (value == null) {
-            value = session.getAttribute("ma_tai_khoan");
+    private String getCurrentUsername(Principal principal) {
+        if (principal == null || principal.getName() == null
+                || principal.getName().isBlank()) {
+            throw new IllegalStateException(
+                    "Không xác định được tài khoản đang đăng nhập."
+            );
         }
-
-        if (value instanceof Number number) {
-            return number.longValue();
-        }
-
-        throw new IllegalStateException(
-                "Không tìm thấy mã tài khoản trong session. "
-                + "Cần đồng bộ tên session với chức năng đăng nhập."
-        );
+        return principal.getName();
     }
+
     @GetMapping("/detail")
     @ResponseBody
     public Map<String, Object> detail(

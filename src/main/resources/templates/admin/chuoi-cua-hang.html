@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cấu hình chuỗi | FoodChain</title>
+    <link rel="stylesheet" th:href="@{/css/foodchain.css}">
+    <script th:src="@{/js/foodchain.js}" defer></script>
+</head>
+<body>
+<div class="fc-shell">
+    <aside th:replace="~{layout/sidebar :: sidebar}"></aside>
+
+    <div class="fc-main-column">
+        <header th:replace="~{layout/header :: header}"></header>
+
+        <main class="fc-content">
+            <section class="fc-card">
+                <h1>Cấu hình thông tin chuỗi</h1>
+
+                <p class="fc-alert" th:if="${successMessage}"
+                   th:text="${successMessage}"></p>
+                <p class="fc-alert fc-alert-error" th:if="${errorMessage}"
+                   th:text="${errorMessage}"></p>
+
+                <form class="fc-form" th:action="@{/admin/chain}" method="post">
+                    <input type="hidden" name="id" th:value="${chuoi.maChuoi}">
+
+                    <label for="tenChuoi">Tên chuỗi
+                        <input id="tenChuoi" name="tenChuoi" maxlength="150"
+                               th:value="${chuoi.tenChuoi}" required>
+                    </label>
+
+                    <label for="maSoThue">Mã số thuế
+                        <input id="maSoThue" name="maSoThue" maxlength="30"
+                               th:value="${chuoi.maSoThue}">
+                    </label>
+
+                    <label for="diaChi">Địa chỉ
+                        <input id="diaChi" name="diaChi" maxlength="255"
+                               th:value="${chuoi.diaChi}">
+                    </label>
+
+                    <label for="soDienThoai">Số điện thoại
+                        <input id="soDienThoai" name="soDienThoai" maxlength="20"
+                               th:value="${chuoi.soDienThoai}">
+                    </label>
+
+                    <label for="email">Email
+                        <input id="email" name="email" type="email" maxlength="120"
+                               th:value="${chuoi.email}">
+                    </label>
+
+                    <p>Trạng thái: <strong th:text="${chuoi.trangThai}"></strong></p>
+
+                    <button class="fc-button" type="submit">Lưu thông tin</button>
+                </form>
+            </section>
+
+            <p><a th:href="@{/admin}">Quay lại trang Admin</a></p>
+        </main>
+
+        <footer th:replace="~{layout/footer :: footer}"></footer>
+    </div>
+</div>
+</body>
+</html>

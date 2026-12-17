@@ -7,6 +7,7 @@
 
     <link rel="stylesheet" th:href="@{/css/shared.css}">
     <link rel="stylesheet" th:href="@{/css/chain.css}">
+    <link rel="stylesheet" th:href="@{/css/foodchain.css}">
 
     <style>
         /* Bảng màu dùng riêng cho trang này */
@@ -208,7 +209,7 @@
             margin-bottom: 14px;
         }
 
-        .orders-page .table-heading h3 {
+        .orders-page .table-heading h2 {
             margin: 0;
             font-size: 16px;
             font-weight: 700;
@@ -302,6 +303,42 @@
             background: #eef1f5;
         }
 
+        .orders-page .btn-detail {
+            border: 1px solid var(--o-primary);
+            border-radius: 7px;
+            padding: 7px 12px;
+            color: var(--o-primary);
+            background: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .orders-page .btn-detail:hover { background: #edf5fb; }
+        .orders-page .modal-backdrop {
+            display: none; position: fixed; inset: 0; z-index: 1000;
+            background: rgba(15, 23, 42, .55); padding: 24px;
+            align-items: center; justify-content: center;
+        }
+        .orders-page .modal-backdrop.show { display: flex; }
+        .orders-page .detail-modal {
+            width: min(960px, 100%); max-height: 90vh; overflow-y: auto;
+            background: #fff; border-radius: 14px; padding: 24px;
+            box-shadow: 0 20px 60px rgba(0,0,0,.2);
+        }
+        .orders-page .modal-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px; }
+        .orders-page .modal-head h2 { margin:0; font-size:20px; }
+        .orders-page .modal-close { border:0; background:#eef1f5; border-radius:8px; width:36px; height:36px; cursor:pointer; font-size:20px; }
+        .orders-page .detail-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-bottom:18px; }
+        .orders-page .detail-field { background:#f8fafc; border:1px solid var(--o-line-soft); border-radius:8px; padding:11px 13px; }
+        .orders-page .detail-label { color:var(--o-muted); font-size:12px; margin-bottom:5px; }
+        .orders-page .detail-value { font-weight:600; overflow-wrap:anywhere; }
+        .orders-page .detail-section { margin-top:20px; }
+        .orders-page .detail-section h3 { font-size:15px; margin:0 0 10px; }
+        .orders-page .detail-table { width:100%; border-collapse:collapse; font-size:13px; }
+        .orders-page .detail-table th,.orders-page .detail-table td { padding:10px 8px; border-bottom:1px solid var(--o-line-soft); text-align:left; }
+        .orders-page .detail-table th { color:var(--o-muted); background:#f8fafc; }
+        .orders-page .detail-loading { padding:28px; text-align:center; color:var(--o-muted); }
+        .orders-page .detail-total { display:flex; justify-content:flex-end; gap:24px; flex-wrap:wrap; margin-top:14px; }
+        .orders-page .detail-error { color:#a12d20; padding:16px; }
         .orders-page .empty-state {
             text-align: center;
             padding: 40px 15px;
@@ -348,6 +385,9 @@
                 padding: 0 8px;
             }
 
+            .orders-page .detail-grid { grid-template-columns:1fr; }
+            .orders-page .modal-backdrop { padding:10px; }
+            .orders-page .detail-modal { padding:16px; }
             .orders-page .filter-form {
                 flex-direction: column;
                 align-items: stretch;
@@ -372,6 +412,65 @@
                 font-size: 22px;
             }
         }
+        /* BỐ CỤC ĐỒNG BỘ VỚI TRANG KHUYẾN MÃI */
+        .orders-page * { box-sizing: border-box; }
+        .orders-page .filter-form { display: contents; }
+        .orders-page .quick-filters { order: 0; }
+        .orders-page .filter-group input[type="search"] { min-width: 240px; }
+        .orders-page .filter-group select { min-width: 170px; }
+
+        .orders-page .orders-table { min-width: 0; }
+        .orders-page .orders-table th,
+        .orders-page .orders-table td { padding: 12px 8px; white-space: normal; }
+        .orders-page .orders-table td { padding-top: 14px; padding-bottom: 14px; vertical-align: top; overflow-wrap: anywhere; }
+        .orders-page .orders-table th:first-child,
+        .orders-page .orders-table td:first-child { padding-left: 4px; }
+        .orders-page .orders-table th:last-child,
+        .orders-page .orders-table td:last-child { padding-right: 4px; }
+        .orders-page .num,
+        .orders-page .status-badge,
+        .orders-page .btn-detail { white-space: nowrap; }
+        .orders-page .cell-sub { margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--o-muted); }
+        .orders-page .btn-detail { padding: 6px 12px; border-color: var(--o-line); border-radius: 8px; font-family: inherit; font-size: 12px; }
+        .orders-page .btn-detail:hover { background: #eef3f9; border-color: var(--o-primary); }
+
+        .orders-page .modal-backdrop { z-index: 99999; background: rgba(21, 28, 40, .5); }
+        .orders-page .detail-modal { width: min(900px, 100%); border-radius: 12px; box-shadow: 0 12px 40px rgba(21, 28, 40, .18); }
+        .orders-page .modal-head { margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--o-line); }
+        .orders-page .modal-head h2 { font-size: 18px; }
+        .orders-page .modal-close { background: transparent; color: var(--o-muted); font-size: 26px; }
+        .orders-page .info-table-wrap { border: 1px solid var(--o-line); border-radius: 8px; overflow: hidden; }
+        .orders-page .info-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        .orders-page .info-table th,
+        .orders-page .info-table td { padding: 12px 16px; border-bottom: 1px solid var(--o-line-soft); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+        .orders-page .info-table th { width: 32%; background: #f8fafc; border-right: 1px solid var(--o-line-soft); color: var(--o-muted); font-size: 13px; font-weight: 600; }
+        .orders-page .info-table td { font-weight: 500; }
+        .orders-page .info-table tr:last-child th,
+        .orders-page .info-table tr:last-child td { border-bottom: none; }
+        .orders-page .modal-actions { display: flex; justify-content: flex-end; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--o-line); }
+
+        @media (max-width: 800px) {
+            .orders-page .orders-table { min-width: 800px; }
+        }
+
+        @media (max-width: 700px) {
+            .orders-page .filter-card { flex-direction: column; align-items: stretch; }
+            .orders-page .filter-group input[type="search"],
+            .orders-page .filter-group input,
+            .orders-page .filter-group select { width: 100%; min-width: 0; }
+            .orders-page .info-table th { width: 38%; }
+        }
+    
+        /* Hàng 2: lọc nhanh, từ ngày, đến ngày, tìm kiếm, xóa bộ lọc */
+        .orders-page .filter-break { order: 1; flex-basis: 100%; height: 0; }
+        .orders-page .quick-filters { order: 2; }
+        .orders-page .date-group,
+        .orders-page .btn-filter,
+        .orders-page .btn-reset { order: 3; }
+
+        @media (max-width: 700px) {
+            .orders-page .filter-break { display: none; }
+        }
     </style>
 </head>
 
@@ -391,12 +490,6 @@
 
             <div class="orders-page">
 
-                <!-- Thông báo lỗi -->
-                <div class="error-message"
-                     th:if="${errorMessage != null}"
-                     th:text="${errorMessage}">
-                </div>
-
                 <!-- Bộ lọc -->
                 <section class="filter-card">
 
@@ -406,19 +499,41 @@
                           id="orderFilterForm">
 
                         <div class="filter-group">
-                            <input type="date"
-                                   id="tuNgay"
-                                   name="tuNgay"
-                                   aria-label="Từ ngày"
-                                   th:value="${tuNgay}">
+                            <input type="search" id="tuKhoa" name="tuKhoa"
+                                   placeholder="Nhập mã hóa đơn" aria-label="Tìm mã hóa đơn"
+                                   th:value="${tuKhoa}">
                         </div>
-
                         <div class="filter-group">
-                            <input type="date"
-                                   id="denNgay"
-                                   name="denNgay"
-                                   aria-label="Đến ngày"
-                                   th:value="${denNgay}">
+                            <select id="khuVuc" name="khuVuc" aria-label="Chọn khu vực">
+                                <option value="">Tất cả khu vực</option>
+                                <option th:each="item : ${khuVucList}"
+                                        th:value="${item.id}"
+                                        th:text="${item.name}"
+                                        th:selected="${khuVuc != null and khuVuc == item.id}">
+                                </option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <select id="cuaHang" name="cuaHang" aria-label="Chọn cửa hàng">
+                                <option value="">Tất cả cửa hàng</option>
+                                <option th:each="item : ${cuaHangList}"
+                                        th:value="${item.id}"
+                                        th:text="${item.name}"
+                                        th:attr="data-area-id=${item.areaId}"
+                                        th:selected="${cuaHang != null and cuaHang == item.id}">
+                                </option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <select id="nhanVien" name="nhanVien" aria-label="Chọn nhân viên">
+                                <option value="">Tất cả nhân viên</option>
+                                <option th:each="item : ${nhanVienList}"
+                                        th:value="${item.id}"
+                                        th:text="${item.name}"
+                                        th:attr="data-area-id=${item.areaId},data-store-id=${item.storeId}"
+                                        th:selected="${nhanVien != null and nhanVien == item.id}">
+                                </option>
+                            </select>
                         </div>
 
                         <div class="filter-group">
@@ -452,15 +567,33 @@
                             </select>
                         </div>
 
+                        <div class="filter-group date-group">
+                            <input type="date"
+                                   id="tuNgay"
+                                   name="tuNgay"
+                                   aria-label="Từ ngày"
+                                   th:value="${tuNgay}">
+                        </div>
+
+                        <div class="filter-group date-group">
+                            <input type="date"
+                                   id="denNgay"
+                                   name="denNgay"
+                                   aria-label="Đến ngày"
+                                   th:value="${denNgay}">
+                        </div>
+
                         <button type="submit" class="btn-filter">
-                            Lọc dữ liệu
+                            Tìm kiếm / Lọc
                         </button>
 
                         <a th:href="@{/chain/orders}" class="btn-reset">
-                            Đặt lại
+                            Xóa bộ lọc
                         </a>
 
                     </form>
+
+                    <div class="filter-break"></div>
 
                     <div class="quick-filters">
                         <button type="button" data-range="today" onclick="setQuickDate('today')">
@@ -477,6 +610,12 @@
                     </div>
 
                 </section>
+
+                <!-- Thông báo lỗi -->
+                <div class="error-message"
+                     th:if="${errorMessage != null}"
+                     th:text="${errorMessage}">
+                </div>
 
                 <!-- Thống kê số lượng đơn -->
                 <section class="stats-grid">
@@ -543,7 +682,7 @@
                 <section class="table-card">
 
                     <div class="table-heading">
-                        <h3>Danh sách đơn hàng</h3>
+                        <h2>Danh sách đơn hàng</h2>
 
                         <span class="table-count">
                             Tổng:
@@ -559,16 +698,12 @@
                             <thead>
                             <tr>
                                 <th>Mã hóa đơn</th>
-                                <th>Thời gian</th>
-                                <th>Khu vực</th>
                                 <th>Cửa hàng</th>
-                                <th>Nhân viên</th>
-                                <th>Khách hàng</th>
-                                <th>Số dòng hàng</th>
-                                <th>Tổng số lượng</th>
+                                <th>Nhân viên / Khách hàng</th>
+                                <th>Số lượng</th>
                                 <th>Giá trị hóa đơn</th>
-                                <th>Tiền đã hoàn</th>
                                 <th>Trạng thái</th>
+                                <th>Thao tác</th>
                             </tr>
                             </thead>
 
@@ -576,34 +711,29 @@
 
                             <tr th:each="order : ${orderList}">
 
-                                <td class="order-code"
-                                    th:text="${order.maHoaDonCode}">
-                                    HD001
+                                <td>
+                                    <div class="order-code" th:text="${order.maHoaDonCode}">HD001</div>
+                                    <div class="cell-sub" th:text="${#temporals.format(order.ngayLap, 'dd/MM/yyyy HH:mm')}">01/01/2026 08:00</div>
                                 </td>
 
-                                <td th:text="${#temporals.format(order.ngayLap, 'dd/MM/yyyy HH:mm')}">
-                                    01/01/2026
+                                <td>
+                                    <div th:text="${order.tenCuaHang}">Cửa hàng</div>
+                                    <div class="cell-sub" th:text="${order.tenKhuVuc}">Khu vực</div>
                                 </td>
 
-                                <td th:text="${order.tenKhuVuc}">Khu vực</td>
-
-                                <td th:text="${order.tenCuaHang}">Cửa hàng</td>
-
-                                <td th:text="${order.tenNhanVien}">Nhân viên</td>
-
-                                <td th:text="${order.tenKhachHang}">Khách hàng</td>
-
-                                <td th:text="${order.soMatHang}">0</td>
-
-                                <td th:text="${order.tongSoLuong}">0</td>
-
-                                <td class="order-money"
-                                    th:text="${#numbers.formatDecimal(order.tongThanhToan, 0, 'COMMA', 0, 'POINT')} + ' đ'">
-                                    0 đ
+                                <td>
+                                    <div th:text="${order.tenNhanVien}">Nhân viên</div>
+                                    <div class="cell-sub">Khách: <span th:text="${order.tenKhachHang}">Khách hàng</span></div>
                                 </td>
 
-                                <td th:text="${#numbers.formatDecimal(order.tienDaHoan, 0, 'COMMA', 0, 'POINT')} + ' đ'">
-                                    0 đ
+                                <td>
+                                    <div class="num"><span th:text="${order.tongSoLuong}">0</span> sản phẩm</div>
+                                    <div class="cell-sub"><span th:text="${order.soMatHang}">0</span> dòng hàng</div>
+                                </td>
+
+                                <td>
+                                    <div class="order-money num" th:text="${#numbers.formatDecimal(order.tongThanhToan, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</div>
+                                    <div class="cell-sub">Đã hoàn: <span class="num" th:text="${#numbers.formatDecimal(order.tienDaHoan, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</span></div>
                                 </td>
 
                                 <td>
@@ -634,6 +764,11 @@
                                     </span>
 
                                 </td>
+                                <td>
+                                    <button type="button" class="btn-detail"
+                                            th:attr="data-order-id=${order.maHoaDon},data-order-code=${order.maHoaDonCode}"
+                                            onclick="openOrderDetail(this)">Chi tiết</button>
+                                </td>
 
                             </tr>
 
@@ -651,9 +786,24 @@
 
                 </section>
 
+                <!-- Modal chi tiết hóa đơn: dùng chung trang orders.html -->
+                <div class="modal-backdrop" id="orderDetailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle" onclick="closeOrderDetail(event)">
+                    <div class="detail-modal" onclick="event.stopPropagation()">
+                        <div class="modal-head">
+                            <h2 id="detailTitle">Chi tiết hóa đơn</h2>
+                            <button type="button" class="modal-close" aria-label="Đóng" onclick="hideOrderDetail()">×</button>
+                        </div>
+                        <div id="orderDetailContent" class="detail-loading">Đang tải thông tin hóa đơn...</div>
+                        <div class="modal-actions">
+                            <button type="button" class="btn-reset" onclick="hideOrderDetail()">Đóng</button>
+                        </div>
+                    </div>
+                </div>
+
             </div>
 
         </main>
+        <footer th:replace="~{layout/footer :: footer}"></footer>
     </div>
 </div>
 
@@ -738,6 +888,105 @@
     });
 
     markActiveRange(detectRange());
+
+    // Bộ lọc liên kết: chọn khu vực sẽ giới hạn cửa hàng và nhân viên.
+    // Nếu không chọn khu vực, cửa hàng/nhân viên vẫn lọc độc lập toàn phạm vi được phép.
+    const areaSelect = document.getElementById('khuVuc');
+    const storeSelect = document.getElementById('cuaHang');
+    const employeeSelect = document.getElementById('nhanVien');
+
+    function filterDependentOptions(resetInvalid = false) {
+        const areaId = areaSelect.value;
+        const storeId = storeSelect.value;
+
+        Array.from(storeSelect.options).forEach(option => {
+            if (!option.value) {
+                option.hidden = false;
+                return;
+            }
+            const matchesArea = !areaId || option.dataset.areaId === areaId;
+            option.hidden = !matchesArea;
+            if (resetInvalid && option.selected && !matchesArea) storeSelect.value = '';
+        });
+
+        const effectiveStoreId = storeSelect.value;
+        Array.from(employeeSelect.options).forEach(option => {
+            if (!option.value) {
+                option.hidden = false;
+                return;
+            }
+            const matchesArea = !areaId || option.dataset.areaId === areaId;
+            const matchesStore = !effectiveStoreId || option.dataset.storeId === effectiveStoreId;
+            const visible = matchesArea && matchesStore;
+            option.hidden = !visible;
+            if (resetInvalid && option.selected && !visible) employeeSelect.value = '';
+        });
+    }
+
+    areaSelect.addEventListener('change', () => filterDependentOptions(true));
+    storeSelect.addEventListener('change', () => filterDependentOptions(true));
+    filterDependentOptions(false);
+
+    const detailModal = document.getElementById('orderDetailModal');
+    const detailContent = document.getElementById('orderDetailContent');
+    const money = value => new Intl.NumberFormat('vi-VN').format(Number(value || 0)) + ' đ';
+    const safe = value => String(value ?? '—').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    const dateTime = value => value ? new Date(value).toLocaleString('vi-VN') : '—';
+    const statusText = value => ({CHO_THANH_TOAN:'Chờ thanh toán',DA_THANH_TOAN:'Đã thanh toán',DA_HUY:'Đã hủy',HOAN_MOT_PHAN:'Hoàn một phần',DA_HOAN:'Đã hoàn'}[value] || value || '—');
+    const methodText = value => ({TIEN_MAT:'Tiền mặt',QR_NGAN_HANG:'QR ngân hàng'}[value] || value || '—');
+
+    async function openOrderDetail(button) {
+        detailModal.classList.add('show');
+        document.body.style.overflow = 'hidden';
+        detailContent.innerHTML = '<div class="detail-loading">Đang tải thông tin hóa đơn...</div>';
+        document.getElementById('detailTitle').textContent = 'Chi tiết hóa đơn ' + (button.dataset.orderCode || '');
+        try {
+            const response = await fetch('/chain/orders/' + encodeURIComponent(button.dataset.orderId) + '/detail', {
+                headers: {'Accept':'application/json'}
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.message || 'Không thể tải chi tiết hóa đơn.');
+            renderOrderDetail(data);
+        } catch (error) {
+            detailContent.innerHTML = '<div class="detail-error">' + safe(error.message) + '</div>';
+        }
+    }
+
+    function renderOrderDetail(data) {
+        const h = data.hoaDon || {};
+        const fields = [
+            ['Mã hóa đơn',h.maHoaDonCode],['Ngày lập',dateTime(h.ngayLap)],['Trạng thái',statusText(h.trangThai)],
+            ['Khu vực',h.tenKhuVuc],['Cửa hàng',h.tenCuaHang],['Địa chỉ cửa hàng',h.diaChiCuaHang],
+            ['Nhân viên',h.tenNhanVien],['Khách hàng',h.tenKhachHang],['Số điện thoại',h.soDienThoaiKhachHang]
+        ];
+        let html = '<div class="info-table-wrap"><table class="info-table"><tbody>' + fields.map(([label,value]) => '<tr><th>'+safe(label)+'</th><td>'+safe(value)+'</td></tr>').join('') + '</tbody></table></div>';
+        html += '<div class="detail-section"><h3>Sản phẩm trong hóa đơn</h3><div class="table-responsive"><table class="detail-table"><thead><tr><th>Sản phẩm</th><th>Đơn vị</th><th>Số lượng</th><th>Đơn giá</th><th>Giảm giá</th><th>Thành tiền</th></tr></thead><tbody>';
+        (data.sanPham || []).forEach(item => {
+            html += '<tr><td>'+safe(item.tenSanPham)+'</td><td>'+safe(item.donVi)+'</td><td>'+safe(item.soLuong)+'</td><td>'+money(item.donGia)+'</td><td>'+money(item.tienGiam)+'</td><td>'+money(item.thanhTien)+'</td></tr>';
+        });
+        if (!(data.sanPham || []).length) html += '<tr><td colspan="6">Không có dữ liệu sản phẩm.</td></tr>';
+        html += '</tbody></table></div></div>';
+        html += '<div class="detail-total"><span>Tiền hàng: <b>'+money(h.tongTienHang)+'</b></span><span>Giảm giá: <b>'+money(h.tienGiam)+'</b></span><span>Điểm sử dụng: <b>'+money(h.diemSuDung)+'</b></span><span>Tổng thanh toán: <b>'+money(h.tongThanhToan)+'</b></span><span>Đã hoàn: <b>'+money(h.tienDaHoan)+'</b></span></div>';
+        html += '<div class="detail-section"><h3>Lịch sử thanh toán</h3><div class="table-responsive"><table class="detail-table"><thead><tr><th>Phương thức</th><th>Số tiền</th><th>Trạng thái</th><th>Mã giao dịch</th><th>Xác nhận lúc</th></tr></thead><tbody>';
+        (data.thanhToan || []).forEach(item => { html += '<tr><td>'+safe(methodText(item.phuongThuc))+'</td><td>'+money(item.soTien)+'</td><td>'+safe(statusText(item.trangThai))+'</td><td>'+safe(item.maGiaoDichNganHang)+'</td><td>'+safe(dateTime(item.xacNhanLuc))+'</td></tr>'; });
+        if (!(data.thanhToan || []).length) html += '<tr><td colspan="5">Chưa có thông tin thanh toán.</td></tr>';
+        html += '</tbody></table></div></div>';
+        html += '<div class="detail-section"><h3>Trả hàng và hoàn tiền</h3><div class="table-responsive"><table class="detail-table"><thead><tr><th>Số phiếu</th><th>Ngày trả</th><th>Lý do</th><th>Tiền đề nghị hoàn</th><th>Trạng thái trả</th><th>Tiền đã hoàn</th><th>Trạng thái hoàn</th></tr></thead><tbody>';
+        (data.traHangHoanTien || []).forEach(item => { html += '<tr><td>'+safe(item.soPhieu)+'</td><td>'+safe(dateTime(item.ngayTra))+'</td><td>'+safe(item.lyDo)+'</td><td>'+money(item.tongTienHoan)+'</td><td>'+safe(item.trangThaiTraHang)+'</td><td>'+money(item.soTienHoanThucTe)+'</td><td>'+safe(item.trangThaiHoanTien)+'</td></tr>'; });
+        if (!(data.traHangHoanTien || []).length) html += '<tr><td colspan="7">Đơn hàng chưa có phiếu trả hàng.</td></tr>';
+        html += '</tbody></table></div></div>';
+        if (h.ghiChu) html += '<div class="detail-section"><h3>Ghi chú</h3><p>'+safe(h.ghiChu)+'</p></div>';
+        detailContent.innerHTML = html;
+    }
+
+    function hideOrderDetail() {
+        detailModal.classList.remove('show');
+        document.body.style.overflow = '';
+    }
+    function closeOrderDetail(event) {
+        if (event.target === detailModal) hideOrderDetail();
+    }
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') hideOrderDetail(); });
 </script>
 
 </body>

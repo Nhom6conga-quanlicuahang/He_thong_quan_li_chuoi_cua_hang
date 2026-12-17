@@ -1,0 +1,14 @@
+<header class="fc-header" th:fragment="header">
+    <button class="fc-menu-toggle" type="button" aria-label="Mở menu" aria-expanded="false">
+        ☰
+    </button>
+    <a class="fc-brand" th:href="@{/admin}">FoodChain</a>
+    <div class="fc-user-actions">
+        <span th:if="${username != null}">
+            Đang đăng nhập: <strong th:text="${username}">admin</strong>
+        </span>
+        <form th:action="@{/logout}" method="post">
+            <button class="fc-button fc-button-light" type="submit">Đăng xuất</button>
+        </form>
+    </div>
+</header>

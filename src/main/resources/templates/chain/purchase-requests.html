@@ -1,6 +1,722 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Đề nghị nhập hàng | FoodChain</title><link rel="stylesheet" th:href="@{/css/shared.css}"><link rel="stylesheet" th:href="@{/css/chain.css}"><style>*{box-sizing:border-box}.chain-content{display:flex;flex-direction:column;gap:18px}.panel{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:20px;box-shadow:0 2px 8px rgba(15,23,42,.04)}.panel h2{font-size:16px;margin:0 0 15px;color:#17324d}.hint{font-size:12px;color:#64748b;margin:0 0 14px}.error{padding:12px 15px;border-radius:7px;background:#fee2e2;color:#991b1b}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:850px}th{background:#f8fafc;color:#64748b;font-size:12px;text-align:left;white-space:nowrap;padding:12px;border-bottom:1px solid #e2e8f0}td{font-size:13px;padding:12px;border-bottom:1px solid #edf2f7;vertical-align:top}tbody tr:hover{background:#fafcff}.empty{text-align:center;padding:32px;color:#64748b}.status{display:inline-block;padding:4px 8px;border-radius:20px;background:#eef2ff;color:#3730a3;font-size:11px;font-weight:600}.toolbar{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.toolbar label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#64748b}.toolbar input{height:36px;padding:0 10px;border:1px solid #cbd5e1;border-radius:6px}.toolbar button{height:36px;padding:0 16px;border:0;border-radius:6px;background:#195c91;color:white;cursor:pointer}.num{font-variant-numeric:tabular-nums;white-space:nowrap}</style></head>
-<body><div class="app-container"><aside th:replace="~{chain/layout/chain-layout :: chainSidebar}"></aside><div class="main-wrapper"><header th:replace="~{chain/layout/chain-layout :: chainHeader}"></header><main class="content-body"><div class="chain-content">
-<div class="panel"><h2>Đề nghị nhập hàng</h2><p class="hint">Theo dõi đề nghị nhập hàng theo kho, cửa hàng, người đề nghị và trạng thái xử lý.</p><div class="error" th:if="${errorMessage != null}" th:text="${errorMessage}"></div></div>
-<div class="panel"><div class="table-wrap"><table><thead><tr><th>Số đề nghị</th><th>Ngày đề nghị</th><th>Khu vực</th><th>Cửa hàng</th><th>Kho</th><th>Người đề nghị</th><th>Số dòng hàng</th><th>Tổng số lượng</th><th>Trạng thái</th><th>Lý do</th></tr></thead><tbody><tr th:each="item : ${purchaseRequestList}"><td><b th:text="${item.soDeNghi}"></b></td><td><span th:text="${item.ngayDeNghi}"></span></td><td><span th:text="${item.tenKhuVuc}"></span></td><td><span th:text="${item.tenCuaHang}"></span></td><td><span th:text="${item.tenKho}"></span></td><td><span th:text="${item.nguoiDeNghi}"></span></td><td><span th:text="${item.soDongHang}"></span></td><td><span th:text="${item.tongSoLuong}"></span></td><td><span class="status" th:text="${item.trangThai}"></span></td><td><span th:text="${item.lyDo != null ? item.lyDo : '—'}"></span></td></tr></tbody></table><div class="empty" th:if="${#lists.isEmpty(purchaseRequestList)}">Chưa có dữ liệu phù hợp.</div></div></div>
-</div></main></div></div></body></html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đề nghị nhập hàng | FoodChain</title>
+
+    <link rel="stylesheet" th:href="@{/css/shared.css}">
+    <link rel="stylesheet" th:href="@{/css/chain.css}">
+    <link rel="stylesheet" th:href="@{/css/foodchain.css}">
+
+    <style>
+        /* Bảng màu dùng riêng cho trang này */
+        .purchase-page {
+            --p-card: #ffffff;
+            --p-line: #e3e7ee;
+            --p-line-soft: #eef1f5;
+            --p-text: #151c28;
+            --p-muted: #5b6575;
+            --p-faint: #8a94a3;
+            --p-primary: #155a91;
+            --p-primary-dark: #104a77;
+            --p-bad: #b0400f;
+            --p-radius: 10px;
+
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+            color: var(--p-text);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .purchase-page * {
+            box-sizing: border-box;
+        }
+
+        .purchase-page .panel {
+            background: var(--p-card);
+            border: 1px solid var(--p-line);
+            border-radius: var(--p-radius);
+            padding: 20px 22px;
+        }
+
+        .purchase-page h2 {
+            font-size: 16px;
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .purchase-page .muted {
+            color: var(--p-muted);
+            font-size: 13px;
+        }
+
+        /* THANH LỌC: không có khung, nằm cùng một hàng, dồn sang phải */
+        .purchase-page .filters {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .purchase-page input,
+        .purchase-page select,
+        .purchase-page textarea {
+            font-family: inherit;
+            font-size: 14px;
+            color: var(--p-text);
+        }
+
+        .purchase-page .filters input,
+        .purchase-page .filters select {
+            height: 40px;
+            padding: 0 12px;
+            border: 1px solid var(--p-line);
+            border-radius: 8px;
+            background: var(--p-card);
+            outline: none;
+        }
+
+        .purchase-page .filters input[type="text"],
+        .purchase-page .filters input:not([type]) {
+            min-width: 260px;
+        }
+
+        .purchase-page .filters input[type="date"] {
+            min-width: 150px;
+        }
+
+        .purchase-page .filters select {
+            min-width: 170px;
+        }
+
+        .purchase-page .filters input:focus,
+        .purchase-page .filters select:focus {
+            border-color: var(--p-primary);
+        }
+
+        /* NÚT */
+        .purchase-page button,
+        .purchase-page .btn {
+            height: 40px;
+            padding: 0 18px;
+            border: 1px solid var(--p-primary);
+            border-radius: 8px;
+            background: var(--p-primary);
+            color: #fff;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .purchase-page button:hover,
+        .purchase-page .btn:hover {
+            background: var(--p-primary-dark);
+            border-color: var(--p-primary-dark);
+        }
+
+        .purchase-page button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .purchase-page .btn-light {
+            background: var(--p-card);
+            border-color: var(--p-line);
+            color: var(--p-text);
+            font-weight: 500;
+        }
+
+        .purchase-page .btn-light:hover {
+            background: #f3f5f9;
+            border-color: #cfd6e0;
+        }
+
+        .purchase-page .add-line {
+            background: var(--p-card);
+            border-color: var(--p-line);
+            color: var(--p-primary);
+            height: 36px;
+            font-size: 13px;
+        }
+
+        .purchase-page .add-line:hover {
+            background: #eef3f9;
+            border-color: var(--p-primary);
+        }
+
+        .purchase-page .remove-line {
+            background: var(--p-card);
+            border-color: var(--p-bad);
+            color: var(--p-bad);
+            height: 32px;
+            padding: 0 12px;
+            font-size: 13px;
+        }
+
+        .purchase-page .remove-line:hover {
+            background: #fbe6da;
+        }
+
+        .purchase-page button:focus-visible,
+        .purchase-page .btn:focus-visible,
+        .purchase-page .detail-link:focus-visible,
+        .purchase-page input:focus-visible,
+        .purchase-page select:focus-visible,
+        .purchase-page textarea:focus-visible {
+            outline: 2px solid var(--p-primary);
+            outline-offset: 2px;
+        }
+
+        /* THÔNG BÁO */
+        .purchase-page .message,
+        .purchase-page .success {
+            padding: 14px 18px;
+            border-radius: var(--p-radius);
+            font-size: 14px;
+        }
+
+        .purchase-page .message {
+            background: #fbe6da;
+            border: 1px solid #f2cfb4;
+            color: #8a3a0e;
+        }
+
+        .purchase-page .success {
+            background: #dcf0e4;
+            border: 1px solid #b9dfc9;
+            color: #16703f;
+        }
+
+        /* TIÊU ĐỀ DANH SÁCH */
+        .purchase-page .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .purchase-page .heading-actions {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        /* BẢNG: co theo chiều rộng khung, chữ tự xuống dòng */
+        .purchase-page .table-wrap {
+            width: 100%;
+        }
+
+        .purchase-page table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .purchase-page th {
+            text-align: left;
+            color: var(--p-muted);
+            font-size: 13px;
+            font-weight: 600;
+            padding: 12px 8px;
+            border-bottom: 1px solid var(--p-line);
+        }
+
+        .purchase-page td {
+            font-size: 13px;
+            padding: 14px 8px;
+            border-bottom: 1px solid var(--p-line-soft);
+            vertical-align: top;
+            overflow-wrap: anywhere;
+        }
+
+        .purchase-page th:first-child,
+        .purchase-page td:first-child {
+            padding-left: 4px;
+        }
+
+        .purchase-page th:last-child,
+        .purchase-page td:last-child {
+            padding-right: 4px;
+        }
+
+        .purchase-page tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .purchase-page tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .purchase-page .code {
+            font-weight: 700;
+            color: var(--p-primary);
+        }
+
+        .purchase-page .cell-main {
+            font-weight: 600;
+        }
+
+        .purchase-page .cell-sub {
+            margin-top: 2px;
+            font-size: 12px;
+            color: var(--p-muted);
+        }
+
+        .purchase-page .status {
+            display: inline-flex;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: #eef1f5;
+            color: #5b6575;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .purchase-page .status-pending {
+            background: #fdf0d5;
+            color: #8a5a00;
+        }
+
+        .purchase-page .status-approved {
+            background: #dcf0e4;
+            color: #16703f;
+        }
+
+        .purchase-page .status-rejected {
+            background: #fbe6da;
+            color: #8a3a0e;
+        }
+
+        .purchase-page .status-created {
+            background: #dbe8f5;
+            color: #104a77;
+        }
+
+        .purchase-page .empty {
+            text-align: center;
+            padding: 32px;
+            color: var(--p-faint);
+        }
+
+        .purchase-page .detail-link {
+            display: inline-flex;
+            padding: 6px 12px;
+            border: 1px solid var(--p-line);
+            border-radius: 8px;
+            background: var(--p-card);
+            color: var(--p-primary);
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .purchase-page .detail-link:hover {
+            background: #eef3f9;
+            border-color: var(--p-primary);
+        }
+
+        /* HỘP THOẠI */
+        .purchase-page .create-modal[hidden] {
+            display: none;
+        }
+
+        .purchase-page .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            background: rgba(21, 28, 40, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .purchase-page .modal {
+            background: var(--p-card);
+            border-radius: 12px;
+            width: min(850px, 100%);
+            max-height: 90vh;
+            overflow: auto;
+            padding: 24px;
+            box-shadow: 0 12px 40px rgba(21, 28, 40, 0.18);
+        }
+
+        .purchase-page .modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--p-line);
+        }
+
+        .purchase-page .modal-head h2 {
+            font-size: 18px;
+        }
+
+        .purchase-page .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid var(--p-line);
+        }
+
+        .purchase-page .modal-hint {
+            font-size: 12px;
+            color: var(--p-muted);
+            margin: 6px 0 12px;
+        }
+
+        /* BẢNG CHI TIẾT: cột trái là tên mục, cột phải là nội dung */
+        .purchase-page .detail-table-wrap {
+            border: 1px solid var(--p-line);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .purchase-page .detail-table th,
+        .purchase-page .detail-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--p-line-soft);
+            font-size: 14px;
+            text-align: left;
+            vertical-align: top;
+            overflow-wrap: anywhere;
+        }
+
+        .purchase-page .detail-table tr:last-child th,
+        .purchase-page .detail-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .purchase-page .detail-table th {
+            width: 32%;
+            background: #f8fafc;
+            border-right: 1px solid var(--p-line-soft);
+            color: var(--p-muted);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .purchase-page .detail-table td {
+            font-weight: 500;
+        }
+
+        .purchase-page .detail-table .pre-text {
+            white-space: pre-wrap;
+            font-weight: 400;
+        }
+
+        .purchase-page .section-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin: 0 0 10px;
+        }
+
+        /* Màn hình hẹp: 7 cột không đủ chỗ nên mới cho kéo ngang */
+        @media (max-width: 800px) {
+            .purchase-page .list-panel .table-wrap {
+                overflow-x: auto;
+            }
+
+            .purchase-page .list-panel table {
+                min-width: 800px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .purchase-page .panel {
+                padding: 16px;
+            }
+
+            .purchase-page .filters {
+                flex-direction: column;
+                align-items: stretch;
+                justify-content: flex-start;
+            }
+
+            .purchase-page .filters input,
+            .purchase-page .filters select,
+            .purchase-page .filters button {
+                width: 100%;
+            }
+
+            .purchase-page .modal {
+                padding: 18px;
+            }
+
+            .purchase-page .detail-table th {
+                width: 38%;
+            }
+
+            .purchase-page .detail-table th,
+            .purchase-page .detail-table td {
+                padding: 10px 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="app-container">
+
+    <aside th:replace="~{chain/layout/chain-layout :: chainSidebar}"></aside>
+
+    <div class="main-wrapper">
+
+        <header th:replace="~{chain/layout/chain-layout :: chainHeader}"></header>
+
+        <main class="content-body">
+            <div class="purchase-page">
+
+                <!-- Bộ lọc -->
+                <form method="get"
+                      th:action="@{/chain/purchase-requests}"
+                      class="filters">
+
+                    <input id="tuKhoa"
+                           name="tuKhoa"
+                           th:value="${tuKhoa}"
+                           placeholder="Số đề nghị, cửa hàng, kho..."
+                           aria-label="Tìm kiếm">
+
+                    <select id="trangThai" name="trangThai" aria-label="Trạng thái">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="CHO_DUYET" th:selected="${trangThai == 'CHO_DUYET'}">Chờ duyệt</option>
+                        <option value="DA_DUYET" th:selected="${trangThai == 'DA_DUYET'}">Đã duyệt</option>
+                        <option value="TU_CHOI" th:selected="${trangThai == 'TU_CHOI'}">Từ chối</option>
+                        <option value="DA_TAO_DON" th:selected="${trangThai == 'DA_TAO_DON'}">Đã tạo đơn</option>
+                        <option value="HUY" th:selected="${trangThai == 'HUY'}">Đã hủy</option>
+                    </select>
+
+                    <input id="tuNgay"
+                           type="date"
+                           name="tuNgay"
+                           th:value="${tuNgay}"
+                           aria-label="Từ ngày"
+                           title="Từ ngày">
+
+                    <input id="denNgay"
+                           type="date"
+                           name="denNgay"
+                           th:value="${denNgay}"
+                           aria-label="Đến ngày"
+                           title="Đến ngày">
+
+                    <button type="submit">Lọc dữ liệu</button>
+
+                </form>
+
+                <!-- Thông báo -->
+                <div class="success" th:if="${successMessage != null}" th:text="${successMessage}"></div>
+                <div class="message" th:if="${errorMessage != null}" th:text="${errorMessage}"></div>
+
+                <!-- Danh sách đề nghị -->
+                <section class="panel list-panel">
+
+                    <div class="page-heading">
+                        <h2>Danh sách đề nghị</h2>
+
+                        <div class="heading-actions">
+                            <span class="muted"
+                                  th:text="${#lists.size(purchaseRequestList)} + ' kết quả'">0 kết quả</span>
+
+                        </div>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Số đề nghị</th>
+                                <th>Ngày đề nghị</th>
+                                <th>Cửa hàng / Kho</th>
+                                <th>Số dòng hàng</th>
+                                <th>Tổng số lượng</th>
+                                <th>Trạng thái</th>
+                                <th>Chi tiết</th>
+                            </tr>
+                            </thead>
+
+                            <tbody>
+                            <tr th:each="item : ${purchaseRequestList}">
+
+                                <td class="code" th:text="${item.soDeNghi}"></td>
+
+                                <td th:text="${item.ngayDeNghi}"></td>
+
+                                <td>
+                                    <div class="cell-main" th:text="${item.tenCuaHang}"></div>
+                                    <div class="cell-sub" th:text="${item.tenKho}"></div>
+                                </td>
+
+                                <td th:text="${item.soDongHang}"></td>
+
+                                <td th:text="${item.tongSoLuong}"></td>
+
+                                <td>
+                                    <span class="status"
+                                          th:classappend="${item.trangThai == 'CHO_DUYET'} ? ' status-pending' : (${item.trangThai == 'DA_DUYET'} ? ' status-approved' : (${item.trangThai == 'TU_CHOI'} ? ' status-rejected' : (${item.trangThai == 'DA_TAO_DON'} ? ' status-created' : '')))"
+                                          th:text="${item.trangThai == 'CHO_DUYET' ? 'Chờ duyệt' : (item.trangThai == 'DA_DUYET' ? 'Đã duyệt' : (item.trangThai == 'TU_CHOI' ? 'Từ chối' : (item.trangThai == 'DA_TAO_DON' ? 'Đã tạo đơn' : 'Đã hủy')))}"></span>
+                                </td>
+
+                                <td>
+                                    <a class="detail-link"
+                                       th:href="@{/chain/purchase-requests(chiTietId=${item.maDeNghi},tuKhoa=${tuKhoa},trangThai=${trangThai},tuNgay=${tuNgay},denNgay=${denNgay})}">Xem chi tiết</a>
+                                </td>
+
+                            </tr>
+
+                            <tr th:if="${#lists.isEmpty(purchaseRequestList)}">
+                                <td colspan="7" class="empty">Không có đề nghị nhập hàng phù hợp.</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+        <footer th:replace="~{layout/footer :: footer}"></footer>
+    </div>
+</div>
+
+<!-- Các hộp thoại đặt ở cấp ngoài cùng của trang để luôn nằm trên header và sidebar -->
+<div class="purchase-page">
+
+    <!-- Hộp thoại chi tiết -->
+    <div class="modal-backdrop" id="detailRequestModal" th:if="${purchaseRequestDetail != null}">
+        <section class="modal">
+
+            <div class="modal-head">
+                <div>
+                    <h2 th:text="|Chi tiết ${purchaseRequestDetail.soDeNghi}|">Chi tiết đề nghị</h2>
+                    <div class="muted" th:text="${purchaseRequestDetail.ngayDeNghi}"></div>
+                </div>
+
+                <a class="btn btn-light"
+                   id="closeDetailLink"
+                   onclick="closeDetailRequest(event)"
+                   th:href="@{/chain/purchase-requests(tuKhoa=${tuKhoa},trangThai=${trangThai},tuNgay=${tuNgay},denNgay=${denNgay})}">Đóng</a>
+            </div>
+
+            <!-- Cột trái là tên mục, cột phải là nội dung -->
+            <div class="detail-table-wrap">
+                <table class="detail-table">
+                    <tbody>
+
+                    <tr>
+                        <th>Khu vực</th>
+                        <td th:text="${purchaseRequestDetail.tenKhuVuc}"></td>
+                    </tr>
+
+                    <tr>
+                        <th>Cửa hàng</th>
+                        <td th:text="${purchaseRequestDetail.tenCuaHang}"></td>
+                    </tr>
+
+                    <tr>
+                        <th>Kho</th>
+                        <td th:text="${purchaseRequestDetail.tenKho}"></td>
+                    </tr>
+
+                    <tr>
+                        <th>Người đề nghị</th>
+                        <td th:text="${purchaseRequestDetail.nguoiDeNghi}"></td>
+                    </tr>
+
+                    <tr>
+                        <th>Trạng thái</th>
+                        <td th:text="${purchaseRequestDetail.trangThai}"></td>
+                    </tr>
+
+                    <tr>
+                        <th>Lý do đề nghị</th>
+                        <td class="pre-text"
+                            th:text="${purchaseRequestDetail.lyDo != null ? purchaseRequestDetail.lyDo : 'Không có lý do được ghi nhận.'}"></td>
+                    </tr>
+
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 class="section-title">Danh sách sản phẩm</h3>
+
+            <div class="table-wrap">
+                <table style="min-width:500px">
+                    <thead>
+                    <tr>
+                        <th>Mã sản phẩm</th>
+                        <th>Tên sản phẩm</th>
+                        <th>Đơn vị</th>
+                        <th>Số lượng đề nghị</th>
+                        <th>Ghi chú</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    <tr th:each="line : ${purchaseRequestDetail.chiTietHang}">
+                        <td th:text="${line.maSanPham}"></td>
+                        <td th:text="${line.tenSanPham}"></td>
+                        <td th:text="${line.donViTinh}"></td>
+                        <td th:text="${line.soLuongDeNghi}"></td>
+                        <td th:text="${line.ghiChu != null ? line.ghiChu : '—'}"></td>
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(purchaseRequestDetail.chiTietHang)}">
+                        <td colspan="5" class="empty">Đề nghị chưa có dòng sản phẩm.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+    </div>
+
+</div>
+
+<script>
+    // Đóng hộp thoại chi tiết ngay trên trình duyệt và bỏ chiTietId khỏi địa chỉ trang
+    // (nếu có lỗi JS thì liên kết "Đóng" vẫn hoạt động như một liên kết bình thường)
+    function closeDetailRequest(event) {
+        const modal = document.getElementById('detailRequestModal');
+        if (!modal) return;
+
+        if (event) event.preventDefault();
+
+        modal.remove();
+
+        const url = new URL(window.location.href);
+        url.searchParams.delete('chiTietId');
+        history.replaceState(null, '', url.pathname + url.search + url.hash);
+    }
+    // Nhấn Esc hoặc bấm ra ngoài hộp thoại để đóng
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') closeDetailRequest();
+    });
+
+    document.addEventListener('click', function (event) {
+        if (event.target.id === 'detailRequestModal') closeDetailRequest();
+    });
+</script>
+
+</body>
+</html>

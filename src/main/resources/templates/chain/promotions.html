@@ -1,6 +1,1407 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Quản lý khuyến mãi | FoodChain</title><link rel="stylesheet" th:href="@{/css/shared.css}"><link rel="stylesheet" th:href="@{/css/chain.css}"><style>*{box-sizing:border-box}.chain-content{display:flex;flex-direction:column;gap:18px}.panel{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:20px;box-shadow:0 2px 8px rgba(15,23,42,.04)}.panel h2{font-size:16px;margin:0 0 15px;color:#17324d}.hint{font-size:12px;color:#64748b;margin:0 0 14px}.error{padding:12px 15px;border-radius:7px;background:#fee2e2;color:#991b1b}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:850px}th{background:#f8fafc;color:#64748b;font-size:12px;text-align:left;white-space:nowrap;padding:12px;border-bottom:1px solid #e2e8f0}td{font-size:13px;padding:12px;border-bottom:1px solid #edf2f7;vertical-align:top}tbody tr:hover{background:#fafcff}.empty{text-align:center;padding:32px;color:#64748b}.status{display:inline-block;padding:4px 8px;border-radius:20px;background:#eef2ff;color:#3730a3;font-size:11px;font-weight:600}.toolbar{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.toolbar label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#64748b}.toolbar input{height:36px;padding:0 10px;border:1px solid #cbd5e1;border-radius:6px}.toolbar button{height:36px;padding:0 16px;border:0;border-radius:6px;background:#195c91;color:white;cursor:pointer}.num{font-variant-numeric:tabular-nums;white-space:nowrap}</style></head>
-<body><div class="app-container"><aside th:replace="~{chain/layout/chain-layout :: chainSidebar}"></aside><div class="main-wrapper"><header th:replace="~{chain/layout/chain-layout :: chainHeader}"></header><main class="content-body"><div class="chain-content">
-<div class="panel"><h2>Quản lý khuyến mãi</h2><p class="hint">Danh sách chương trình, mức giảm, thời gian áp dụng, ngân sách và số sản phẩm được gắn khuyến mãi.</p><div class="error" th:if="${errorMessage != null}" th:text="${errorMessage}"></div></div>
-<div class="panel"><div class="table-wrap"><table><thead><tr><th>Mã khuyến mãi</th><th>Tên chương trình</th><th>Loại giảm</th><th>Giá trị giảm</th><th>Đơn tối thiểu</th><th>Ngân sách</th><th>Bắt đầu</th><th>Kết thúc</th><th>Số sản phẩm</th><th>Trạng thái</th><th>Người tạo</th></tr></thead><tbody><tr th:each="item : ${promotionList}"><td><b th:text="${item.maKhuyenMai}"></b></td><td><span th:text="${item.tenKhuyenMai}"></span></td><td><span th:text="${item.loaiGiam == 'PHAN_TRAM' ? 'Phần trăm' : 'Số tiền'}"></span></td><td><span class="num" th:text="${item.loaiGiam == 'PHAN_TRAM' ? item.giaTriGiam + '%' : #numbers.formatDecimal(item.giaTriGiam,0,'COMMA',0,'POINT') + ' đ'}"></span></td><td><span class="num" th:text="${#numbers.formatDecimal(item.donToiThieu,0,'COMMA',0,'POINT')} + ' đ'"></span></td><td><span class="num" th:text="${item.nganSach != null ? #numbers.formatDecimal(item.nganSach,0,'COMMA',0,'POINT') + ' đ' : 'Không giới hạn'}"></span></td><td><span th:text="${item.batDau}"></span></td><td><span th:text="${item.ketThuc}"></span></td><td><span th:text="${item.soSanPham}"></span></td><td><span class="status" th:text="${item.trangThai}"></span></td><td><span th:text="${item.nguoiTao}"></span></td></tr></tbody></table><div class="empty" th:if="${#lists.isEmpty(promotionList)}">Chưa có dữ liệu phù hợp.</div></div></div>
-</div></main></div></div></body></html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Quản lý khuyến mãi | FoodChain</title>
+
+    <link rel="stylesheet" th:href="@{/css/shared.css}">
+    <link rel="stylesheet" th:href="@{/css/chain.css}">
+    <link rel="stylesheet" th:href="@{/css/foodchain.css}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        /* Bảng màu dùng riêng cho trang này (cả khung nội dung lẫn hộp thoại) */
+        .chain-content,
+        .modal {
+            --g-card: #ffffff;
+            --g-line: #e3e7ee;
+            --g-line-soft: #eef1f5;
+            --g-text: #151c28;
+            --g-muted: #5b6575;
+            --g-faint: #8a94a3;
+            --g-primary: #155a91;
+            --g-primary-dark: #104a77;
+            --g-radius: 10px;
+
+            font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+            color: var(--g-text);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .chain-content {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .chain-content .panel {
+            background: var(--g-card);
+            border: 1px solid var(--g-line);
+            border-radius: var(--g-radius);
+            padding: 20px 22px;
+            box-shadow: none;
+        }
+
+        /* THANH LỌC: không có khung, nằm cùng một hàng, dồn sang phải (giống trang doanh thu) */
+        .chain-content .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .chain-content .toolbar input,
+        .chain-content .toolbar select {
+            height: 40px;
+            padding: 0 12px;
+            border: 1px solid var(--g-line);
+            border-radius: 8px;
+            background: var(--g-card);
+            color: var(--g-text);
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .chain-content .toolbar input[type="text"] {
+            min-width: 240px;
+        }
+
+        .chain-content .toolbar input[type="date"] {
+            min-width: 150px;
+        }
+
+        .chain-content .toolbar select {
+            min-width: 170px;
+        }
+
+        .chain-content .toolbar input:focus,
+        .chain-content .toolbar select:focus {
+            border-color: var(--g-primary);
+        }
+
+        /* THÔNG BÁO */
+        /* Không có khung riêng: chỉ hiện các thông báo khi có nội dung */
+        .message-panel {
+            display: contents;
+        }
+
+        .message {
+            padding: 14px 18px;
+            border-radius: var(--g-radius);
+            font-size: 14px;
+        }
+
+        .message.error {
+            border: 1px solid #f2cfb4;
+            background: #fbe6da;
+            color: #8a3a0e;
+        }
+
+        .message.success {
+            border: 1px solid #b9dfc9;
+            background: #dcf0e4;
+            color: #16703f;
+        }
+
+        .panel-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .panel-heading h2 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        /* NÚT */
+        .btn {
+            height: 40px;
+            padding: 0 18px;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .btn-primary {
+            background: var(--g-primary);
+            border-color: var(--g-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--g-primary-dark);
+            border-color: var(--g-primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--g-card);
+            border-color: var(--g-line);
+            color: var(--g-text);
+            font-weight: 500;
+        }
+
+        .btn-secondary:hover {
+            background: #f3f5f9;
+            border-color: #cfd6e0;
+        }
+
+        .btn:focus-visible,
+        .action-link:focus-visible,
+        .chain-content .toolbar input:focus-visible,
+        .chain-content .toolbar select:focus-visible,
+        .close-btn:focus-visible {
+            outline: 2px solid var(--g-primary);
+            outline-offset: 2px;
+        }
+
+        /* BẢNG: co theo chiều rộng khung, chữ tự xuống dòng */
+        .table-wrap {
+            width: 100%;
+        }
+
+        .chain-content table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .chain-content th {
+            background: transparent;
+            color: var(--g-muted);
+            font-size: 13px;
+            font-weight: 600;
+            text-align: left;
+            padding: 12px 8px;
+            border-bottom: 1px solid var(--g-line);
+        }
+
+        .chain-content td {
+            font-size: 13px;
+            padding: 14px 8px;
+            border-bottom: 1px solid var(--g-line-soft);
+            vertical-align: top;
+            overflow-wrap: anywhere;
+        }
+
+        .chain-content th:first-child,
+        .chain-content td:first-child {
+            padding-left: 4px;
+        }
+
+        .chain-content th:last-child,
+        .chain-content td:last-child {
+            padding-right: 4px;
+        }
+
+        .chain-content tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .chain-content tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 32px;
+            color: var(--g-faint);
+        }
+
+        .num {
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .cell-sub {
+            margin-top: 2px;
+            font-size: 12px;
+            color: var(--g-muted);
+        }
+
+        /* NHÃN TRẠNG THÁI */
+        .status {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: #dbe8f5;
+            color: #104a77;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .status-active {
+            background: #dcf0e4;
+            color: #16703f;
+        }
+
+        .status-pending {
+            background: #fdf0d5;
+            color: #8a5a00;
+        }
+
+        .status-approved {
+            background: #dbe8f5;
+            color: #104a77;
+        }
+
+        .status-ended {
+            background: #e3e7ee;
+            color: #5b6575;
+        }
+
+        .status-rejected {
+            background: #fbe6da;
+            color: #8a3a0e;
+        }
+
+        .status-cancelled {
+            background: #eef1f5;
+            color: #8a94a3;
+        }
+
+        .status-draft {
+            background: #ffffff;
+            color: #5b6575;
+            box-shadow: inset 0 0 0 1px #cfd6e0;
+        }
+
+        /* NÚT THAO TÁC TRONG BẢNG */
+        .action-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .action-group form {
+            margin: 0;
+        }
+
+        .action-link {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 12px;
+            border: 1px solid var(--g-line);
+            border-radius: 8px;
+            background: var(--g-card);
+            color: var(--g-primary);
+            font-family: inherit;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .action-link:hover {
+            background: #eef3f9;
+            border-color: var(--g-primary);
+        }
+
+        .chain-content .toolbar .action-link {
+            height: 40px;
+            padding: 0 16px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--g-text);
+        }
+
+        .chain-content .toolbar .action-link:hover {
+            background: #f3f5f9;
+            border-color: #cfd6e0;
+        }
+
+        /* HỘP THOẠI */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            background: rgba(21, 28, 40, 0.5);
+            padding: 24px;
+            overflow-y: auto;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            width: 100%;
+            max-width: 760px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: var(--g-card);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 12px 40px rgba(21, 28, 40, 0.18);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--g-line);
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .close-btn {
+            border: none;
+            background: transparent;
+            font-size: 26px;
+            line-height: 1;
+            cursor: pointer;
+            color: var(--g-muted);
+        }
+
+        .close-btn:hover {
+            color: var(--g-text);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--g-muted);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            border: 1px solid var(--g-line);
+            border-radius: 8px;
+            padding: 10px 12px;
+            background: var(--g-card);
+            color: var(--g-text);
+            font: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--g-primary);
+        }
+
+        .form-group input[readonly],
+        .form-group textarea[readonly] {
+            background: #f8fafc;
+        }
+
+        .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .form-hint {
+            color: var(--g-muted);
+            font-size: 12px;
+        }
+
+        .product-box {
+            border: 1px solid var(--g-line);
+            border-radius: 8px;
+            padding: 12px;
+            max-height: 220px;
+            overflow-y: auto;
+        }
+
+        .product-search {
+            margin-bottom: 10px;
+        }
+
+        .product-item {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 9px 4px;
+            border-bottom: 1px solid var(--g-line-soft);
+            font-size: 13px;
+        }
+
+        .product-item:last-child {
+            border-bottom: none;
+        }
+
+        .product-item input {
+            width: auto;
+            flex-shrink: 0;
+        }
+
+        /* Bảng chi tiết: cột trái là tên mục, cột phải là nội dung */
+        .detail-table-wrap {
+            border: 1px solid var(--g-line);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .detail-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .detail-table th,
+        .detail-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--g-line-soft);
+            vertical-align: top;
+            text-align: left;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .detail-table tr:last-child th,
+        .detail-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .detail-table th {
+            width: 32%;
+            background: #f8fafc;
+            border-right: 1px solid var(--g-line-soft);
+            color: var(--g-muted);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .detail-table td {
+            color: var(--g-text);
+            font-weight: 500;
+        }
+
+        .detail-table .pre-text {
+            white-space: pre-wrap;
+            font-weight: 400;
+        }
+
+        .detail-table .product-box {
+            max-height: 200px;
+            font-weight: 400;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 22px;
+            padding-top: 16px;
+            border-top: 1px solid var(--g-line);
+        }
+
+        /* Màn hình hẹp: 7 cột không đủ chỗ nên mới cho kéo ngang */
+        @media (max-width: 800px) {
+            .table-wrap {
+                overflow-x: auto;
+            }
+
+            .chain-content table {
+                min-width: 800px;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .chain-content .panel {
+                padding: 16px;
+            }
+
+            .chain-content .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+                justify-content: flex-start;
+            }
+
+            .chain-content .toolbar input,
+            .chain-content .toolbar select,
+            .chain-content .toolbar .btn,
+            .chain-content .toolbar .action-link {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full {
+                grid-column: auto;
+            }
+
+            .modal {
+                padding: 10px;
+            }
+
+            .modal-content {
+                padding: 18px;
+            }
+
+            .detail-table th {
+                width: 38%;
+            }
+
+            .detail-table th,
+            .detail-table td {
+                padding: 10px 12px;
+            }
+
+            .panel-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+        /* CẢNH BÁO DỮ LIỆU KHÔNG HỢP LỆ */
+        .form-group .field-error { display: block; margin-top: 4px; font-size: 12px; color: #b0400f; }
+        .form-group .field-error[hidden] { display: none; }
+        .form-group input.is-invalid,
+        .form-group textarea.is-invalid,
+        .form-group .product-box.is-invalid { border-color: #b0400f; background-color: #fff8f5; }
+    </style>
+</head>
+
+<body>
+<div class="app-container">
+
+    <!-- Sidebar -->
+    <aside th:replace="~{chain/layout/chain-layout :: chainSidebar}"></aside>
+
+    <div class="main-wrapper">
+
+        <!-- Header -->
+        <header th:replace="~{chain/layout/chain-layout :: chainHeader}"></header>
+
+        <main class="content-body">
+            <div class="chain-content">
+
+                <!-- Bộ lọc -->
+                <section class="toolbar-section">
+
+                    <form method="get"
+                          th:action="@{/chain/promotions}"
+                          class="toolbar">
+
+                        <input id="keyword"
+                               name="keyword"
+                               type="text"
+                               th:value="${keyword}"
+                               placeholder="Nhập mã hoặc tên chương trình"
+                               aria-label="Tìm theo mã hoặc tên">
+
+                        <select id="status" name="status" aria-label="Trạng thái">
+                            <option value="ALL" th:selected="${selectedStatus == 'ALL'}">Tất cả trạng thái</option>
+                            <option value="NHAP" th:selected="${selectedStatus == 'NHAP'}">Bản nháp</option>
+                            <option value="CHO_DUYET" th:selected="${selectedStatus == 'CHO_DUYET'}">Chờ duyệt</option>
+                            <option value="DA_DUYET" th:selected="${selectedStatus == 'DA_DUYET'}">Đã duyệt</option>
+                            <option value="DANG_AP_DUNG" th:selected="${selectedStatus == 'DANG_AP_DUNG'}">Đang áp dụng</option>
+                            <option value="KET_THUC" th:selected="${selectedStatus == 'KET_THUC'}">Đã kết thúc</option>
+                            <option value="TU_CHOI" th:selected="${selectedStatus == 'TU_CHOI'}">Từ chối</option>
+                            <option value="HUY" th:selected="${selectedStatus == 'HUY'}">Đã hủy</option>
+                        </select>
+
+                        <input id="fromDate"
+                               name="fromDate"
+                               type="date"
+                               th:value="${fromDate}"
+                               aria-label="Bắt đầu từ ngày"
+                               title="Bắt đầu từ ngày">
+
+                        <input id="toDate"
+                               name="toDate"
+                               type="date"
+                               th:value="${toDate}"
+                               aria-label="Đến ngày"
+                               title="Đến ngày">
+
+                        <button class="btn btn-primary" type="submit">Tìm kiếm / Lọc</button>
+
+                        <a class="action-link" th:href="@{/chain/promotions}">Xóa bộ lọc</a>
+
+                    </form>
+
+                </section>
+
+                <!-- Thông báo -->
+                <div class="message-panel">
+
+                    <div class="message error"
+                         th:if="${errorMessage != null}"
+                         th:text="${errorMessage}">
+                    </div>
+
+                    <div class="message success"
+                         th:if="${successMessage != null}"
+                         th:text="${successMessage}">
+                    </div>
+
+                </div>
+
+                <!-- Danh sách khuyến mãi -->
+                <div class="panel">
+
+                    <div class="panel-heading">
+                        <h2>Chương trình khuyến mãi</h2>
+
+                        <button type="button"
+                                class="btn btn-primary"
+                                onclick="openPromotionModal()">
+                            + Tạo khuyến mãi
+                        </button>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Mã khuyến mãi</th>
+                                <th>Tên chương trình</th>
+                                <th>Mức giảm</th>
+                                <th>Thời gian áp dụng</th>
+                                <th>Trạng thái</th>
+                                <th>Người tạo</th>
+                                <th>Thao tác</th>
+                            </tr>
+                            </thead>
+
+                            <tbody>
+
+                            <tr th:each="item : ${promotionList}">
+
+                                <td>
+                                    <b th:text="${item.maKhuyenMai}"></b>
+                                </td>
+
+                                <td>
+                                    <span th:text="${item.tenKhuyenMai}"></span>
+                                </td>
+
+                                <td>
+                                    <span class="num"
+                                          th:text="${item.loaiGiam == 'PHAN_TRAM'
+                                            ? item.giaTriGiam + '%'
+                                            : #numbers.formatDecimal(item.giaTriGiam, 0, 'COMMA', 0, 'POINT') + ' đ'}">
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div>
+                                        <span th:text="${item.batDau}"></span>
+                                    </div>
+                                    <div class="cell-sub">
+                                        đến <span th:text="${item.ketThuc}"></span>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="status"
+                                          th:classappend="${item.trangThai == 'DANG_AP_DUNG' ? ' status-active' :
+                                                          item.trangThai == 'CHO_DUYET' ? ' status-pending' :
+                                                          item.trangThai == 'DA_DUYET' ? ' status-approved' :
+                                                          item.trangThai == 'KET_THUC' ? ' status-ended' :
+                                                          item.trangThai == 'TU_CHOI' ? ' status-rejected' :
+                                                          item.trangThai == 'HUY' ? ' status-cancelled' : ' status-draft'}"
+                                          th:text="${item.trangThai == 'NHAP' ? 'Bản nháp' :
+                                                    item.trangThai == 'CHO_DUYET' ? 'Chờ duyệt' :
+                                                    item.trangThai == 'DA_DUYET' ? 'Đã duyệt' :
+                                                    item.trangThai == 'DANG_AP_DUNG' ? 'Đang áp dụng' :
+                                                    item.trangThai == 'KET_THUC' ? 'Đã kết thúc' :
+                                                    item.trangThai == 'TU_CHOI' ? 'Từ chối' :
+                                                    item.trangThai == 'HUY' ? 'Đã hủy' : item.trangThai}">
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span th:text="${item.nguoiTao}"></span>
+                                </td>
+
+                                <td>
+                                    <div class="action-group">
+                                        <a class="action-link"
+                                           th:href="@{/chain/promotions/{id}(id=${item.maKhuyenMaiId})}">Chi tiết</a>
+
+                                        <a class="action-link"
+                                           th:if="${item.trangThai == 'NHAP' or item.trangThai == 'TU_CHOI'}"
+                                           th:href="@{/chain/promotions/{id}/edit(id=${item.maKhuyenMaiId})}">Chỉnh sửa</a>
+
+                                        <form th:if="${item.trangThai == 'NHAP' or item.trangThai == 'CHO_DUYET' or item.trangThai == 'TU_CHOI'}"
+                                              th:action="@{/chain/promotions/{id}/cancel(id=${item.maKhuyenMaiId})}"
+                                              method="post"
+                                              onsubmit="return confirm('Bạn có chắc muốn hủy chương trình này?');">
+                                            <button type="submit" class="action-link">Hủy</button>
+                                        </form>
+                                    </div>
+                                </td>
+
+                            </tr>
+
+                            </tbody>
+                        </table>
+
+                        <div class="empty"
+                             th:if="${#lists.isEmpty(promotionList)}">
+                            Chưa có chương trình khuyến mãi nào.
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+        <footer th:replace="~{layout/footer :: footer}"></footer>
+    </div>
+</div>
+
+<!-- Modal tạo khuyến mãi -->
+<div class="modal"
+     id="promotionModal"
+     onclick="closePromotionModalOutside(event)">
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+            <h2 th:text="${editId != null ? 'Chỉnh sửa chương trình khuyến mãi' : 'Tạo chương trình khuyến mãi'}">Tạo chương trình khuyến mãi</h2>
+
+            <button type="button"
+                    class="close-btn"
+                    onclick="closePromotionModal()">
+                &times;
+            </button>
+        </div>
+
+        <form th:action="${editId != null} ? @{/chain/promotions/{id}/edit(id=${editId})} : @{/chain/promotions/create}"
+              th:object="${promotionForm}"
+              method="post">
+
+            <div class="message error" style="margin-bottom:16px"
+                 th:if="${errorMessage != null and promotionDetail == null}"
+                 th:text="${errorMessage}"></div>
+
+            <div class="form-grid">
+
+                <!-- Mã khuyến mãi -->
+                <div class="form-group">
+                    <label for="maKhuyenMaiCode">
+                        Mã khuyến mãi *
+                    </label>
+
+                    <input type="text"
+                           id="maKhuyenMaiCode"
+                           th:field="*{maKhuyenMaiCode}"
+                           placeholder="VD: SALE2026"
+                           minlength="3"
+                           maxlength="40"
+                           pattern="[A-Za-z0-9_-]+"
+                           title="Mã chỉ được chứa chữ cái, chữ số, dấu gạch ngang và gạch dưới."
+                           th:readonly="${editId != null}"
+                           required>
+                </div>
+
+                <!-- Tên chương trình -->
+                <div class="form-group">
+                    <label for="tenKhuyenMai">
+                        Tên chương trình *
+                    </label>
+
+                    <input type="text"
+                           id="tenKhuyenMai"
+                           th:field="*{tenKhuyenMai}"
+                           placeholder="Nhập tên chương trình"
+                           minlength="2"
+                           maxlength="180"
+                           required>
+                </div>
+
+                <!-- Mô tả -->
+                <div class="form-group full">
+                    <label for="moTa">Mô tả</label>
+
+                    <textarea id="moTa"
+                              th:field="*{moTa}"
+                              maxlength="2000"
+                              placeholder="Mô tả chương trình khuyến mãi..."></textarea>
+                </div>
+
+                <!-- Loại giảm -->
+                <div class="form-group">
+                    <label for="loaiGiam">
+                        Loại giảm giá *
+                    </label>
+
+                    <select th:field="*{loaiGiam}"
+                            id="loaiGiam"
+                            onchange="updateDiscountHint()">
+
+                        <option value="PHAN_TRAM">
+                            Giảm theo phần trăm (%)
+                        </option>
+
+                        <option value="SO_TIEN">
+                            Giảm theo số tiền (VNĐ)
+                        </option>
+
+                    </select>
+                </div>
+
+                <!-- Giá trị giảm -->
+                <div class="form-group">
+                    <label for="giaTriGiam">
+                        Giá trị giảm *
+                    </label>
+
+                    <input type="number"
+                           th:field="*{giaTriGiam}"
+                           id="giaTriGiam"
+                           min="0.01"
+                           max="100"
+                           step="0.01"
+                           required>
+
+                    <span class="form-hint" id="discountHint">
+                        Mức giảm phải lớn hơn 0% và không vượt quá 100%.
+                    </span>
+                </div>
+
+                <!-- Giảm tối đa -->
+                <div class="form-group">
+                    <label for="giamToiDa">
+                        Giảm tối đa (VNĐ)
+                    </label>
+
+                    <input type="number"
+                           th:field="*{giamToiDa}"
+                           id="giamToiDa"
+                           min="1"
+                           step="1"
+                           placeholder="Không bắt buộc">
+                </div>
+
+                <!-- Ngân sách -->
+                <div class="form-group">
+                    <label for="nganSach">
+                        Ngân sách (VNĐ)
+                    </label>
+
+                    <input type="number"
+                           th:field="*{nganSach}"
+                           id="nganSach"
+                           min="1"
+                           step="1"
+                           placeholder="Không giới hạn nếu để trống">
+                </div>
+
+                <!-- Đơn tối thiểu -->
+                <div class="form-group">
+                    <label for="donToiThieu">
+                        Đơn hàng tối thiểu (VNĐ) *
+                    </label>
+
+                    <input type="number"
+                           th:field="*{donToiThieu}"
+                           id="donToiThieu"
+                           min="0"
+                           step="1"
+                           required>
+                </div>
+
+                <!-- Thời gian bắt đầu -->
+                <div class="form-group">
+                    <label for="batDau">
+                        Thời gian bắt đầu *
+                    </label>
+
+                    <input type="datetime-local"
+                           th:field="*{batDau}"
+                           id="batDau"
+                           required>
+                </div>
+
+                <!-- Thời gian kết thúc -->
+                <div class="form-group">
+                    <label for="ketThuc">
+                        Thời gian kết thúc *
+                    </label>
+
+                    <input type="datetime-local"
+                           th:field="*{ketThuc}"
+                           id="ketThuc"
+                           required>
+                </div>
+
+                <!-- Sản phẩm áp dụng -->
+                <div class="form-group full">
+                    <label>Sản phẩm áp dụng *</label>
+
+                    <input type="text"
+                           class="product-search"
+                           id="productSearch"
+                           placeholder="Tìm kiếm theo mã hoặc tên sản phẩm...">
+
+                    <div class="product-box">
+
+                        <div class="product-item"
+                             th:each="product : ${productList}"
+                             th:attr="data-name=${product.tenSanPham},
+                                      data-code=${product.maSanPhamCode}">
+
+                            <input type="checkbox"
+                                   name="maSanPhamList"
+                                   th:value="${product.maSanPham}"
+                                   th:checked="${promotionForm.maSanPhamList != null
+                                       and promotionForm.maSanPhamList.contains(product.maSanPham)}">
+
+                            <span>
+                                <b th:text="${product.maSanPhamCode}"></b>
+                                -
+                                <span th:text="${product.tenSanPham}"></span>
+                            </span>
+
+                        </div>
+
+                        <div class="empty"
+                             th:if="${#lists.isEmpty(productList)}">
+                            Không có sản phẩm đang kinh doanh.
+                        </div>
+
+                    </div>
+
+                    <span class="form-hint">
+                        Chọn ít nhất một sản phẩm áp dụng khuyến mãi.
+                    </span>
+                </div>
+
+            </div>
+
+            <!-- Nút thao tác -->
+            <div class="form-actions">
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        onclick="closePromotionModal()">
+                    Hủy
+                </button>
+
+                <button type="submit"
+                        name="action"
+                        value="NHAP"
+                        class="btn btn-secondary">
+                    Lưu bản nháp
+                </button>
+
+                <button type="submit"
+                        name="action"
+                        value="CHO_DUYET"
+                        class="btn btn-primary">
+                    Gửi duyệt
+                </button>
+
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<!-- Modal xem chi tiết khuyến mãi -->
+<div class="modal"
+     id="promotionDetailModal"
+     th:if="${promotionDetail != null}"
+     style="display: flex;"
+     onclick="closeDetailModalOutside(event)">
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+            <h2>Chi tiết chương trình khuyến mãi</h2>
+
+            <button type="button"
+                    class="close-btn"
+                    onclick="closeDetailModal()">
+                &times;
+            </button>
+        </div>
+
+        <div class="detail-table-wrap">
+            <table class="detail-table">
+                <tbody>
+
+                <tr>
+                    <th>Mã khuyến mãi</th>
+                    <td th:text="${promotionDetail.maKhuyenMai}"></td>
+                </tr>
+
+                <tr>
+                    <th>Tên chương trình</th>
+                    <td th:text="${promotionDetail.tenKhuyenMai}"></td>
+                </tr>
+
+                <tr>
+                    <th>Loại giảm</th>
+                    <td th:text="${promotionDetail.loaiGiam == 'PHAN_TRAM'
+                                   ? 'Phần trăm'
+                                   : 'Số tiền'}"></td>
+                </tr>
+
+                <tr>
+                    <th>Giá trị giảm</th>
+                    <td th:text="${promotionDetail.giaTriGiam
+                                   + (promotionDetail.loaiGiam == 'PHAN_TRAM' ? '%' : ' VNĐ')}"></td>
+                </tr>
+
+                <tr>
+                    <th>Giảm tối đa</th>
+                    <td th:text="${promotionDetail.giamToiDa != null
+                                   ? promotionDetail.giamToiDa + ' VNĐ'
+                                   : 'Không giới hạn'}"></td>
+                </tr>
+
+                <tr>
+                    <th>Đơn hàng tối thiểu</th>
+                    <td th:text="${promotionDetail.donToiThieu + ' VNĐ'}"></td>
+                </tr>
+
+                <tr>
+                    <th>Ngân sách</th>
+                    <td th:text="${promotionDetail.nganSach != null
+                                   ? promotionDetail.nganSach + ' VNĐ'
+                                   : 'Không giới hạn'}"></td>
+                </tr>
+
+                <tr>
+                    <th>Trạng thái</th>
+                    <td th:text="${promotionDetail.trangThai == 'NHAP' ? 'Bản nháp' :
+                                   promotionDetail.trangThai == 'CHO_DUYET' ? 'Chờ duyệt' :
+                                   promotionDetail.trangThai == 'DA_DUYET' ? 'Đã duyệt' :
+                                   promotionDetail.trangThai == 'DANG_AP_DUNG' ? 'Đang áp dụng' :
+                                   promotionDetail.trangThai == 'KET_THUC' ? 'Đã kết thúc' :
+                                   promotionDetail.trangThai == 'TU_CHOI' ? 'Từ chối' :
+                                   promotionDetail.trangThai == 'HUY' ? 'Đã hủy' : promotionDetail.trangThai}"></td>
+                </tr>
+
+                <tr>
+                    <th>Thời gian bắt đầu</th>
+                    <td th:text="${promotionDetail.batDau}"></td>
+                </tr>
+
+                <tr>
+                    <th>Thời gian kết thúc</th>
+                    <td th:text="${promotionDetail.ketThuc}"></td>
+                </tr>
+
+                <tr>
+                    <th>Mô tả</th>
+                    <td class="pre-text"
+                        th:text="${promotionDetail.moTa != null
+                                   ? promotionDetail.moTa
+                                   : 'Không có mô tả'}"></td>
+                </tr>
+
+                <tr>
+                    <th>
+                        Sản phẩm áp dụng
+                        (<span th:text="${promotionDetail.soSanPham}"></span>)
+                    </th>
+                    <td>
+                        <div class="product-box">
+
+                            <div class="product-item"
+                                 th:each="product : ${promotionDetail.sanPhamList}">
+
+                                <b th:text="${product.maSanPhamCode}"></b>
+                                -
+                                <span th:text="${product.tenSanPham}"></span>
+
+                            </div>
+
+                            <div class="empty"
+                                 th:if="${#lists.isEmpty(promotionDetail.sanPhamList)}">
+                                Không có sản phẩm áp dụng.
+                            </div>
+
+                        </div>
+                    </td>
+                </tr>
+
+                </tbody>
+            </table>
+        </div>
+
+        <div class="form-actions">
+            <button type="button"
+                    class="btn btn-secondary"
+                    onclick="closeDetailModal()">
+                Đóng
+            </button>
+        </div>
+
+    </div>
+</div>
+
+<script th:inline="javascript">
+
+    // Mở modal
+    function openPromotionModal() {
+        document.getElementById("promotionModal").classList.add("show");
+    }
+
+    // Đóng modal
+    function closePromotionModal() {
+        document.getElementById("promotionModal").classList.remove("show");
+    }
+
+    // Đóng modal khi nhấn ra ngoài
+    function closePromotionModalOutside(event) {
+        if (event.target.id === "promotionModal") {
+            closePromotionModal();
+        }
+    }
+
+    // Cập nhật hướng dẫn và giới hạn giá trị giảm
+    function updateDiscountHint() {
+        const type = document.getElementById("loaiGiam").value;
+        const hint = document.getElementById("discountHint");
+        const discountInput = document.getElementById("giaTriGiam");
+
+        if (type === "PHAN_TRAM") {
+            discountInput.min = "0.01";
+            discountInput.max = "100";
+            discountInput.step = "0.01";
+
+            hint.textContent =
+                "Mức giảm phải lớn hơn 0% và không vượt quá 100%.";
+        } else {
+            discountInput.min = "1";
+            discountInput.removeAttribute("max");
+            discountInput.step = "1";
+
+            hint.textContent =
+                "Số tiền giảm phải là số nguyên lớn hơn 0 VNĐ.";
+        }
+    }
+
+    // Tìm kiếm sản phẩm theo mã hoặc tên
+    const productSearch = document.getElementById("productSearch");
+
+    productSearch.addEventListener("input", function () {
+        const keyword = this.value.toLowerCase().trim();
+
+        document.querySelectorAll(".product-item").forEach(item => {
+            const name = (item.dataset.name || "").toLowerCase();
+            const code = (item.dataset.code || "").toLowerCase();
+
+            item.style.display =
+                name.includes(keyword) || code.includes(keyword)
+                    ? "flex"
+                    : "none";
+        });
+    });
+
+    // Kiểm tra thời gian
+    const startInput = document.getElementById("batDau");
+    const endInput = document.getElementById("ketThuc");
+
+    // Mở modal khi cần hiển thị lại form
+    const hasFormError =
+        /*[[${promotionForm != null && promotionForm.maKhuyenMaiCode != null}]]*/ false;
+
+    const isEditMode = /*[[${editId != null}]]*/ false;
+    if (hasFormError || isEditMode) {
+        openPromotionModal();
+    }
+
+    // Cập nhật hướng dẫn khi tải trang
+    updateDiscountHint();
+
+    // Cảnh báo dữ liệu không hợp lệ ngay dưới từng ô
+    const promotionForm = document.querySelector("#promotionModal form");
+    const productBox = promotionForm.querySelector(".product-box");
+    const fields = Array.from(promotionForm.querySelectorAll(
+        "#maKhuyenMaiCode, #tenKhuyenMai, #moTa, #giaTriGiam, #giamToiDa, #nganSach, #donToiThieu, #batDau, #ketThuc"
+    ));
+    const touched = new Set();
+
+    // Tắt bong bóng mặc định của trình duyệt để dùng cảnh báo riêng
+    promotionForm.noValidate = true;
+
+    function getError(input) {
+        const value = input.value.trim();
+        const validity = input.validity;
+        const isPercent = document.getElementById("loaiGiam").value === "PHAN_TRAM";
+        const names = {
+            maKhuyenMaiCode: "mã khuyến mãi",
+            tenKhuyenMai: "tên chương trình",
+            giaTriGiam: "giá trị giảm",
+            donToiThieu: "đơn hàng tối thiểu",
+            batDau: "thời gian bắt đầu",
+            ketThuc: "thời gian kết thúc"
+        };
+
+        if (validity.badInput) {
+            return input.type === "number" ? "Vui lòng chỉ nhập số." : "Ngày giờ chưa đầy đủ hoặc không hợp lệ.";
+        }
+        if (!value) {
+            return input.required ? "Vui lòng nhập " + names[input.id] + "." : "";
+        }
+
+        if (input.id === "maKhuyenMaiCode") {
+            if (!/^[A-Za-z0-9_-]+$/.test(input.value)) return "Mã chỉ gồm chữ không dấu, số, dấu - và _, không có khoảng trắng.";
+            if (value.length < 3 || value.length > 40) return "Mã phải dài từ 3 đến 40 ký tự.";
+        }
+        if (input.id === "tenKhuyenMai" && (value.length < 2 || value.length > 180)) {
+            return "Tên chương trình phải dài từ 2 đến 180 ký tự.";
+        }
+        if (input.id === "giaTriGiam") {
+            const number = Number(value);
+            if (isPercent && (number <= 0 || number > 100)) return "Phần trăm giảm phải lớn hơn 0 và không quá 100.";
+            if (isPercent && validity.stepMismatch) return "Chỉ nhập tối đa 2 chữ số thập phân.";
+            if (!isPercent && (!Number.isInteger(number) || number < 1)) return "Số tiền giảm phải là số nguyên lớn hơn 0.";
+        }
+        if (input.id === "giamToiDa" || input.id === "nganSach") {
+            if (!Number.isInteger(Number(value)) || Number(value) < 1) return "Phải là số nguyên lớn hơn 0, hoặc để trống.";
+        }
+        if (input.id === "donToiThieu") {
+            if (!Number.isInteger(Number(value)) || Number(value) < 0) return "Phải là số nguyên từ 0 trở lên.";
+        }
+        if (input.id === "ketThuc" && startInput.value && value <= startInput.value) {
+            return "Thời gian kết thúc phải sau thời gian bắt đầu.";
+        }
+        return "";
+    }
+
+    function showError(element, message) {
+        const group = element.closest(".form-group");
+        let error = group.querySelector(".field-error");
+        if (!error) {
+            error = document.createElement("span");
+            error.className = "field-error";
+            error.id = (element.id || "maSanPhamList") + "-error";
+            error.setAttribute("role", "alert");
+            group.appendChild(error);
+        }
+        error.textContent = message;
+        error.hidden = !message;
+        element.classList.toggle("is-invalid", Boolean(message));
+        element.setAttribute("aria-invalid", message ? "true" : "false");
+        element.setAttribute("aria-describedby", error.id);
+    }
+
+    function validateField(input) {
+        const message = getError(input);
+        showError(input, message);
+        return !message;
+    }
+
+    function validateProducts() {
+        const checked = productBox.querySelector('input[name="maSanPhamList"]:checked');
+        showError(productBox, checked ? "" : "Vui lòng chọn ít nhất một sản phẩm.");
+        return Boolean(checked);
+    }
+
+    fields.forEach(input => {
+        input.addEventListener("blur", () => {
+            touched.add(input);
+            validateField(input);
+        });
+        input.addEventListener("input", () => {
+            if (touched.has(input)) validateField(input);
+            if (input === startInput && touched.has(endInput)) validateField(endInput);
+        });
+    });
+
+    document.getElementById("loaiGiam").addEventListener("change", () => {
+        const discount = document.getElementById("giaTriGiam");
+        if (discount.value) validateField(discount);
+    });
+
+    productBox.addEventListener("change", validateProducts);
+
+    promotionForm.addEventListener("submit", function (event) {
+        let firstInvalid = null;
+
+        fields.forEach(input => {
+            touched.add(input);
+            if (!validateField(input) && !firstInvalid) firstInvalid = input;
+        });
+
+        if (!validateProducts() && !firstInvalid) {
+            firstInvalid = document.getElementById("productSearch");
+        }
+
+        if (firstInvalid) {
+            event.preventDefault();
+            firstInvalid.focus();
+            firstInvalid.scrollIntoView({ block: "center" });
+        }
+    });
+
+function closeDetailModal() {
+    // Ẩn hộp thoại ngay để người dùng thấy đã đóng, rồi quay về danh sách
+    const detailModal = document.getElementById("promotionDetailModal");
+
+    if (detailModal) {
+        detailModal.style.display = "none";
+    }
+
+    window.location.href = /*[[@{/chain/promotions}]]*/ "/chain/promotions";
+}
+
+function closeDetailModalOutside(event) {
+    if (event.target.id === "promotionDetailModal") {
+        closeDetailModal();
+    }
+}
+
+// Nhấn Esc để đóng hộp thoại đang mở
+document.addEventListener("keydown", function (event) {
+    if (event.key !== "Escape") {
+        return;
+    }
+
+    if (document.getElementById("promotionDetailModal")) {
+        closeDetailModal();
+    } else {
+        closePromotionModal();
+    }
+});
+</script>
+
+</body>
+</html>

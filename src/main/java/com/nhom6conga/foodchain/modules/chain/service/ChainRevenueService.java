@@ -47,7 +47,7 @@ public class ChainRevenueService {
         // Quản lý chuỗi: xem toàn hệ thống
         boolean isChainManager = scopes.stream().anyMatch(scope ->
             "CHAIN_MANAGER".equals(scope.getMaVaiTroCode())
-            && "TOAN_HE_THONG".equals(scope.getPhamViLoai())
+            && "TOAN_CHUOI".equals(scope.getPhamViLoai())
         );
 
         if (isChainManager) {

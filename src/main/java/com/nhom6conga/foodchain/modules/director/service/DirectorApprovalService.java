@@ -3,6 +3,7 @@ package com.nhom6conga.foodchain.modules.director.service;
 
 import com.nhom6conga.foodchain.modules.director.dto.ApprovalDTO;
 import com.nhom6conga.foodchain.modules.director.repository.DirectorApprovalRepository;
+import com.nhom6conga.foodchain.modules.admin.repository.TaiKhoanRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,9 +13,14 @@ import java.util.List;
 public class DirectorApprovalService {
 
     private final DirectorApprovalRepository repository;
+    private final TaiKhoanRepository taiKhoanRepository;
 
-    public DirectorApprovalService(DirectorApprovalRepository repository) {
+    public DirectorApprovalService(
+            DirectorApprovalRepository repository,
+            TaiKhoanRepository taiKhoanRepository
+    ) {
         this.repository = repository;
+        this.taiKhoanRepository = taiKhoanRepository;
     }
 
     public List<ApprovalDTO> getAllApprovals() {
@@ -34,13 +40,28 @@ public class DirectorApprovalService {
     }
 
     @Transactional
-    public void approve(String type, Long id, Long maTaiKhoan) {
-        process(type, id, maTaiKhoan, true);
+    public void approve(String type, Long id, String username) {
+        process(type, id, resolveAccountId(username), true);
     }
 
     @Transactional
-    public void reject(String type, Long id, Long maTaiKhoan) {
-        process(type, id, maTaiKhoan, false);
+    public void reject(String type, Long id, String username) {
+        process(type, id, resolveAccountId(username), false);
+    }
+
+    private Long resolveAccountId(String username) {
+        if (username == null || username.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Không xác định được tài khoản đang đăng nhập."
+            );
+        }
+
+        return taiKhoanRepository.findByTenDangNhap(username)
+                .filter(taiKhoan -> "HOAT_DONG".equals(taiKhoan.getTrangThai()))
+                .map(taiKhoan -> taiKhoan.getMaTaiKhoan())
+                .orElseThrow(() -> new IllegalStateException(
+                        "Không tìm thấy tài khoản đang hoạt động trong hệ thống."
+                ));
     }
 
     private void process(
