@@ -1,11 +1,11 @@
-document.addEventListener("DOMContentLoaded", () => {
-    const button = document.querySelector(".fc-menu-toggle");
-    const shell = document.querySelector(".fc-shell");
+/* ==========================================================================
+   FOODCHAIN ADMIN JS BRIDGE — DÙNG CHUNG LOGIC MAZER VỚI APP.JS
+   ========================================================================== */
+(function () {
+    if (window.FoodChainUI) return;
 
-    if (!button || !shell) return;
-
-    button.addEventListener("click", () => {
-        const isOpen = shell.classList.toggle("fc-menu-open");
-        button.setAttribute("aria-expanded", String(isOpen));
-    });
-});
+    const script = document.createElement("script");
+    script.src = "/js/app.js";
+    script.defer = true;
+    document.head.appendChild(script);
+})();

@@ -1,14 +1,40 @@
-<header class="fc-header" th:fragment="header">
-    <button class="fc-menu-toggle" type="button" aria-label="Mở menu" aria-expanded="false">
-        ☰
-    </button>
-    <a class="fc-brand" th:href="@{/admin}">FoodChain</a>
-    <div class="fc-user-actions">
-        <span th:if="${username != null}">
-            Đang đăng nhập: <strong th:text="${username}">admin</strong>
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header class="fc-header topbar" th:fragment="header">
+    <div class="fc-header-left">
+        <button class="fc-menu-toggle" type="button" aria-label="Mở menu" aria-expanded="false">
+            <i class="bi bi-list"></i>
+        </button>
+        <a class="fc-brand" th:href="@{/}">
+            <span class="d-none d-sm-inline">Danang Fresh Chain</span>
+            <span class="d-inline d-sm-none">FoodChain</span>
+        </a>
+        <span class="badge rounded-pill text-bg-light border d-none d-md-inline-flex align-items-center gap-1"
+              th:if="${pageSub != null}" th:text="${pageSub}">
+            Hệ thống quản lý chuỗi thực phẩm
         </span>
-        <form th:action="@{/logout}" method="post">
-            <button class="fc-button fc-button-light" type="submit">Đăng xuất</button>
+    </div>
+
+    <div class="fc-user-actions">
+        <button class="fc-theme-btn" type="button" data-theme-toggle title="Đổi giao diện Sáng / Tối" aria-label="Đổi giao diện Sáng / Tối">
+            <i class="bi bi-moon-stars-fill" data-theme-icon></i>
+        </button>
+
+        <div class="fc-user-chip" th:if="${username != null and !#strings.isEmpty(username)}">
+            <span class="fc-avatar" th:text="${#strings.toUpperCase(#strings.substring(username, 0, 1))}">A</span>
+            <span class="fc-username-text">
+                <strong th:text="${username}">admin</strong>
+            </span>
+        </div>
+
+        <form th:action="@{/logout}" method="post" class="m-0">
+            <button class="fc-button fc-button-light" type="submit">
+                <i class="bi bi-box-arrow-right"></i>
+                <span class="d-none d-sm-inline">Đăng xuất</span>
+            </button>
         </form>
     </div>
 </header>
+</body>
+</html>
