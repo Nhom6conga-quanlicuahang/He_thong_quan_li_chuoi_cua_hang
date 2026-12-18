@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quản lý khu vực | FoodChain</title>
+    <link rel="stylesheet" th:href="@{/css/foodchain.css}">
+    <script th:src="@{/js/foodchain.js}" defer></script>
+</head>
+<body>
+<div class="fc-shell">
+    <aside th:replace="~{layout/sidebar :: sidebar}"></aside>
+
+    <div class="fc-main-column">
+        <header th:replace="~{layout/header :: header}"></header>
+
+        <main class="fc-content">
+            <h1>Quản lý khu vực</h1>
+
+            <p class="fc-alert" th:if="${successMessage}"
+               th:text="${successMessage}"></p>
+            <p class="fc-alert fc-alert-error" th:if="${errorMessage}"
+               th:text="${errorMessage}"></p>
+
+            <section class="fc-card">
+                <h2>Thêm khu vực</h2>
+                <form class="fc-form" th:action="@{/admin/areas}" method="post">
+                    <label for="tenKhuVuc">Tên khu vực
+                        <input id="tenKhuVuc" name="tenKhuVuc"
+                               maxlength="120" required>
+                    </label>
+
+                    <label for="moTa">Mô tả
+                        <input id="moTa" name="moTa" maxlength="500">
+                    </label>
+
+                    <button class="fc-button" type="submit">Thêm khu vực</button>
+                </form>
+            </section>
+
+            <h2>Danh sách khu vực</h2>
+            <div class="fc-table-wrap">
+                <table class="fc-table">
+                    <thead>
+                    <tr>
+                        <th>Mã</th>
+                        <th>Tên khu vực</th>
+                        <th>Mô tả</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="khuVuc : ${khuVucs}">
+                        <td th:text="${khuVuc.maKhuVuc}"></td>
+                        <td th:text="${khuVuc.tenKhuVuc}"></td>
+                        <td th:text="${khuVuc.moTa != null ? khuVuc.moTa : '-'}"></td>
+                        <td th:text="${khuVuc.trangThai}"></td>
+                        <td>
+                            <a th:href="@{/admin/areas/{id}/edit(id=${khuVuc.maKhuVuc})}">Sửa</a>
+                            <form th:action="@{/admin/areas/{id}/status(
+                                    id=${khuVuc.maKhuVuc})}"
+                                  method="post">
+                                <button class="fc-button" type="submit"
+                                        th:text="${khuVuc.trangThai == 'HOAT_DONG'
+                                            ? 'Tạm ngưng' : 'Kích hoạt'}">
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(khuVucs)}">
+                        <td colspan="5">Chưa có khu vực.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p><a th:href="@{/admin}">Quay lại trang Admin</a></p>
+        </main>
+
+        <footer th:replace="~{layout/footer :: footer}"></footer>
+    </div>
+</div>
+</body>
+</html>

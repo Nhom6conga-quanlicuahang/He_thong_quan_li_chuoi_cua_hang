@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Thêm thanh toán nhà cung cấp</title>
+    <link rel="stylesheet" th:href="@{/css/accounting.css}">
+</head>
+<body>
+<div class="container">
+    <h1>Thêm thanh toán nhà cung cấp</h1>
+
+    <div class="card">
+        <form th:action="@{/accounting/thanh-toan-ncc/them}"
+              th:object="${thanhToanNcc}" method="post">
+
+            <div class="form-group">
+                <label>Mã công nợ</label>
+                <input type="number" th:field="*{maCongNo}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Mã người thực hiện</label>
+                <input type="number" th:field="*{maNguoiThucHien}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Số phiếu chi</label>
+                <input type="text" th:field="*{soPhieuChi}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Số tiền</label>
+                <input type="number" min="0.01" step="0.01"
+                       th:field="*{soTien}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Mã giao dịch ngân hàng</label>
+                <input type="text" th:field="*{maGiaoDichNganHang}">
+            </div>
+
+            <div class="form-group">
+                <label>Ghi chú</label>
+                <textarea th:field="*{ghiChu}"></textarea>
+            </div>
+
+            <div class="actions">
+                <button class="btn" type="submit">Lưu thanh toán</button>
+                <a class="btn btn-secondary" th:href="@{/accounting/thanh-toan-ncc}">Quay lại</a>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

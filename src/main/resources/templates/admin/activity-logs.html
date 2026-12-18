@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nhật ký hoạt động | FoodChain</title>
+    <link rel="stylesheet" th:href="@{/css/foodchain.css}">
+    <script th:src="@{/js/foodchain.js}" defer></script>
+</head>
+<body>
+<div class="fc-shell">
+    <aside th:replace="~{layout/sidebar :: sidebar}"></aside>
+
+    <div class="fc-main-column">
+        <header th:replace="~{layout/header :: header}"></header>
+
+        <main class="fc-content">
+            <h1>Nhật ký hoạt động</h1>
+            <p>Theo dõi 200 thao tác mới nhất trong hệ thống.</p>
+
+            <p th:if="${#lists.isEmpty(logs)}">
+                Chưa có nhật ký hoạt động.
+            </p>
+
+            <div class="fc-table-wrap" th:unless="${#lists.isEmpty(logs)}">
+                <table class="fc-table">
+                    <thead>
+                    <tr>
+                        <th>Thời gian</th>
+                        <th>Mã tài khoản</th>
+                        <th>Hành động</th>
+                        <th>Đối tượng</th>
+                        <th>Mã đối tượng</th>
+                        <th>Địa chỉ IP</th>
+                        <th>Dữ liệu trước</th>
+                        <th>Dữ liệu sau</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="log : ${logs}">
+                        <td th:text="${log.taoLuc}"></td>
+                        <td th:text="${log.maTaiKhoan != null ? log.maTaiKhoan : '-'}"></td>
+                        <td th:text="${log.hanhDong}"></td>
+                        <td th:text="${log.doiTuong}"></td>
+                        <td th:text="${log.maDoiTuong != null ? log.maDoiTuong : '-'}"></td>
+                        <td th:text="${log.diaChiIp != null ? log.diaChiIp : '-'}"></td>
+                        <td><pre th:text="${log.duLieuTruoc != null ? log.duLieuTruoc : '-'}"></pre></td>
+                        <td><pre th:text="${log.duLieuSau != null ? log.duLieuSau : '-'}"></pre></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+
+        <footer th:replace="~{layout/footer :: footer}"></footer>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Thêm công nợ</title>
+    <link rel="stylesheet" th:href="@{/css/accounting.css}">
+</head>
+<body>
+<div class="container">
+    <h1>Thêm công nợ nhà cung cấp</h1>
+
+    <div class="card">
+        <form th:action="@{/accounting/cong-no-ncc/them}"
+              th:object="${congNo}" method="post">
+
+            <div class="form-group">
+                <label>Mã nhà cung cấp</label>
+                <input type="number" th:field="*{maNhaCungCap}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Mã phiếu nhập</label>
+                <input type="number" th:field="*{maPhieuNhap}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Tổng phải trả</label>
+                <input type="number" min="0" step="0.01"
+                       th:field="*{tongPhaiTra}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Đã thanh toán</label>
+                <input type="number" min="0" step="0.01"
+                       th:field="*{daThanhToan}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Còn phải trả</label>
+                <input type="number" min="0" step="0.01"
+                       th:field="*{conPhaiTra}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Trạng thái</label>
+                <select th:field="*{trangThai}" required>
+                    <option value="CHUA_THANH_TOAN">Chưa thanh toán</option>
+                    <option value="THANH_TOAN_MOT_PHAN">Thanh toán một phần</option>
+                    <option value="DA_THANH_TOAN">Đã thanh toán</option>
+                </select>
+            </div>
+
+            <div class="actions">
+                <button class="btn" type="submit">Lưu công nợ</button>
+                <a class="btn btn-secondary" th:href="@{/accounting/cong-no-ncc}">Quay lại</a>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

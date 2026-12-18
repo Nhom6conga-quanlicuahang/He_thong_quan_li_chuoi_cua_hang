@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Gán vai trò | FoodChain</title>
+</head>
+<body>
+    <h1>Gán vai trò cho tài khoản</h1>
+    <p>Tài khoản: <strong th:text="${account.tenDangNhap}"></strong></p>
+
+    <form th:action="@{/admin/accounts/{id}/role(id=${account.maTaiKhoan})}"
+          method="post">
+        <label for="maVaiTro">Vai trò</label>
+        <select id="maVaiTro" name="maVaiTro" required>
+            <option value="">-- Chọn vai trò --</option>
+            <option th:each="role : ${roles}"
+                    th:value="${role.maVaiTro}"
+                    th:text="${role.tenVaiTro}">
+            </option>
+        </select>
+
+        <label for="phamViLoai">Phạm vi</label>
+        <select id="phamViLoai" name="phamViLoai" required>
+            <option value="TOAN_HE_THONG">Toàn hệ thống</option>
+            <option value="KHU_VUC">Khu vực</option>
+            <option value="CUA_HANG">Cửa hàng</option>
+        </select>
+
+        <label for="maPhamVi">Mã phạm vi</label>
+        <input id="maPhamVi" name="maPhamVi" type="number"
+               min="0" step="1" value="0" required>
+        <p>Toàn hệ thống dùng mã phạm vi 0; khu vực/cửa hàng dùng mã tương ứng.</p>
+
+        <button type="submit">Gán vai trò và kích hoạt</button>
+    </form>
+
+    <p><a th:href="@{/admin/accounts}">Quay lại danh sách</a></p>
+</body>
+</html>

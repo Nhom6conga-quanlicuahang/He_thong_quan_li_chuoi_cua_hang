@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý phiếu thu</title>
+    <link rel="stylesheet" th:href="@{/css/accounting.css}">
+</head>
+<body>
+<div class="container">
+    <h1>Quản lý phiếu thu</h1>
+
+    <nav>
+        <a th:href="@{/accounting/phieu-thu}">Phiếu thu</a>
+        <a th:href="@{/accounting/phieu-chi}">Phiếu chi</a>
+        <a th:href="@{/accounting/de-nghi-chi-phi}">Đề nghị chi phí</a>
+        <a th:href="@{/accounting/cong-no-ncc}">Công nợ</a>
+        <a th:href="@{/accounting/thanh-toan-ncc}">Thanh toán NCC</a>
+        <a th:href="@{/accounting/ke-hoach-doanh-thu}">Kế hoạch doanh thu</a>
+    </nav>
+
+    <div class="card">
+        <p class="success" th:if="${thongBao}" th:text="${thongBao}"></p>
+
+        <a class="btn" th:href="@{/accounting/phieu-thu/them}">+ Thêm phiếu thu</a>
+
+        <table>
+            <thead>
+            <tr>
+                <th>Mã</th>
+                <th>Số phiếu</th>
+                <th>Cửa hàng</th>
+                <th>Hóa đơn</th>
+                <th>Người lập</th>
+                <th>Số tiền</th>
+                <th>Ngày thu</th>
+                <th>Nội dung</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${danhSachPhieuThu}">
+                <td th:text="${p.maPhieuThu}"></td>
+                <td th:text="${p.soPhieuThu}"></td>
+                <td th:text="${p.maCuaHang}"></td>
+                <td th:text="${p.maHoaDon}"></td>
+                <td th:text="${p.maNguoiLap}"></td>
+                <td th:text="${p.soTien}"></td>
+                <td th:text="${p.ngayThu}"></td>
+                <td th:text="${p.noiDung}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(danhSachPhieuThu)}">
+                <td colspan="8">Chưa có phiếu thu.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

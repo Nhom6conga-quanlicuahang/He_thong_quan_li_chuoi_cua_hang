@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quản lý đơn vị tính | FoodChain</title>
+    <link rel="stylesheet" th:href="@{/css/foodchain.css}">
+    <script th:src="@{/js/foodchain.js}" defer></script>
+</head>
+<body>
+<div class="fc-shell">
+    <aside th:replace="~{layout/sidebar :: sidebar}"></aside>
+
+    <div class="fc-main-column">
+        <header th:replace="~{layout/header :: header}"></header>
+
+        <main class="fc-content">
+            <h1>Quản lý đơn vị tính</h1>
+
+            <p class="fc-alert" th:if="${successMessage}"
+               th:text="${successMessage}"></p>
+            <p class="fc-alert fc-alert-error" th:if="${errorMessage}"
+               th:text="${errorMessage}"></p>
+
+            <section class="fc-card">
+                <h2>Thêm đơn vị tính</h2>
+                <form class="fc-form" th:action="@{/admin/units}" method="post">
+                    <label for="maCode">Mã đơn vị
+                        <input id="maCode" name="maCode"
+                               maxlength="30" placeholder="Ví dụ: THUNG" required>
+                    </label>
+
+                    <label for="tenDonVi">Tên đơn vị
+                        <input id="tenDonVi" name="tenDonVi"
+                               maxlength="80" placeholder="Ví dụ: Thùng" required>
+                    </label>
+
+                    <label for="moTa">Mô tả
+                        <input id="moTa" name="moTa" maxlength="255">
+                    </label>
+
+                    <button class="fc-button" type="submit">Thêm đơn vị</button>
+                </form>
+            </section>
+
+            <h2>Danh sách đơn vị tính</h2>
+            <div class="fc-table-wrap">
+                <table class="fc-table">
+                    <thead>
+                    <tr>
+                        <th>Mã</th>
+                        <th>Mã đơn vị</th>
+                        <th>Tên đơn vị</th>
+                        <th>Mô tả</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="donVi : ${donViTinhs}">
+                        <td th:text="${donVi.maDonVi}"></td>
+                        <td th:text="${donVi.maDonViCode}"></td>
+                        <td th:text="${donVi.tenDonVi}"></td>
+                        <td th:text="${donVi.moTa != null ? donVi.moTa : '-'}"></td>
+                        <td th:text="${donVi.trangThai}"></td>
+                        <td>
+                            <a th:href="@{/admin/units/{id}/edit(id=${donVi.maDonVi})}">Sửa</a>
+                             <form th:action="@{/admin/units/{id}/status(id=${donVi.maDonVi})}"method="post">
+                                <button class="fc-button" type="submit"
+                                th:text="${donVi.trangThai == 'SU_DUNG' ? 'Ngừng sử dụng' : 'Sử dụng lại'}">
+                                </button>
+                             </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(donViTinhs)}">
+                        <td colspan="6">Chưa có đơn vị tính.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p><a th:href="@{/admin}">Quay lại trang Admin</a></p>
+        </main>
+
+        <footer th:replace="~{layout/footer :: footer}"></footer>
+    </div>
+</div>
+</body>
+</html>
