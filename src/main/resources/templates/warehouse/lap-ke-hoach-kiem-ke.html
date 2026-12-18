@@ -1,0 +1,436 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lập kế hoạch kiểm kê - FoodChain</title>
+
+    <link rel="stylesheet" th:href="@{/css/shared.css}">
+
+    <style>
+        .warehouse-content {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .warehouse-page-heading h2 {
+            margin: 0 0 8px;
+            color: var(--text-main, #333);
+        }
+
+        .warehouse-page-heading p {
+            margin: 0;
+            color: var(--text-muted, #777);
+        }
+
+        .warehouse-card {
+            padding: 22px;
+            background: var(--bg-card, #fff);
+            border: 1px solid var(--border, #e5e7eb);
+            border-radius: 10px;
+        }
+
+        .warehouse-card h3 {
+            margin: 0 0 18px;
+            color: var(--text-main, #333);
+            font-size: 17px;
+        }
+
+        .warehouse-message {
+            padding: 13px 16px;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        .warehouse-message.success {
+            background: #e5f5e9;
+            color: #24733d;
+        }
+
+        .warehouse-message.error {
+            background: #ffe8e8;
+            color: #b42318;
+        }
+
+        .warehouse-form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .warehouse-form-group label {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main, #333);
+        }
+
+        .warehouse-form-group input,
+        .warehouse-form-group select,
+        .warehouse-form-group textarea {
+            width: 100%;
+            max-width: 550px;
+            box-sizing: border-box;
+            padding: 11px 12px;
+            border: 1px solid var(--border, #ddd);
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .warehouse-form-group textarea {
+            max-width: 700px;
+            resize: vertical;
+        }
+
+        .warehouse-form-group input:focus,
+        .warehouse-form-group select:focus,
+        .warehouse-form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary, #d9232e);
+        }
+
+        .warehouse-section-heading {
+            margin: 28px 0 12px;
+            color: var(--text-main, #333);
+            font-size: 17px;
+        }
+
+        #thongBaoTonKho {
+            margin: 0 0 15px;
+            color: var(--text-muted, #777);
+            font-size: 14px;
+        }
+
+        .warehouse-table-wrapper {
+            overflow-x: auto;
+        }
+
+        .warehouse-table {
+            width: 100%;
+            min-width: 700px;
+            border-collapse: collapse;
+        }
+
+        .warehouse-table th,
+        .warehouse-table td {
+            padding: 13px 12px;
+            border-bottom: 1px solid var(--border, #e5e7eb);
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .warehouse-table th {
+            background: #f8f9fb;
+            color: var(--text-main, #333);
+            font-weight: 700;
+        }
+
+        .warehouse-table tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        .warehouse-form-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .warehouse-btn {
+            padding: 11px 18px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .warehouse-btn-primary {
+            background: var(--primary, #d9232e);
+            color: white;
+        }
+
+        .warehouse-btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        .warehouse-btn-reset {
+            background: #6c757d;
+            color: white;
+        }
+
+        .warehouse-btn-reset:hover {
+            background: #545b62;
+        }
+
+        .warehouse-back-link {
+            color: var(--primary, #d9232e);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .warehouse-back-link:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .warehouse-card {
+                padding: 15px;
+            }
+
+            .warehouse-form-group input,
+            .warehouse-form-group select,
+            .warehouse-form-group textarea {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="role-bar" id="roleBar"></div>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="brand-box">
+            <div class="brand-badge">ĐN</div>
+            <div>
+                <div class="brand-title">DANANG FRESH CHAIN</div>
+                <div class="brand-sub">Nhóm 6 con gà • 24CNTT1</div>
+            </div>
+        </div>
+
+        <div class="nav-section-title">Chức năng phân hệ</div>
+
+        <ul class="nav-list">
+            <li><a th:href="@{/warehouse}">Tổng quan kho</a></li>
+            <li><a th:href="@{/warehouse/ton-kho}">Quản lý tồn kho</a></li>
+            <li><a th:href="@{/warehouse/ton-kho/canh-bao}">Cảnh báo tồn kho</a></li>
+            <li><a th:href="@{/warehouse/ton-kho/sap-het-han}">Cảnh báo lô hàng sắp hết hạn</a></li>
+            <li><a th:href="@{/warehouse/lo-hang}">Quản lý lô hàng</a></li>
+            <li><a th:href="@{/warehouse/kiem-ke/ke-hoach}">Lập kế hoạch kiểm kê</a></li>
+            <li><a th:href="@{/warehouse/kiem-ke/danh-sach}">Danh sách kiểm kê</a></li>
+            <li><a th:href="@{/warehouse/kiem-ke/cho-duyet}">Kiểm kê chờ duyệt</a></li>
+            <li><a th:href="@{/warehouse/phieu-nhap/cho-duyet}">Phiếu nhập chờ duyệt</a></li>
+            <li><a th:href="@{/warehouse/phieu-xuat/cho-duyet}">Phiếu xuất chờ duyệt</a></li>
+            <li><a th:href="@{/warehouse/bao-cao/nhap-xuat-ton}">Báo cáo nhập - xuất - tồn</a></li>
+            <li><a th:href="@{/warehouse/lich-su-ton-kho}">Lịch sử tồn kho</a></li>
+        </ul>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-wrapper">
+
+        <header class="topbar">
+            <div class="page-heading">
+                <h1>Lập kế hoạch kiểm kê</h1>
+                <p>Phân hệ: Quản lý kho</p>
+            </div>
+
+            <div class="topbar-controls">
+                <div class="user-chip">Nhân viên quản lý kho</div>
+            </div>
+        </header>
+
+        <main class="content-body">
+
+            <div class="warehouse-content">
+
+                <div class="warehouse-page-heading">
+                    <h2>Tạo kế hoạch kiểm kê kho</h2>
+                    <p>
+                        Lựa chọn kho, kiểm tra danh sách sản phẩm
+                        và lập kế hoạch kiểm kê.
+                    </p>
+                </div>
+
+                <!-- THÔNG BÁO -->
+                <div th:if="${thongBao}"
+                     class="warehouse-message success"
+                     th:text="${thongBao}">
+                </div>
+
+                <div th:if="${loi}"
+                     class="warehouse-message error"
+                     th:text="${loi}">
+                </div>
+
+                <!-- FORM LẬP KẾ HOẠCH -->
+                <section class="warehouse-card">
+
+                    <h3>Thông tin kế hoạch kiểm kê</h3>
+
+                    <form th:action="@{/warehouse/kiem-ke/ke-hoach}"
+                          method="post">
+
+                        <div class="warehouse-form-group">
+                            <label for="maKho">Kho kiểm kê:</label>
+
+                            <select id="maKho" name="maKho" required>
+                                <option value="">-- Chọn kho --</option>
+
+                                <option th:each="kho : ${dsKho}"
+                                        th:value="${kho.maKho}"
+                                        th:text="${kho.tenKho}">
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- BẢNG SẢN PHẨM TRONG KHO -->
+                        <h3 class="warehouse-section-heading">
+                            Danh sách sản phẩm kiểm kê
+                        </h3>
+
+                        <p id="thongBaoTonKho">
+                            Vui lòng chọn kho để xem danh sách sản phẩm.
+                        </p>
+
+                        <div class="warehouse-table-wrapper">
+                            <table id="bangSanPham"
+                                   class="warehouse-table"
+                                   style="display: none;">
+
+                                <thead>
+                                    <tr>
+                                        <th>STT</th>
+                                        <th>Mã sản phẩm</th>
+                                        <th>Tên sản phẩm</th>
+                                        <th>Mã lô hàng</th>
+                                        <th>Số lượng tồn hệ thống</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="danhSachSanPham">
+                                </tbody>
+
+                            </table>
+                        </div>
+
+                        <div class="warehouse-form-group" style="margin-top: 25px;">
+                            <label for="maNhanVienCode">Mã nhân viên lập:</label>
+
+                            <input type="text"
+                                   id="maNhanVienCode"
+                                   name="maNhanVienCode"
+                                   placeholder="Ví dụ: NV010"
+                                   required>
+                        </div>
+
+                        <div class="warehouse-form-group">
+                            <label for="ghiChu">Ghi chú:</label>
+
+                            <textarea id="ghiChu"
+                                      name="ghiChu"
+                                      rows="4"
+                                      maxlength="500"
+                                      placeholder="Nhập ghi chú nếu có..."></textarea>
+                        </div>
+
+                        <div class="warehouse-form-actions">
+                            <button type="submit"
+                                    class="warehouse-btn warehouse-btn-primary">
+                                Lập kế hoạch kiểm kê
+                            </button>
+
+                            <button type="reset"
+                                    class="warehouse-btn warehouse-btn-reset">
+                                Nhập lại
+                            </button>
+                        </div>
+
+                    </form>
+
+                </section>
+
+                <div>
+                    <a th:href="@{/warehouse}" class="warehouse-back-link">
+                        ← Quay lại menu quản lý kho
+                    </a>
+                </div>
+
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<script>
+    const selectKho = document.getElementById("maKho");
+    const bangSanPham = document.getElementById("bangSanPham");
+    const danhSachSanPham = document.getElementById("danhSachSanPham");
+    const thongBaoTonKho = document.getElementById("thongBaoTonKho");
+
+    // Khi người dùng chọn kho
+    selectKho.addEventListener("change", async function () {
+
+        const maKho = this.value;
+
+        danhSachSanPham.innerHTML = "";
+        bangSanPham.style.display = "none";
+
+        if (!maKho) {
+            thongBaoTonKho.textContent =
+                "Vui lòng chọn kho để xem danh sách sản phẩm.";
+            return;
+        }
+
+        thongBaoTonKho.textContent = "Đang tải danh sách sản phẩm...";
+
+        try {
+            const response = await fetch(
+                `/warehouse/kiem-ke/san-pham?maKho=${encodeURIComponent(maKho)}`
+            );
+
+            if (!response.ok) {
+                throw new Error("Không thể lấy dữ liệu tồn kho.");
+            }
+
+            const dsSanPham = await response.json();
+
+            if (dsSanPham.length === 0) {
+                thongBaoTonKho.textContent =
+                    "Kho này hiện chưa có sản phẩm tồn kho.";
+                return;
+            }
+
+            dsSanPham.forEach((sp, index) => {
+
+                const row = document.createElement("tr");
+
+                const values = [
+                    index + 1,
+                    sp[1],
+                    sp[2],
+                    sp[4] || "Không có mã lô",
+                    sp[5]
+                ];
+
+                values.forEach(value => {
+                    const cell = document.createElement("td");
+                    cell.textContent = value;
+                    row.appendChild(cell);
+                });
+
+                danhSachSanPham.appendChild(row);
+            });
+
+            thongBaoTonKho.textContent =
+                "Tìm thấy " + dsSanPham.length + " sản phẩm trong kho.";
+
+            bangSanPham.style.display = "table";
+
+        } catch (error) {
+            thongBaoTonKho.textContent =
+                "Lỗi khi tải danh sách sản phẩm: " + error.message;
+        }
+    });
+</script>
+
+</body>
+</html>

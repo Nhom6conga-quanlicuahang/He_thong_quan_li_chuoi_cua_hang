@@ -1,0 +1,344 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi tiết phiếu xuất - FoodChain</title>
+
+    <link rel="stylesheet" th:href="@{/css/shared.css}">
+
+    <style>
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .page-header h2 {
+            margin: 0;
+            color: var(--text-main, #263238);
+        }
+
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 15px;
+            background: var(--primary, #d9232e);
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .btn-back:hover {
+            opacity: 0.9;
+        }
+
+        .section-card {
+            background: white;
+            border: 1px solid var(--border, #e5e7eb);
+            border-radius: 10px;
+            padding: 22px;
+            margin-bottom: 22px;
+        }
+
+        .section-title {
+            margin: 0 0 18px;
+            font-size: 17px;
+            color: var(--text-main, #263238);
+        }
+
+        .info-box {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            background: #f8fafc;
+            border: 1px solid var(--border, #e5e7eb);
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .info-item {
+            padding: 5px;
+            overflow-wrap: anywhere;
+        }
+
+        .info-item strong {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--text-muted, #64748b);
+            font-size: 13px;
+        }
+
+        .info-item span {
+            color: var(--text-main, #263238);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .type-damaged {
+            color: #c0392b !important;
+            font-weight: 700 !important;
+        }
+
+        .type-expired {
+            color: #d35400 !important;
+            font-weight: 700 !important;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 5px;
+            background: #fff2cc;
+            color: #946200 !important;
+            font-size: 13px;
+            font-weight: 700 !important;
+        }
+
+        .status-approved {
+            background: #e5f5e9;
+            color: #24733d !important;
+        }
+
+        .status-cancelled {
+            background: #ffe8e8;
+            color: #b42318 !important;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            min-width: 650px;
+            border-collapse: collapse;
+            margin-top: 5px;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 13px 14px;
+            border-bottom: 1px solid var(--border, #e5e7eb);
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .data-table th {
+            background: #f8fafc;
+            color: var(--text-main, #263238);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .data-table tbody tr:hover {
+            background: #fafafa;
+        }
+
+        .empty {
+            text-align: center !important;
+            padding: 25px !important;
+            color: var(--text-muted, #64748b);
+        }
+
+        @media (max-width: 700px) {
+            .info-box {
+                grid-template-columns: 1fr;
+            }
+
+            .section-card {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="role-bar" id="roleBar"></div>
+
+<div class="app-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand-box">
+            <h2>FoodChain</h2>
+            <span>Quản lý chuỗi cửa hàng</span>
+        </div>
+
+        <div class="nav-section-title">QUẢN LÝ KHO</div>
+
+        <nav>
+            <a th:href="@{/warehouse}">Tổng quan kho</a>
+            <a th:href="@{/warehouse/ton-kho}">Quản lý tồn kho</a>
+            <a th:href="@{/warehouse/ton-kho/canh-bao}">Cảnh báo tồn kho</a>
+            <a th:href="@{/warehouse/ton-kho/sap-het-han}">Cảnh báo lô hàng sắp hết hạn</a>
+            <a th:href="@{/warehouse/lo-hang}">Quản lý lô hàng</a>
+            <a th:href="@{/warehouse/kiem-ke/ke-hoach}">Lập kế hoạch kiểm kê</a>
+            <a th:href="@{/warehouse/kiem-ke/danh-sach}">Danh sách kiểm kê</a>
+            <a th:href="@{/warehouse/kiem-ke/cho-duyet}">Kiểm kê chờ duyệt</a>
+            <a th:href="@{/warehouse/phieu-nhap/cho-duyet}">Phiếu nhập chờ duyệt</a>
+            <a th:href="@{/warehouse/phieu-xuat/cho-duyet}"
+               class="active">Phiếu xuất chờ duyệt</a>
+            <a th:href="@{/warehouse/bao-cao/nhap-xuat-ton}">Báo cáo nhập - xuất - tồn</a>
+            <a th:href="@{/warehouse/lich-su-ton-kho}">Lịch sử tồn kho</a>
+        </nav>
+    </aside>
+
+    <!-- Nội dung chính -->
+    <div class="main-wrapper">
+
+        <header class="topbar">
+            <div>
+                <h1>Chi tiết phiếu xuất</h1>
+                <p>Thông tin chung và danh sách sản phẩm trong phiếu xuất</p>
+            </div>
+
+            <div class="user-chip">
+                Nhân viên quản lý kho
+            </div>
+        </header>
+
+        <main class="content-body">
+
+            <div class="page-header">
+                <h2>CHI TIẾT PHIẾU XUẤT</h2>
+
+                <a th:href="@{/warehouse}" class="btn-back">
+                    ← Quay lại menu quản lý kho
+                </a>
+            </div>
+
+            <!-- 1. Thông tin chung -->
+            <section class="section-card">
+
+                <h3 class="section-title">1. Thông tin chung</h3>
+
+                <div class="info-box">
+
+                    <div class="info-item">
+                        <strong>Mã phiếu xuất:</strong>
+                        <span th:text="${thongTinPhieu.maPhieuXuat}"></span>
+                    </div>
+
+                    <div class="info-item">
+                        <strong>Số chứng từ:</strong>
+                        <span th:text="${thongTinPhieu.soChungTu}"></span>
+                    </div>
+
+                    <div class="info-item">
+                        <strong>Kho xuất:</strong>
+                        <span th:text="${thongTinPhieu.tenKho}"></span>
+                    </div>
+
+                    <div class="info-item">
+                        <strong>Nhân viên lập:</strong>
+                        <span th:text="${thongTinPhieu.tenNhanVien}"></span>
+                    </div>
+
+                    <div class="info-item">
+                        <strong>Ngày xuất:</strong>
+                        <span th:text="${thongTinPhieu.ngayXuat != null
+                            ? #temporals.format(thongTinPhieu.ngayXuat, 'dd/MM/yyyy HH:mm:ss')
+                            : 'Không xác định'}"></span>
+                    </div>
+
+                    <div class="info-item">
+                        <strong>Loại xuất:</strong>
+
+                        <span th:switch="${thongTinPhieu.loaiXuat}">
+                            <span th:case="'BAN_HANG'">Bán hàng</span>
+                            <span th:case="'DIEU_CHUYEN'">Điều chuyển</span>
+                            <span th:case="'HANG_HONG'" class="type-damaged">
+                                Hàng hỏng
+                            </span>
+                            <span th:case="'HET_HAN'" class="type-expired">
+                                Hết hạn
+                            </span>
+                            <span th:case="'KHAC'">Xuất khác</span>
+                            <span th:case="*" th:text="${thongTinPhieu.loaiXuat}"></span>
+                        </span>
+                    </div>
+
+                    <div class="info-item">
+                        <strong>Lý do xuất:</strong>
+                        <span th:text="${thongTinPhieu.lyDo != null
+                            and !#strings.isEmpty(thongTinPhieu.lyDo)
+                            ? thongTinPhieu.lyDo : 'Không có'}"></span>
+                    </div>
+
+                    <div class="info-item">
+                        <strong>Trạng thái:</strong>
+
+                        <span class="status"
+                              th:classappend="${thongTinPhieu.trangThai == 'DA_XAC_NHAN'}
+                                ? ' status-approved'
+                                : (${thongTinPhieu.trangThai == 'HUY'}
+                                ? ' status-cancelled' : '')"
+                              th:text="${thongTinPhieu.trangThai == 'NHAP'
+                                ? 'Chờ duyệt'
+                                : (thongTinPhieu.trangThai == 'DA_XAC_NHAN'
+                                ? 'Đã xác nhận'
+                                : (thongTinPhieu.trangThai == 'HUY'
+                                ? 'Đã hủy / Từ chối'
+                                : thongTinPhieu.trangThai))}">
+                        </span>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- 2. Danh sách sản phẩm -->
+            <section class="section-card">
+
+                <h3 class="section-title">2. Danh sách sản phẩm xuất</h3>
+
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>STT</th>
+                                <th>Tên sản phẩm</th>
+                                <th>Mã lô hàng</th>
+                                <th>Số lượng xuất</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr th:each="ct, stt : ${dsChiTiet}">
+                                <td th:text="${stt.count}"></td>
+
+                                <td th:text="${ct.tenSanPham}"></td>
+
+                                <td th:text="${ct.maLoCode != null
+                                    ? ct.maLoCode : 'Không có'}"></td>
+
+                                <td th:text="${#numbers.formatDecimal(
+                                    ct.soLuong, 0, 'COMMA', 3, 'POINT')}"></td>
+                            </tr>
+
+                            <tr th:if="${#lists.isEmpty(dsChiTiet)}">
+                                <td colspan="4" class="empty">
+                                    Phiếu xuất chưa có sản phẩm nào.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+
+        </main>
+    </div>
+</div>
+
+</body>
+</html>

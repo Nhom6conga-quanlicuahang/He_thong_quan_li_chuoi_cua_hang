@@ -1,0 +1,393 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi tiết phiếu kiểm kê</title>
+
+    <link rel="stylesheet" th:href="@{/css/shared.css}">
+
+    <style>
+        .warehouse-page {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .page-heading h2 {
+            margin: 0;
+            color: var(--text-main, #333);
+            font-size: 22px;
+        }
+
+        .page-description {
+            margin: 6px 0 0;
+            color: var(--text-muted, #777);
+            font-size: 14px;
+        }
+
+        .warehouse-card {
+            background: var(--bg-card, #fff);
+            border: 1px solid var(--border, #e5e7eb);
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .warehouse-card h3 {
+            margin: 0 0 18px;
+            color: var(--text-main, #333);
+            font-size: 17px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .info-item {
+            padding: 13px 15px;
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            border-radius: 7px;
+        }
+
+        .info-label {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--text-muted, #777);
+            font-size: 13px;
+        }
+
+        .info-value {
+            color: var(--text-main, #333);
+            font-size: 15px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .warehouse-table {
+            width: 100%;
+            min-width: 950px;
+            border-collapse: collapse;
+        }
+
+        .warehouse-table th,
+        .warehouse-table td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border, #e5e7eb);
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .warehouse-table th {
+            background: #f4f6f9;
+            color: var(--text-main, #333);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .warehouse-table tbody tr:hover {
+            background: #fafafa;
+        }
+
+        .warehouse-table td {
+            color: var(--text-main, #444);
+        }
+
+        .empty {
+            padding: 25px !important;
+            color: var(--text-muted, #777) !important;
+        }
+
+        .success-message,
+        .error-message {
+            padding: 12px 15px;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .success-message {
+            color: #166534;
+            background: #dcfce7;
+            border: 1px solid #bbf7d0;
+        }
+
+        .error-message {
+            color: #b91c1c;
+            background: #fee2e2;
+            border: 1px solid #fecaca;
+        }
+
+        .approval-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            max-width: 450px;
+        }
+
+        .form-group label {
+            color: var(--text-main, #333);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .form-group input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: var(--primary, #d9232e);
+            box-shadow: 0 0 0 2px rgba(217, 35, 46, 0.1);
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .action-button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .action-button:hover {
+            opacity: 0.9;
+        }
+
+        .approve-button {
+            background: #2e7d32;
+        }
+
+        .reject-button {
+            background: #c62828;
+        }
+
+        @media (max-width: 768px) {
+            .warehouse-card {
+                padding: 14px;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="role-bar" id="roleBar"></div>
+
+<div class="app-container">
+
+    <aside class="sidebar">
+        <div class="brand-box">
+            <h2>FoodChain</h2>
+            <span>Quản lý kho</span>
+        </div>
+
+        <div class="nav-section-title">QUẢN LÝ KHO</div>
+
+        <ul class="nav-list">
+            <li><a th:href="@{/warehouse}">Tổng quan kho</a></li>
+            <li><a th:href="@{/warehouse/ton-kho}">Quản lý tồn kho</a></li>
+            <li><a th:href="@{/warehouse/ton-kho/canh-bao}">Cảnh báo tồn kho</a></li>
+            <li><a th:href="@{/warehouse/ton-kho/sap-het-han}">Cảnh báo lô hàng sắp hết hạn</a></li>
+            <li><a th:href="@{/warehouse/lo-hang}">Quản lý lô hàng</a></li>
+            <li><a th:href="@{/warehouse/kiem-ke/ke-hoach}">Lập kế hoạch kiểm kê</a></li>
+            <li><a th:href="@{/warehouse/kiem-ke/danh-sach}">Danh sách kiểm kê</a></li>
+            <li><a th:href="@{/warehouse/kiem-ke/cho-duyet}" class="active">Kiểm kê chờ duyệt</a></li>
+            <li><a th:href="@{/warehouse/phieu-nhap/cho-duyet}">Phiếu nhập chờ duyệt</a></li>
+            <li><a th:href="@{/warehouse/phieu-xuat/cho-duyet}">Phiếu xuất chờ duyệt</a></li>
+            <li><a th:href="@{/warehouse/bao-cao/nhap-xuat-ton}">Báo cáo nhập - xuất - tồn</a></li>
+            <li><a th:href="@{/warehouse/lich-su-ton-kho}">Lịch sử tồn kho</a></li>
+        </ul>
+    </aside>
+
+    <div class="main-wrapper">
+
+        <header class="topbar">
+            <div>
+                <h2>Chi tiết phiếu kiểm kê</h2>
+                <p class="page-description">
+                    Xem kết quả và xử lý phiếu kiểm kê.
+                </p>
+            </div>
+
+            <div class="user-chip">
+                Nhân viên quản lý kho
+            </div>
+        </header>
+
+        <main class="content-body">
+
+            <div class="warehouse-page">
+
+                <div class="page-heading">
+                    <h2>CHI TIẾT PHIẾU KIỂM KÊ</h2>
+                    <p class="page-description">
+                        Thông tin phiếu và kết quả kiểm kê thực tế tại kho.
+                    </p>
+                </div>
+
+                <!-- Thông báo -->
+                <div th:if="${thongBao}" class="success-message">
+                    <span th:text="${thongBao}"></span>
+                </div>
+
+                <div th:if="${loi}" class="error-message">
+                    <span th:text="${loi}"></span>
+                </div>
+
+                <!-- Thông tin phiếu -->
+                <section class="warehouse-card">
+                    <h3>Thông tin phiếu</h3>
+
+                    <div class="info-grid">
+
+                        <div class="info-item">
+                            <span class="info-label">Số phiếu</span>
+                            <span class="info-value"
+                                  th:text="${phieuKiemKe.soPhieu}"></span>
+                        </div>
+
+                        <div class="info-item">
+                            <span class="info-label">Mã kho</span>
+                            <span class="info-value"
+                                  th:text="${phieuKiemKe.maKho}"></span>
+                        </div>
+
+                        <div class="info-item">
+                            <span class="info-label">Ngày kiểm kê</span>
+                            <span class="info-value"
+                                  th:text="${#temporals.format(phieuKiemKe.ngayKiemKe, 'dd/MM/yyyy HH:mm')}"></span>
+                        </div>
+
+                        <div class="info-item">
+                            <span class="info-label">Trạng thái</span>
+                            <span class="info-value"
+                                  th:text="${phieuKiemKe.trangThai}"></span>
+                        </div>
+
+                        <div class="info-item">
+                            <span class="info-label">Ghi chú</span>
+                            <span class="info-value"
+                                  th:text="${phieuKiemKe.ghiChu != null ? phieuKiemKe.ghiChu : 'Không có'}"></span>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- Kết quả kiểm kê -->
+                <section class="warehouse-card">
+                    <h3>Kết quả kiểm kê</h3>
+
+                    <div class="table-wrapper">
+                        <table class="warehouse-table">
+                            <thead>
+                                <tr>
+                                    <th>STT</th>
+                                    <th>Mã sản phẩm</th>
+                                    <th>Mã lô hàng</th>
+                                    <th>Số lượng hệ thống</th>
+                                    <th>Số lượng thực tế</th>
+                                    <th>Chênh lệch</th>
+                                    <th>Lý do</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                <tr th:each="ct, stat : ${dsChiTiet}">
+                                    <td th:text="${stat.count}"></td>
+                                    <td th:text="${ct.maSanPham}"></td>
+                                    <td th:text="${ct.maLoHang != null ? ct.maLoHang : 'Không có'}"></td>
+                                    <td th:text="${ct.soLuongHeThong}"></td>
+                                    <td th:text="${ct.soLuongThucTe}"></td>
+                                    <td th:text="${ct.soLuongThucTe.subtract(ct.soLuongHeThong)}"></td>
+                                    <td th:text="${ct.lyDoChenhLech != null && !ct.lyDoChenhLech.isBlank() ? ct.lyDoChenhLech : 'Không có'}"></td>
+                                </tr>
+
+                                <tr th:if="${#lists.isEmpty(dsChiTiet)}">
+                                    <td colspan="7" class="empty">
+                                        Chưa có kết quả kiểm kê.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Xử lý phiếu kiểm kê -->
+                <section class="warehouse-card"
+                         th:if="${phieuKiemKe.trangThai == 'CHO_DUYET'}">
+
+                    <h3>Xử lý phiếu kiểm kê</h3>
+
+                    <form id="formXuLy" method="post" class="approval-form">
+
+                        <div class="form-group">
+                            <label for="maNhanVienCode">
+                                Mã nhân viên duyệt
+                            </label>
+
+                            <input type="text"
+                                   id="maNhanVienCode"
+                                   name="maNhanVienCode"
+                                   required
+                                   placeholder="Ví dụ: NV001">
+                        </div>
+
+                        <div class="action-buttons">
+
+                            <button type="submit"
+                                    class="action-button approve-button"
+                                    th:formaction="@{/warehouse/kiem-ke/chi-tiet/{id}/duyet(id=${phieuKiemKe.maKiemKe})}">
+                                Duyệt phiếu
+                            </button>
+
+                            <button type="submit"
+                                    class="action-button reject-button"
+                                    th:formaction="@{/warehouse/kiem-ke/chi-tiet/{id}/tu-choi(id=${phieuKiemKe.maKiemKe})}"
+                                    onclick="return confirm('Bạn có chắc chắn muốn từ chối phiếu này?')">
+                                Từ chối phiếu
+                            </button>
+
+                        </div>
+
+                    </form>
+                </section>
+
+            </div>
+
+        </main>
+    </div>
+</div>
+
+</body>
+</html>

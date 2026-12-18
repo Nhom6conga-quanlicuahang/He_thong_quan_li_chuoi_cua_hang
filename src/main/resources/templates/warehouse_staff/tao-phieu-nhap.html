@@ -1,0 +1,601 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lập phiếu nhập kho - FoodChain</title>
+
+    <link rel="stylesheet" th:href="@{/css/shared.css}">
+
+    <style>
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .page-header h2 {
+            margin: 0;
+            color: var(--text-main, #263238);
+            font-size: 21px;
+        }
+
+        .section-card {
+            background: white;
+            border: 1px solid var(--border, #e5e7eb);
+            border-radius: 10px;
+            padding: 22px;
+            margin-bottom: 22px;
+        }
+
+        .section-title {
+            color: var(--text-main, #263238);
+            font-size: 17px;
+            margin: 0 0 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border, #e5e7eb);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-main, #263238);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea,
+        .data-table input,
+        .data-table select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+            background: white;
+            color: #333;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus,
+        .data-table input:focus,
+        .data-table select:focus {
+            outline: none;
+            border-color: var(--primary, #d9232e);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+        }
+
+        .note {
+            color: var(--text-muted, #64748b);
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            min-width: 750px;
+            border-collapse: collapse;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border, #e5e7eb);
+            text-align: left;
+            font-size: 13px;
+        }
+
+        .data-table th {
+            background: #f8fafc;
+            color: var(--text-main, #263238);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .data-table tbody tr:nth-child(even) {
+            background: #fafafa;
+        }
+
+        .data-table input,
+        .data-table select {
+            min-width: 120px;
+        }
+
+        .message {
+            padding: 12px 15px;
+            border-radius: 6px;
+            margin-bottom: 18px;
+            font-size: 14px;
+        }
+
+        .error {
+            background: #ffe8e8;
+            color: #b42318;
+            border: 1px solid #f5c2c2;
+        }
+
+        .section-info {
+            background: #f8fafc;
+            border: 1px solid #dbe3eb;
+            padding: 15px 18px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            color: #475569;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .section-info p {
+            margin: 0;
+        }
+
+        .section-info strong {
+            color: #946200;
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .btn-add {
+            background: #e8f1ec;
+            color: #245b45;
+        }
+
+        .btn-add:hover {
+            background: #d5e8dc;
+        }
+
+        .btn-remove {
+            background: #ffe8e8;
+            color: #b42318;
+            padding: 8px 12px;
+        }
+
+        .btn-remove:hover {
+            background: #ffd5d5;
+        }
+
+        .btn-submit {
+            background: var(--primary, #d9232e);
+            color: white;
+        }
+
+        .btn-submit:hover {
+            opacity: 0.9;
+        }
+
+        .btn-back {
+            background: #64748b;
+            color: white;
+        }
+
+        .btn-back:hover {
+            opacity: 0.9;
+        }
+
+        @media (max-width: 700px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-card {
+                padding: 15px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .button-group .btn {
+                width: 100%;
+                box-sizing: border-box;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="role-bar" id="roleBar"></div>
+
+<div class="app-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand-box">
+            <h2>FoodChain</h2>
+            <span>Quản lý chuỗi cửa hàng</span>
+        </div>
+
+        <div class="nav-section-title">NGHIỆP VỤ NHÂN VIÊN KHO</div>
+
+        <nav>
+            <a th:href="@{/warehouse-staff}">
+                Tổng quan
+            </a>
+
+            <a th:href="@{/warehouse-staff/phieu-nhap/tao-moi}"
+               class="active">
+                Tạo phiếu nhập kho
+            </a>
+
+            <a th:href="@{/warehouse-staff/phieu-nhap/danh-sach}">
+                Danh sách phiếu nhập
+            </a>
+
+            <a th:href="@{/warehouse-staff/phieu-xuat/tao-moi}">
+                Tạo phiếu xuất kho
+            </a>
+
+            <a th:href="@{/warehouse-staff/phieu-xuat/danh-sach}">
+                Danh sách phiếu xuất
+            </a>
+
+            <a th:href="@{/warehouse-staff/kiem-ke/ke-hoach}">
+                Kế hoạch kiểm kê
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Nội dung chính -->
+    <div class="main-wrapper">
+
+        <header class="topbar">
+            <div>
+                <h1>Lập phiếu nhập kho</h1>
+                <p>Tạo phiếu nhập hàng và gửi quản lý phê duyệt</p>
+            </div>
+
+            <div class="user-chip">
+                Nhân viên kho
+            </div>
+        </header>
+
+        <main class="content-body">
+
+            <div class="page-header">
+                <h2>LẬP PHIẾU NHẬP KHO</h2>
+
+                <a th:href="@{/warehouse-staff}"
+                   class="btn btn-back">
+                    ← Quay lại menu nhân viên kho
+                </a>
+            </div>
+
+            <div th:if="${loi}"
+                 class="message error"
+                 th:text="${loi}"></div>
+
+            <form th:action="@{/warehouse-staff/phieu-nhap/tao-moi}"
+                  method="post">
+
+                <!-- 1. Thông tin phiếu nhập -->
+                <section class="section-card">
+
+                    <h3 class="section-title">
+                        1. Thông tin phiếu nhập
+                    </h3>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label>Kho nhận hàng</label>
+
+                            <select name="maKho" id="khoSelect" required>
+                                <option value="">-- Chọn kho --</option>
+
+                                <option th:each="kho : ${dsKho}"
+                                        th:value="${kho.maKho}"
+                                        th:text="${kho.tenKho}">
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Nhà cung cấp</label>
+
+                            <select name="maNhaCungCap">
+                                <option value="">-- Chọn nhà cung cấp --</option>
+
+                                <option th:each="ncc : ${dsNhaCungCap}"
+                                        th:value="${ncc.maNhaCungCap}"
+                                        th:text="${ncc.tenNhaCungCap}">
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Nhân viên lập phiếu</label>
+
+                            <select name="maNhanVien" required>
+                                <option th:each="nv : ${dsNhanVien}"
+                                        th:value="${nv.maNhanVien}"
+                                        th:text="${nv.maNhanVienCode + ' - ' + nv.hoTen}">
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Loại nhập</label>
+
+                            <select name="loaiNhap" required>
+                                <option value="MUA_NCC">
+                                    Nhập từ nhà cung cấp
+                                </option>
+
+                                <option value="DIEU_CHUYEN">
+                                    Nhập điều chuyển
+                                </option>
+
+                                <option value="KHAC">
+                                    Nhập khác
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Số chứng từ</label>
+
+                            <input type="text"
+                                   value="Hệ thống tự động cấp khi lưu phiếu"
+                                   readonly>
+
+                            <p class="note">
+                                Số chứng từ được tạo tự động theo định dạng PN001-2026.
+                            </p>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Ghi chú</label>
+
+                            <textarea name="ghiChu"
+                                      rows="3"
+                                      maxlength="500"></textarea>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- 2. Danh sách sản phẩm nhập -->
+                <section class="section-card">
+
+                    <h3 class="section-title">
+                        2. Danh sách sản phẩm nhập
+                    </h3>
+
+                    <div class="table-wrapper">
+
+                        <table class="data-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Sản phẩm</th>
+                                    <th>Mã lô hàng</th>
+                                    <th>Số lượng</th>
+                                    <th>Đơn giá</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="productTable">
+
+                                <tr>
+                                    <td>
+                                        <select name="maSanPham"
+                                                class="product-select"
+                                                required>
+                                            <option value="">
+                                                -- Chọn sản phẩm --
+                                            </option>
+
+                                            <option th:each="sp : ${dsSanPham}"
+                                                    th:value="${sp.maSanPham}"
+                                                    th:text="${sp.tenSanPham}">
+                                            </option>
+                                        </select>
+                                    </td>
+
+                                    <td>
+                                        <select name="maLoHang"
+                                                class="lot-select">
+                                            <option value="">
+                                                -- Không chọn lô --
+                                            </option>
+
+                                            <option th:each="lo : ${dsLoHang}"
+                                                    th:value="${lo.maLoHang}"
+                                                    th:text="${lo.maLoCode}"
+                                                    th:attr="data-kho=${lo.maKho},
+                                                             data-san-pham=${lo.maSanPham}">
+                                            </option>
+                                        </select>
+                                    </td>
+
+                                    <td>
+                                        <input type="number"
+                                               name="soLuong"
+                                               min="0.001"
+                                               step="0.001"
+                                               required>
+                                    </td>
+
+                                    <td>
+                                        <input type="number"
+                                               name="donGia"
+                                               min="0"
+                                               step="0.01"
+                                               required>
+                                    </td>
+
+                                    <td>
+                                        <button type="button"
+                                                class="btn btn-remove"
+                                                onclick="xoaDong(this)">
+                                            Xóa
+                                        </button>
+                                    </td>
+                                </tr>
+
+                            </tbody>
+                        </table>
+
+                    </div>
+
+                    <button type="button"
+                            class="btn btn-add"
+                            onclick="themDong()">
+                        + Thêm sản phẩm
+                    </button>
+
+                    <p class="note">
+                        Chọn kho và sản phẩm trước để hiển thị các lô hàng phù hợp.
+                    </p>
+
+                </section>
+
+                <!-- 3. Hoàn tất phiếu nhập -->
+                <section class="section-card">
+
+                    <h3 class="section-title">
+                        3. Hoàn tất phiếu nhập
+                    </h3>
+
+                    <div class="section-info">
+                        <p>
+                            Sau khi gửi, phiếu được lưu ở trạng thái
+                            <strong>NHAP – Chờ quản lý duyệt</strong>.
+                            Tồn kho chưa được cập nhật tại bước này.
+                        </p>
+                    </div>
+
+                    <div class="button-group">
+
+                        <button type="submit" class="btn btn-submit">
+                            Gửi phiếu nhập
+                        </button>
+
+                        <a th:href="@{/warehouse-staff/phieu-nhap/danh-sach}"
+                           class="btn btn-back">
+                            Quay lại danh sách
+                        </a>
+
+                    </div>
+
+                </section>
+
+            </form>
+
+        </main>
+    </div>
+</div>
+
+<script>
+    function locLoHang() {
+        const maKho = document.getElementById("khoSelect").value;
+
+        document.querySelectorAll("#productTable tr").forEach(row => {
+            const sanPham = row.querySelector(".product-select");
+            const loHang = row.querySelector(".lot-select");
+
+            const maSanPham = sanPham.value;
+            const giaTriCu = loHang.value;
+
+            loHang.querySelectorAll("option").forEach(option => {
+                if (option.value === "") {
+                    option.hidden = false;
+                    return;
+                }
+
+                const dungKho = option.dataset.kho === maKho;
+                const dungSanPham =
+                    option.dataset.sanPham === maSanPham;
+
+                option.hidden = !(dungKho && dungSanPham);
+            });
+
+            if (giaTriCu && loHang.selectedOptions[0]?.hidden) {
+                loHang.value = "";
+            }
+        });
+    }
+
+    document.getElementById("khoSelect")
+        .addEventListener("change", locLoHang);
+
+    document.getElementById("productTable")
+        .addEventListener("change", function(event) {
+            if (event.target.classList.contains("product-select")) {
+                locLoHang();
+            }
+        });
+
+    function themDong() {
+        const tbody = document.getElementById("productTable");
+        const dongDau = tbody.querySelector("tr");
+        const dongMoi = dongDau.cloneNode(true);
+
+        dongMoi.querySelectorAll("input").forEach(input => {
+            input.value = "";
+        });
+
+        dongMoi.querySelectorAll("select").forEach(select => {
+            select.selectedIndex = 0;
+        });
+
+        tbody.appendChild(dongMoi);
+        locLoHang();
+    }
+
+    function xoaDong(button) {
+        const tbody = document.getElementById("productTable");
+
+        if (tbody.querySelectorAll("tr").length <= 1) {
+            alert("Phiếu nhập phải có ít nhất một sản phẩm!");
+            return;
+        }
+
+        button.closest("tr").remove();
+    }
+</script>
+
+</body>
+</html>

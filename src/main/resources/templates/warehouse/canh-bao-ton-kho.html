@@ -1,0 +1,238 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cảnh báo tồn kho - FoodChain</title>
+
+    <link rel="stylesheet" th:href="@{/css/shared.css}">
+
+    <style>
+        .warehouse-content {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .warehouse-page-heading h2 {
+            margin: 0 0 8px;
+            color: var(--text-main, #333);
+        }
+
+        .warehouse-page-heading p {
+            margin: 0;
+            color: var(--text-muted, #777);
+        }
+
+        .warehouse-card {
+            background: var(--bg-card, #fff);
+            border: 1px solid var(--border, #e5e7eb);
+            border-radius: 10px;
+            padding: 22px;
+        }
+
+        .warehouse-card-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .warehouse-card-heading h3 {
+            margin: 0;
+            color: var(--text-main, #333);
+            font-size: 17px;
+        }
+
+        .warehouse-warning-label {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: #fff0e8;
+            color: #d9531e;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .warehouse-table-wrapper {
+            overflow-x: auto;
+        }
+
+        .warehouse-table {
+            width: 100%;
+            min-width: 750px;
+            border-collapse: collapse;
+        }
+
+        .warehouse-table th,
+        .warehouse-table td {
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--border, #e5e7eb);
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .warehouse-table th {
+            background: #f8f9fb;
+            color: var(--text-main, #333);
+            font-weight: 700;
+        }
+
+        .warehouse-table tbody tr:hover {
+            background: #fffaf7;
+        }
+
+        .warehouse-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .warehouse-low-stock {
+            color: #d9232e;
+            font-weight: 700;
+        }
+
+        .warehouse-empty {
+            padding: 30px !important;
+            color: var(--text-muted, #777);
+        }
+
+        .warehouse-back-link {
+            display: inline-block;
+            color: var(--primary, #d9232e);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .warehouse-back-link:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .warehouse-card {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="role-bar" id="roleBar"></div>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="brand-box">
+            <div class="brand-badge">ĐN</div>
+            <div>
+                <div class="brand-title">DANANG FRESH CHAIN</div>
+                <div class="brand-sub">Nhóm 6 con gà • 24CNTT1</div>
+            </div>
+        </div>
+
+        <div class="nav-section-title">Chức năng phân hệ</div>
+
+        <ul class="nav-list">
+            <li><a th:href="@{/warehouse}">Tổng quan kho</a></li>
+            <li><a th:href="@{/warehouse/ton-kho}">Quản lý tồn kho</a></li>
+            <li><a th:href="@{/warehouse/ton-kho/canh-bao}">Cảnh báo tồn kho</a></li>
+            <li><a th:href="@{/warehouse/ton-kho/sap-het-han}">Hàng sắp hết hạn</a></li>
+            <li><a th:href="@{/warehouse/lo-hang}">Quản lý lô hàng</a></li>
+            <li><a th:href="@{/warehouse/kiem-ke/ke-hoach}">Lập kế hoạch kiểm kê</a></li>
+            <li><a th:href="@{/warehouse/kiem-ke/danh-sach}">Danh sách kiểm kê</a></li>
+            <li><a th:href="@{/warehouse/kiem-ke/cho-duyet}">Kiểm kê chờ duyệt</a></li>
+            <li><a th:href="@{/warehouse/phieu-nhap/cho-duyet}">Phiếu nhập chờ duyệt</a></li>
+            <li><a th:href="@{/warehouse/phieu-xuat/cho-duyet}">Phiếu xuất chờ duyệt</a></li>
+            <li><a th:href="@{/warehouse/bao-cao/nhap-xuat-ton}">Báo cáo nhập - xuất - tồn</a></li>
+            <li><a th:href="@{/warehouse/lich-su-ton-kho}">Lịch sử tồn kho</a></li>
+        </ul>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-wrapper">
+
+        <header class="topbar">
+            <div class="page-heading">
+                <h1>Cảnh báo tồn kho</h1>
+                <p>Phân hệ: Quản lý kho</p>
+            </div>
+
+            <div class="topbar-controls">
+                <div class="user-chip">Nhân viên quản lý kho</div>
+            </div>
+        </header>
+
+        <main class="content-body">
+
+            <div class="warehouse-content">
+
+                <div class="warehouse-page-heading">
+                    <h2>Sản phẩm dưới mức tồn kho tối thiểu</h2>
+                    <p>
+                        Theo dõi các sản phẩm có số lượng tồn thấp hơn mức tồn kho tối thiểu.
+                    </p>
+                </div>
+
+                <section class="warehouse-card">
+
+                    <div class="warehouse-card-heading">
+                        <h3>Danh sách sản phẩm cần bổ sung</h3>
+                        <span class="warehouse-warning-label">
+                            <span>⚠</span> Cảnh báo tồn kho
+                        </span>
+                    </div>
+
+                    <div class="warehouse-table-wrapper">
+                        <table class="warehouse-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Mã kho</th>
+                                    <th>Mã sản phẩm</th>
+                                    <th>Tên sản phẩm</th>
+                                    <th>Số lượng tồn</th>
+                                    <th>Mức tồn tối thiểu</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                <tr th:each="item : ${danhSachCanhBao}">
+                                    <td th:text="${item[0]}"></td>
+                                    <td th:text="${item[1]}"></td>
+                                    <td th:text="${item[2]}"></td>
+                                    <td class="warehouse-low-stock"
+                                        th:text="${item[3]}"></td>
+                                    <td th:text="${item[4]}"></td>
+                                </tr>
+
+                                <tr th:if="${#lists.isEmpty(danhSachCanhBao)}">
+                                    <td colspan="5" class="warehouse-empty">
+                                        <span>✓</span>
+                                        Không có sản phẩm nào dưới mức tồn kho tối thiểu.
+                                    </td>
+                                </tr>
+                            </tbody>
+
+                        </table>
+                    </div>
+
+                </section>
+
+                <div>
+                    <a th:href="@{/warehouse}" class="warehouse-back-link">
+                        ← Quay lại menu quản lý kho
+                    </a>
+                </div>
+
+            </div>
+
+        </main>
+    </div>
+</div>
+
+</body>
+</html>
