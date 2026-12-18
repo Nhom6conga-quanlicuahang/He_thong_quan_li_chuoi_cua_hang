@@ -1,0 +1,235 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nhân viên kho - FoodChain</title>
+
+    <link rel="stylesheet" th:href="@{/css/shared.css}">
+
+    <style>
+        .page-heading {
+            margin-bottom: 28px;
+        }
+
+        .page-heading h2 {
+            margin: 0 0 8px;
+            color: var(--text-main, #263238);
+            font-size: 22px;
+        }
+
+        .page-heading p {
+            margin: 0;
+            color: var(--text-muted, #64748b);
+            font-size: 14px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            margin: 0 0 16px;
+            color: var(--text-main, #263238);
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 18px;
+        }
+
+        .menu-item {
+            display: block;
+            padding: 22px;
+            background: white;
+            border: 1px solid var(--border, #e5e7eb);
+            border-radius: 10px;
+            text-decoration: none;
+            color: var(--text-main, #263238);
+            transition: 0.2s ease;
+        }
+
+        .menu-item:hover {
+            transform: translateY(-3px);
+            border-color: var(--primary, #d9232e);
+            box-shadow: 0 4px 12px #00000012;
+        }
+
+        .menu-item h3 {
+            margin: 0 0 9px;
+            color: var(--primary, #d9232e);
+            font-size: 16px;
+        }
+
+        .menu-item p {
+            margin: 0;
+            color: var(--text-muted, #64748b);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .menu-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            margin-bottom: 14px;
+            border-radius: 8px;
+            background: #fff0f0;
+            color: var(--primary, #d9232e);
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        @media (max-width: 600px) {
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="role-bar" id="roleBar"></div>
+
+<div class="app-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand-box">
+            <h2>FoodChain</h2>
+            <span>Quản lý chuỗi cửa hàng</span>
+        </div>
+
+        <div class="nav-section-title">NGHIỆP VỤ NHÂN VIÊN KHO</div>
+
+        <nav>
+            <a th:href="@{/warehouse-staff}" class="active">
+                Tổng quan
+            </a>
+
+            <a th:href="@{/warehouse-staff/phieu-nhap/tao-moi}">
+                Tạo phiếu nhập kho
+            </a>
+
+            <a th:href="@{/warehouse-staff/phieu-nhap/danh-sach}">
+                Danh sách phiếu nhập
+            </a>
+
+            <a th:href="@{/warehouse-staff/phieu-xuat/tao-moi}">
+                Tạo phiếu xuất kho
+            </a>
+
+            <a th:href="@{/warehouse-staff/phieu-xuat/danh-sach}">
+                Danh sách phiếu xuất
+            </a>
+
+            <a th:href="@{/warehouse-staff/kiem-ke/ke-hoach}">
+                Kế hoạch kiểm kê
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Nội dung chính -->
+    <div class="main-wrapper">
+
+        <header class="topbar">
+            <div>
+                <h1>Nhân viên kho</h1>
+                <p>Quản lý các nghiệp vụ nhập, xuất và kiểm kê hàng hóa</p>
+            </div>
+
+            <div class="user-chip">
+                Nhân viên kho
+            </div>
+        </header>
+
+        <main class="content-body">
+
+            <div class="page-heading">
+                <h2>TRANG CHỦ NHÂN VIÊN KHO</h2>
+                <p>
+                    Thực hiện các nghiệp vụ nhập, xuất và kiểm kê hàng hóa.
+                </p>
+            </div>
+
+            <!-- 1. Quản lý phiếu nhập kho -->
+            <section class="section">
+
+                <h3 class="section-title">1. Quản lý phiếu nhập kho</h3>
+
+                <div class="menu-grid">
+
+                    <a th:href="@{/warehouse-staff/phieu-nhap/tao-moi}"
+                       class="menu-item">
+                        <div class="menu-number">01</div>
+                        <h3>Tạo phiếu nhập kho</h3>
+                        <p>Lập phiếu nhập hàng hóa vào kho.</p>
+                    </a>
+
+                    <a th:href="@{/warehouse-staff/phieu-nhap/danh-sach}"
+                       class="menu-item">
+                        <div class="menu-number">02</div>
+                        <h3>Danh sách phiếu nhập</h3>
+                        <p>Theo dõi các phiếu nhập đã lập.</p>
+                    </a>
+
+                </div>
+            </section>
+
+            <!-- 2. Quản lý phiếu xuất kho -->
+            <section class="section">
+
+                <h3 class="section-title">2. Quản lý phiếu xuất kho</h3>
+
+                <div class="menu-grid">
+
+                    <a th:href="@{/warehouse-staff/phieu-xuat/tao-moi}"
+                       class="menu-item">
+                        <div class="menu-number">03</div>
+                        <h3>Tạo phiếu xuất kho</h3>
+                        <p>
+                            Lập phiếu xuất hàng, bao gồm hàng hỏng
+                            và các loại xuất khác.
+                        </p>
+                    </a>
+
+                    <a th:href="@{/warehouse-staff/phieu-xuat/danh-sach}"
+                       class="menu-item">
+                        <div class="menu-number">04</div>
+                        <h3>Danh sách phiếu xuất</h3>
+                        <p>Theo dõi trạng thái các phiếu xuất đã lập.</p>
+                    </a>
+
+                </div>
+            </section>
+
+            <!-- 3. Kiểm kê kho -->
+            <section class="section">
+
+                <h3 class="section-title">3. Kiểm kê kho</h3>
+
+                <div class="menu-grid">
+
+                    <a th:href="@{/warehouse-staff/kiem-ke/ke-hoach}"
+                       class="menu-item">
+                        <div class="menu-number">05</div>
+                        <h3>Kế hoạch kiểm kê</h3>
+                        <p>Xem các kế hoạch kiểm kê được quản lý giao.</p>
+                    </a>
+
+                </div>
+            </section>
+
+        </main>
+    </div>
+</div>
+
+</body>
+</html>

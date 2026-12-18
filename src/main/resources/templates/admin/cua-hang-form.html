@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Thêm cửa hàng | FoodChain</title>
+    <link rel="stylesheet" th:href="@{/css/foodchain.css}">
+    <script th:src="@{/js/foodchain.js}" defer></script>
+</head>
+<body>
+<div class="fc-shell">
+    <aside th:replace="~{layout/sidebar :: sidebar}"></aside>
+    <div class="fc-main-column">
+        <header th:replace="~{layout/header :: header}"></header>
+        <main class="fc-content">
+            <section class="fc-card">
+                <h1>Thêm cửa hàng</h1>
+                <p class="fc-alert fc-alert-error" th:if="${errorMessage}"
+                   th:text="${errorMessage}"></p>
+
+                <form class="fc-form" th:action="@{/admin/stores}"
+                      th:object="${cuaHang}" method="post">
+                    <label for="maCuaHangCode">Mã cửa hàng
+                        <input id="maCuaHangCode" type="text"
+                               th:field="*{maCuaHangCode}"
+                               maxlength="30" required>
+                    </label>
+
+                    <label for="tenCuaHang">Tên cửa hàng
+                        <input id="tenCuaHang" type="text"
+                               th:field="*{tenCuaHang}"
+                               maxlength="150" required>
+                    </label>
+
+                    <label for="maKhuVuc">Khu vực
+                        <select id="maKhuVuc" th:field="*{maKhuVuc}" required>
+                            <option value="">-- Chọn khu vực --</option>
+                            <option th:each="khuVuc : ${khuVucs}"
+                                    th:value="${khuVuc.maKhuVuc}"
+                                    th:text="${khuVuc.tenKhuVuc}">
+                            </option>
+                        </select>
+                    </label>
+
+                    <label for="maCuaHangCha">Mã cửa hàng cha (không bắt buộc)
+                        <input id="maCuaHangCha" type="number"
+                               th:field="*{maCuaHangCha}" min="1">
+                    </label>
+
+                    <label for="diaChi">Địa chỉ
+                        <input id="diaChi" type="text"
+                               th:field="*{diaChi}"
+                               maxlength="255" required>
+                    </label>
+
+                    <label for="soDienThoai">Số điện thoại
+                        <input id="soDienThoai" type="tel"
+                               th:field="*{soDienThoai}"
+                               maxlength="20">
+                    </label>
+
+                    <label for="email">Email
+                        <input id="email" type="email"
+                               th:field="*{email}"
+                               maxlength="120">
+                    </label>
+
+                    <label for="ngayKhaiTruong">Ngày khai trương
+                        <input id="ngayKhaiTruong" type="date"
+                               th:field="*{ngayKhaiTruong}">
+                    </label>
+
+                    <button class="fc-button" type="submit">Lưu cửa hàng</button>
+                    <a th:href="@{/admin/stores}">Hủy</a>
+                </form>
+            </section>
+        </main>
+        <footer th:replace="~{layout/footer :: footer}"></footer>
+    </div>
+</div>
+</body>
+</html>

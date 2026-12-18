@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý phiếu chi</title>
+    <link rel="stylesheet" th:href="@{/css/accounting.css}">
+</head>
+<body>
+<div class="container">
+    <h1>Quản lý phiếu chi</h1>
+
+    <nav>
+        <a th:href="@{/accounting/phieu-thu}">Phiếu thu</a>
+        <a th:href="@{/accounting/phieu-chi}">Phiếu chi</a>
+        <a th:href="@{/accounting/de-nghi-chi-phi}">Đề nghị chi phí</a>
+        <a th:href="@{/accounting/cong-no-ncc}">Công nợ</a>
+        <a th:href="@{/accounting/thanh-toan-ncc}">Thanh toán NCC</a>
+        <a th:href="@{/accounting/ke-hoach-doanh-thu}">Kế hoạch doanh thu</a>
+    </nav>
+
+    <div class="card">
+        <p class="success" th:if="${thongBao}" th:text="${thongBao}"></p>
+
+        <a class="btn" th:href="@{/accounting/phieu-chi/them}">+ Thêm phiếu chi</a>
+
+        <table>
+            <thead>
+            <tr>
+                <th>Mã</th>
+                <th>Số phiếu</th>
+                <th>Cửa hàng</th>
+                <th>Người lập</th>
+                <th>Loại chi</th>
+                <th>Số tiền</th>
+                <th>Phương thức</th>
+                <th>Ngày chi</th>
+                <th>Trạng thái</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${danhSachPhieuChi}">
+                <td th:text="${p.maPhieuChi}"></td>
+                <td th:text="${p.soPhieuChi}"></td>
+                <td th:text="${p.maCuaHang}"></td>
+                <td th:text="${p.maNguoiLap}"></td>
+                <td th:text="${p.loaiChi}"></td>
+                <td th:text="${p.soTien}"></td>
+                <td th:text="${p.phuongThuc}"></td>
+                <td th:text="${p.ngayChi}"></td>
+                <td th:text="${p.trangThai}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(danhSachPhieuChi)}">
+                <td colspan="9">Chưa có phiếu chi.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

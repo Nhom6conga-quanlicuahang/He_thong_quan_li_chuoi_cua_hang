@@ -1,0 +1,461 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý lô hàng - FoodChain</title>
+
+    <link rel="stylesheet" th:href="@{/css/shared.css}">
+
+    <style>
+        .warehouse-content {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .warehouse-page-heading h2 {
+            margin: 0 0 8px;
+            color: var(--text-main, #333);
+        }
+
+        .warehouse-page-heading p {
+            margin: 0;
+            color: var(--text-muted, #777);
+        }
+
+        .warehouse-card {
+            padding: 22px;
+            background: var(--bg-card, #fff);
+            border: 1px solid var(--border, #e5e7eb);
+            border-radius: 10px;
+        }
+
+        .warehouse-card h3 {
+            margin: 0 0 18px;
+            color: var(--text-main, #333);
+            font-size: 17px;
+        }
+
+        .warehouse-message {
+            padding: 13px 16px;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        .warehouse-message.success {
+            background: #e5f5e9;
+            color: #24733d;
+            border: 1px solid #b7e1c2;
+        }
+
+        .warehouse-message.error {
+            background: #ffe8e8;
+            color: #b42318;
+            border: 1px solid #f5c2c2;
+        }
+
+        .warehouse-edit-form {
+            background: #fffaf5;
+            border: 1px solid #f0d7c3;
+            border-radius: 9px;
+            padding: 22px;
+        }
+
+        .warehouse-edit-form h3 {
+            margin-top: 0;
+            color: var(--text-main, #333);
+        }
+
+        .warehouse-edit-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .warehouse-edit-info strong {
+            color: var(--text-main, #333);
+        }
+
+        .warehouse-form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .warehouse-form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .warehouse-form-group label {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .warehouse-form-group input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px 12px;
+            border: 1px solid var(--border, #ddd);
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .warehouse-form-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .warehouse-btn {
+            display: inline-block;
+            padding: 9px 15px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .warehouse-btn-primary {
+            background: var(--primary, #d9232e);
+            color: white;
+        }
+
+        .warehouse-btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        .warehouse-btn-cancel {
+            background: #6c757d;
+            color: white;
+        }
+
+        .warehouse-btn-cancel:hover {
+            background: #545b62;
+        }
+
+        .warehouse-btn-update {
+            background: #f26522;
+            color: white;
+        }
+
+        .warehouse-btn-update:hover {
+            opacity: 0.9;
+        }
+
+        .warehouse-table-wrapper {
+            overflow-x: auto;
+        }
+
+        .warehouse-table {
+            width: 100%;
+            min-width: 1100px;
+            border-collapse: collapse;
+        }
+
+        .warehouse-table th,
+        .warehouse-table td {
+            padding: 13px 12px;
+            border-bottom: 1px solid var(--border, #e5e7eb);
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .warehouse-table th {
+            background: #f8f9fb;
+            color: var(--text-main, #333);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .warehouse-table tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        .warehouse-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .warehouse-status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .warehouse-status.active {
+            background: #e5f5e9;
+            color: #24733d;
+        }
+
+        .warehouse-status.inactive {
+            background: #ffe8e8;
+            color: #b42318;
+        }
+
+        .warehouse-empty {
+            padding: 30px !important;
+            color: var(--text-muted, #777);
+        }
+
+        .warehouse-back-link {
+            color: var(--primary, #d9232e);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .warehouse-back-link:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .warehouse-card,
+            .warehouse-edit-form {
+                padding: 15px;
+            }
+
+            .warehouse-form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="role-bar" id="roleBar"></div>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="brand-box">
+            <div class="brand-badge">ĐN</div>
+            <div>
+                <div class="brand-title">DANANG FRESH CHAIN</div>
+                <div class="brand-sub">Nhóm 6 con gà • 24CNTT1</div>
+            </div>
+        </div>
+
+        <div class="nav-section-title">Chức năng phân hệ</div>
+
+        <ul class="nav-list">
+            <li><a th:href="@{/warehouse}">Tổng quan kho</a></li>
+            <li><a th:href="@{/warehouse/ton-kho}">Quản lý tồn kho</a></li>
+            <li><a th:href="@{/warehouse/ton-kho/canh-bao}">Cảnh báo tồn kho</a></li>
+            <li><a th:href="@{/warehouse/ton-kho/sap-het-han}">Cảnh báo lô hàng sắp hết hạn</a></li>
+            <li><a th:href="@{/warehouse/lo-hang}">Quản lý lô hàng</a></li>
+            <li><a th:href="@{/warehouse/kiem-ke/ke-hoach}">Lập kế hoạch kiểm kê</a></li>
+            <li><a th:href="@{/warehouse/kiem-ke/danh-sach}">Danh sách kiểm kê</a></li>
+            <li><a th:href="@{/warehouse/kiem-ke/cho-duyet}">Kiểm kê chờ duyệt</a></li>
+            <li><a th:href="@{/warehouse/phieu-nhap/cho-duyet}">Phiếu nhập chờ duyệt</a></li>
+            <li><a th:href="@{/warehouse/phieu-xuat/cho-duyet}">Phiếu xuất chờ duyệt</a></li>
+            <li><a th:href="@{/warehouse/bao-cao/nhap-xuat-ton}">Báo cáo nhập - xuất - tồn</a></li>
+            <li><a th:href="@{/warehouse/lich-su-ton-kho}">Lịch sử tồn kho</a></li>
+        </ul>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-wrapper">
+
+        <header class="topbar">
+            <div class="page-heading">
+                <h1>Quản lý lô hàng</h1>
+                <p>Phân hệ: Quản lý kho</p>
+            </div>
+
+            <div class="topbar-controls">
+                <div class="user-chip">Nhân viên quản lý kho</div>
+            </div>
+        </header>
+
+        <main class="content-body">
+
+            <div class="warehouse-content">
+
+                <div class="warehouse-page-heading">
+                    <h2>Danh sách lô hàng</h2>
+                    <p>
+                        Theo dõi thông tin lô hàng, ngày sản xuất
+                        và hạn sử dụng của sản phẩm.
+                    </p>
+                </div>
+
+                <!-- THÔNG BÁO -->
+                <div th:if="${thongBao}"
+                     class="warehouse-message success"
+                     th:text="${thongBao}">
+                </div>
+
+                <div th:if="${loi}"
+                     class="warehouse-message error"
+                     th:text="${loi}">
+                </div>
+
+                <!-- FORM CẬP NHẬT -->
+                <section class="warehouse-edit-form"
+                         th:if="${loHangDangSua != null}">
+
+                    <h3>Cập nhật thông tin lô hàng</h3>
+
+                    <div class="warehouse-edit-info">
+                        <p>
+                            Mã lô hàng:
+                            <strong th:text="${loHangDangSua.maLoHang}"></strong>
+                        </p>
+
+                        <p>
+                            Mã lô:
+                            <strong th:text="${loHangDangSua.maLoCode}"></strong>
+                        </p>
+                    </div>
+
+                    <form th:action="@{/warehouse/lo-hang/cap-nhat/{id}(id=${loHangDangSua.maLoHang})}"
+                          method="post">
+
+                        <div class="warehouse-form-grid">
+
+                            <div class="warehouse-form-group">
+                                <label for="ngaySanXuat">Ngày sản xuất</label>
+                                <input type="date"
+                                       id="ngaySanXuat"
+                                       name="ngaySanXuat"
+                                       th:value="${loHangDangSua.ngaySanXuat}">
+                            </div>
+
+                            <div class="warehouse-form-group">
+                                <label for="hanSuDung">Hạn sử dụng</label>
+                                <input type="date"
+                                       id="hanSuDung"
+                                       name="hanSuDung"
+                                       th:value="${loHangDangSua.hanSuDung}">
+                            </div>
+
+                        </div>
+
+                        <div class="warehouse-form-actions">
+                            <button type="submit"
+                                    class="warehouse-btn warehouse-btn-primary">
+                                Lưu thay đổi
+                            </button>
+
+                            <a th:href="@{/warehouse/lo-hang}"
+                               class="warehouse-btn warehouse-btn-cancel">
+                                Hủy
+                            </a>
+                        </div>
+
+                    </form>
+                </section>
+
+                <!-- DANH SÁCH LÔ HÀNG -->
+                <section class="warehouse-card">
+
+                    <h3>Thông tin các lô hàng</h3>
+
+                    <div class="warehouse-table-wrapper">
+                        <table class="warehouse-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Mã lô hàng</th>
+                                    <th>Mã lô</th>
+                                    <th>Mã sản phẩm</th>
+                                    <th>Mã kho</th>
+                                    <th>Ngày sản xuất</th>
+                                    <th>Hạn sử dụng</th>
+                                    <th>Ngày nhập</th>
+                                    <th>Trạng thái</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <tr th:each="lo : ${dsLoHang}">
+
+                                    <td th:text="${lo.maLoHang}"></td>
+                                    <td th:text="${lo.maLoCode}"></td>
+                                    <td th:text="${lo.maSanPham}"></td>
+                                    <td th:text="${lo.maKho}"></td>
+
+                                    <td>
+                                        <span th:if="${lo.ngaySanXuat != null}"
+                                              th:text="${#temporals.format(lo.ngaySanXuat, 'dd/MM/yyyy')}">
+                                        </span>
+
+                                        <span th:if="${lo.ngaySanXuat == null}">
+                                            Chưa cập nhật
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span th:if="${lo.hanSuDung != null}"
+                                              th:text="${#temporals.format(lo.hanSuDung, 'dd/MM/yyyy')}">
+                                        </span>
+
+                                        <span th:if="${lo.hanSuDung == null}">
+                                            Chưa cập nhật
+                                        </span>
+                                    </td>
+
+                                    <td th:text="${lo.ngayNhap != null ? #temporals.format(lo.ngayNhap, 'dd/MM/yyyy') : '—'}"></td>
+
+                                    <td>
+                                        <span th:if="${lo.trangThai == 'DANG_SU_DUNG'}"
+                                              class="warehouse-status active">
+                                            Đang sử dụng
+                                        </span>
+
+                                        <span th:unless="${lo.trangThai == 'DANG_SU_DUNG'}"
+                                              class="warehouse-status inactive"
+                                              th:text="${lo.trangThai}">
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <a class="warehouse-btn warehouse-btn-update"
+                                           th:href="@{/warehouse/lo-hang(editId=${lo.maLoHang})}">
+                                            Cập nhật
+                                        </a>
+                                    </td>
+
+                                </tr>
+
+                                <tr th:if="${#lists.isEmpty(dsLoHang)}">
+                                    <td colspan="9" class="warehouse-empty">
+                                        Hiện chưa có lô hàng nào.
+                                    </td>
+                                </tr>
+
+                            </tbody>
+                        </table>
+                    </div>
+
+                </section>
+
+                <div>
+                    <a th:href="@{/warehouse}" class="warehouse-back-link">
+                        ← Quay lại menu quản lý kho
+                    </a>
+                </div>
+
+            </div>
+
+        </main>
+    </div>
+</div>
+
+</body>
+</html>

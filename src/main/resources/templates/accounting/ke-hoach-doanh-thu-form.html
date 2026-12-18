@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Thêm kế hoạch doanh thu</title>
+    <link rel="stylesheet" th:href="@{/css/accounting.css}">
+</head>
+<body>
+<div class="container">
+    <h1>Thêm kế hoạch doanh thu</h1>
+
+    <div class="card">
+        <form th:action="@{/accounting/ke-hoach-doanh-thu/them}"
+              th:object="${keHoachDoanhThu}" method="post">
+
+            <div class="form-group">
+                <label>Cấp kế hoạch</label>
+                <select th:field="*{capKeHoach}" required>
+                    <option value="">-- Chọn cấp kế hoạch --</option>
+                    <option value="TOAN_CHUOI">Toàn chuỗi</option>
+                    <option value="KHU_VUC">Khu vực</option>
+                    <option value="CUA_HANG">Cửa hàng</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Chu kỳ</label>
+                <select th:field="*{chuKy}" required>
+                    <option value="">-- Chọn chu kỳ --</option>
+                    <option value="QUY">Quý</option>
+                    <option value="NAM">Năm</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Năm</label>
+                <input type="number" min="2000" max="2100"
+                       th:field="*{nam}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Quý (để trống nếu lập kế hoạch năm)</label>
+                <input type="number" min="1" max="4" th:field="*{quy}">
+            </div>
+
+            <div class="form-group">
+                <label>Mã khu vực (có thể bỏ trống)</label>
+                <input type="number" th:field="*{maKhuVuc}">
+            </div>
+
+            <div class="form-group">
+                <label>Mã cửa hàng (có thể bỏ trống)</label>
+                <input type="number" th:field="*{maCuaHang}">
+            </div>
+
+            <div class="form-group">
+                <label>Số tiền mục tiêu</label>
+                <input type="number" min="0.01" step="0.01"
+                       th:field="*{soTienMucTieu}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Mã người lập</label>
+                <input type="number" th:field="*{maNguoiLap}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Mã người duyệt (có thể bỏ trống)</label>
+                <input type="number" th:field="*{maNguoiDuyet}">
+            </div>
+
+            <div class="form-group">
+                <label>Mã kế hoạch cha (có thể bỏ trống)</label>
+                <input type="number" th:field="*{maKeHoachCha}">
+            </div>
+
+            <div class="actions">
+                <button class="btn" type="submit">Lưu kế hoạch</button>
+                <a class="btn btn-secondary" th:href="@{/accounting/ke-hoach-doanh-thu}">Quay lại</a>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>
