@@ -1,0 +1,167 @@
+
+/* =====================================================
+   CHAIN MODULE
+   CSS RIÊNG CHO PHÂN HỆ QUẢN LÝ CHUỖI
+   Tham khảo cấu trúc director.css
+   Không chỉnh sửa shared.css
+   ===================================================== */
+
+/* Liên kết menu */
+.sidebar .nav-item {
+    text-decoration: none;
+    justify-content: flex-start;
+    gap: 10px;
+}
+
+/* Mã số chức năng */
+.sidebar .nav-code {
+    min-width: 28px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+/* Hiệu ứng menu */
+.sidebar .nav-item:hover {
+    color: var(--primary);
+}
+
+/* Menu đang được chọn */
+.sidebar .nav-item.active {
+    background: var(--primary-light);
+    color: var(--primary);
+    font-weight: 700;
+}
+
+/* Sidebar cố định khi cuộn trang */
+.chain-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+
+    width: 260px;
+    height: 100vh;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    z-index: 1000;
+}
+
+/* Nội dung bên phải Sidebar */
+.main-wrapper {
+    margin-left: 260px;
+    width: calc(100% - 260px);
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* Nội dung riêng của Chain */
+.content-body {
+    padding: 24px 30px;
+    flex: 1;
+}
+
+/* Footer sidebar */
+.sidebar-foot {
+    margin-top: auto;
+    padding: 18px 20px;
+    color: var(--text-muted);
+    font-size: 10px;
+    line-height: 1.7;
+    border-top: 1px solid var(--border);
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+    .chain-sidebar {
+        width: 100%;
+        height: auto;
+        max-height: 320px;
+        position: relative;
+    }
+
+    .main-wrapper {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .content-body {
+        padding: 16px;
+    }
+}
+
+/* Nội dung bên phải chừa chỗ cho sidebar */
+.chain-main {
+    margin-left: 260px;
+    width: calc(100% - 260px);
+    min-width: 0;
+}
+
+/* Nội dung riêng của Chain */
+.chain-content {
+    padding: 24px 30px;
+}
+
+/* Footer sidebar */
+.sidebar-foot {
+    margin-top: auto;
+    padding: 18px 20px;
+    color: var(--text-muted);
+    font-size: 10px;
+    line-height: 1.7;
+    border-top: 1px solid var(--border);
+}
+
+/* Nút đăng xuất */
+.logout-btn {
+    padding: 9px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--primary);
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.logout-btn:hover {
+    background: var(--primary-light);
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+    .chain-sidebar {
+        width: 100%;
+        height: auto;
+        max-height: 320px;
+        position: relative;
+        overflow-y: auto;
+    }
+
+    .chain-main {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .chain-shell {
+        flex-direction: column;
+    }
+
+    .chain-content {
+        padding: 16px;
+    }
+}
+
+@media (max-width: 600px) {
+    .chain-topbar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .chain-topbar form {
+        width: 100%;
+    }
+}
