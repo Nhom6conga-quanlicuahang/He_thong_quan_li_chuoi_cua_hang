@@ -7,7 +7,7 @@ SET time_zone = '+07:00';
 -- DE_XUAT_PHE_DUYET
 -- =====================================================
 
-INSERT INTO DE_XUAT_PHE_DUYET (
+INSERT INTO de_xuat_phe_duyet (
     loai_de_xuat,
     bang_tham_chieu,
     ma_ban_ghi,
@@ -99,7 +99,7 @@ INSERT INTO DE_XUAT_PHE_DUYET (
 -- NHAT_KY_DANG_NHAP
 -- =====================================================
 
-INSERT INTO NHAT_KY_DANG_NHAP (
+INSERT INTO nhat_ky_dang_nhap (
     ma_tai_khoan,
     ten_dang_nhap,
     dia_chi_ip,
@@ -109,7 +109,7 @@ INSERT INTO NHAT_KY_DANG_NHAP (
 ) VALUES
 (1, 'admin', '192.168.1.101', 'Chrome / Windows 11', 'THANH_CONG', '2026-01-05 07:30:00'),
 (2, 'quanlychuoi', '192.168.1.102', 'Chrome / Windows 11', 'THANH_CONG', '2026-01-05 07:45:00'),
-(3, 'quanlykhuvuc', '192.168.1.103', 'Edge / Windows 11', 'THANH_CONG', '2026-01-05 08:00:00'),
+(3, 'giamdoc', '192.168.1.103', 'Edge / Windows 11', 'THANH_CONG', '2026-01-05 08:00:00'),
 (4, 'ql_haichau', '192.168.1.104', 'Chrome / Windows 10', 'THANH_CONG', '2026-01-05 08:10:00'),
 (5, 'ql_thanhkhe', '192.168.1.105', 'Chrome / Windows 11', 'THANH_CONG', '2026-01-05 08:15:00'),
 (6, 'ql_sontra', '192.168.1.106', 'Firefox / Windows 11', 'THANH_CONG', '2026-01-05 08:20:00'),
@@ -127,7 +127,7 @@ INSERT INTO NHAT_KY_DANG_NHAP (
 -- NHAT_KY_HOAT_DONG
 -- =====================================================
 
-INSERT INTO NHAT_KY_HOAT_DONG (
+INSERT INTO nhat_ky_hoat_dong (
     ma_tai_khoan,
     hanh_dong,
     doi_tuong,
@@ -232,7 +232,7 @@ INSERT INTO NHAT_KY_HOAT_DONG (
 -- CAU_HINH_HE_THONG
 -- =====================================================
 
-INSERT INTO CAU_HINH_HE_THONG (
+INSERT INTO cau_hinh_he_thong (
     khoa_cau_hinh,
     gia_tri,
     mo_ta,
@@ -314,7 +314,7 @@ INSERT INTO CAU_HINH_HE_THONG (
 -- LICH_SAO_LUU
 -- =====================================================
 
-INSERT INTO LICH_SAO_LUU (
+INSERT INTO lich_sao_luu (
     ten_tep_sao_luu,
     duong_dan,
     loai_sao_luu,

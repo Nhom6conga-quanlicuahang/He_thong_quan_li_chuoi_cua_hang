@@ -823,7 +823,7 @@ CREATE TABLE IF NOT EXISTS `tai_khoan_vai_tro` (
   `ma_gan_vai_tro` BIGINT NOT NULL AUTO_INCREMENT,
   `ma_tai_khoan` BIGINT NOT NULL,
   `ma_vai_tro` BIGINT NOT NULL,
-  `pham_vi_loai` ENUM('TOAN_HE_THONG', 'KHU_VUC', 'CUA_HANG') NOT NULL DEFAULT 'TOAN_HE_THONG',
+  `pham_vi_loai` ENUM('TOAN_HE_THONG', 'TOAN_CHUOI', 'KHU_VUC', 'CUA_HANG', 'KHO') NOT NULL DEFAULT 'TOAN_HE_THONG',
   `ma_pham_vi` BIGINT NOT NULL DEFAULT '0',
   PRIMARY KEY (`ma_gan_vai_tro`),
   UNIQUE KEY `uk_tai_khoan_vai_tro_pham_vi` (`ma_tai_khoan`, `ma_vai_tro`, `pham_vi_loai`, `ma_pham_vi`),

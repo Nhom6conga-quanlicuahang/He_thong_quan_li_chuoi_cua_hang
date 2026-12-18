@@ -133,7 +133,7 @@ Thư mục phụ trách: modules/accounting/.
 
 4. Cấu trúc thư mục dự án
 Cấu trúc dưới đây được tổ chức theo kiến trúc MVC kết hợp Service và Repository. Tên thành viên được ghi ngay cạnh thư mục để xác định người chịu trách nhiệm chính.
-
+~~~ text
 FOOD-CHAIN-MANAGEMENT/
 │
 ├── src/
@@ -142,7 +142,7 @@ FOOD-CHAIN-MANAGEMENT/
 │   │   ├── java/
 │   │   │   └── com/nhom6conga/foodchain/
 │   │   │       │
-│   │   │       ├── FoodChainApplication.java
+│   │   │       ├── FoodchainApplication.java
 │   │   │       │
 │   │   │       ├── config/
 │   │   │       │   └── WebConfig.java
@@ -150,7 +150,7 @@ FOOD-CHAIN-MANAGEMENT/
 │   │   │       │
 │   │   │       ├── security/
 │   │   │       │   ├── SecurityConfig.java
-│   │   │       │   └── CustomUserDetailsService.java
+│   │   │       │   └── DatabaseUserDetailsService.java
 │   │   │       │       # Huyền - Admin, đăng nhập và phân quyền
 │   │   │       │
 │   │   │       ├── common/
@@ -264,16 +264,34 @@ FOOD-CHAIN-MANAGEMENT/
 │   ├── phan_cong_cong_viec.md
 │   └── huong_dan_cai_dat.md
 │
+├── .env.example
 ├── .gitignore
+├── mvnw
+├── mvnw.cmd
 ├── pom.xml
 └── README.md
 Lưu ý về cấu trúc:
-
+~~~
 Cây thư mục trên là cấu trúc đề xuất để nhóm thống nhất khi bắt đầu code.
 Mỗi thành viên chịu trách nhiệm các file trong module được giao.
 Các thư mục entity/, repository/ của từng module chỉ tạo khi thực sự cần; không tạo Entity trùng cho cùng một bảng dữ liệu.
 Các thành viên phải thống nhất cách dùng Entity và Repository dùng chung trước khi triển khai.
 Các tên bảng, thuộc tính và quan hệ trong Database phải căn cứ vào thiết kế dữ liệu của báo cáo, không tự ý đặt thêm tùy tiện.
+
+4.1. Bảng phân quyền 9 vai trò chuẩn
+
+| STT | Module | Mã vai trò | URL prefix | Phạm vi hoạt động |
+|---|---|---|---|---|
+| 1 | Admin | `SUPER_ADMIN` | `/admin/**` | Toàn hệ thống (`TOAN_HE_THONG`) |
+| 2 | Giám đốc | `DIRECTOR` | `/director/**` | Toàn hệ thống (`TOAN_HE_THONG`) |
+| 3 | Quản lý chuỗi | `CHAIN_MANAGER` | `/chain/**` | Toàn chuỗi (`TOAN_CHUOI`) |
+| 4 | Quản lý cửa hàng | `STORE_MANAGER` | `/store/**` | Cửa hàng được giao (`CUA_HANG`) |
+| 5 | Quản lý kho | `WAREHOUSE_MANAGER` | `/warehouse/**` | Kho được giao (`KHO`) |
+| 6 | Nhân viên kho | `WAREHOUSE_STAFF` | `/warehouse-staff/**` | Kho được phân công (`KHO`) |
+| 7 | Nhân viên thu ngân | `CASHIER` | `/cashier/**` | Cửa hàng làm việc (`CUA_HANG`) |
+| 8 | Khách hàng | `CUSTOMER` | `/customer/**` | Toàn hệ thống (`TOAN_HE_THONG`) |
+| 9 | Kế toán | `ACCOUNTANT` | `/accounting/**` | Toàn hệ thống (`TOAN_HE_THONG`) |
+
 5. Quy định làm việc với Database
 Người chịu trách nhiệm chính: Phan Thị Thanh Huyền.
 
@@ -341,7 +359,7 @@ develop: Nhánh tích hợp chức năng của các thành viên.
 Thành viên	Nhánh Git
 Phan Thị Thanh Huyền	feature/admin-database
 Lý Thị Dung	feature/director-chain
-Huỳnh Cát Thanh Trúc	feature/warehouse
+Huỳnh Cát Thanh Trúc	feature/warehouse-warehouse_staff
 Huỳnh Anh Tài	feature/store
 Đồng Ngọc Phúc	feature/customer-cashier
 Nguyễn Đức Hoàng	feature/accounting
@@ -378,7 +396,7 @@ Java JDK 21.
 Visual Studio Code.
 Extension Pack for Java.
 Spring Boot Extension Pack.
-MySQL Server.
+MySQL Server 8.0.
 MySQL Workbench.
 Git.
 9.2. Cấu hình Database
@@ -388,8 +406,13 @@ Mở file database/schema.sql.
 Chạy file để tạo cấu trúc Database.
 Mở file database/data.sql.
 Chạy file để thêm dữ liệu mẫu.
+Lưu ý: nếu đã có database foodchain cũ, xóa trước khi chạy lại (DROP DATABASE foodchain;), vì dữ liệu mẫu dùng khóa cố định và sẽ báo lỗi trùng khóa khi nạp lần hai.
+
 9.3. Cấu hình ứng dụng
-Cấu hình thông tin kết nối Database trong application.properties theo thông tin MySQL của máy chạy dự án.
+Tạo file .env ở thư mục gốc của dự án (cùng cấp pom.xml), dựa theo file .env.example, rồi điền thông tin MySQL của máy chạy dự án:
+DB_USER=root
+DB_PASS=<mật khẩu MySQL của bạn>
+Không sửa application.properties để điền mật khẩu. File application.properties đọc DB_USER và DB_PASS từ .env.
 
 Không sử dụng mật khẩu cá nhân của một thành viên để commit công khai lên GitHub.
 
@@ -397,9 +420,15 @@ Không sử dụng mật khẩu cá nhân của một thành viên để commit 
 Mở Terminal tại thư mục dự án và chạy:
 
 mvn clean install
+Hoặc dùng Maven Wrapper có sẵn trong dự án (Windows):
+
+.\mvnw.cmd clean install
 Sau khi build thành công:
 
 mvn spring-boot:run
+Hoặc:
+
+.\mvnw.cmd spring-boot:run
 Mở trình duyệt và truy cập:
 
 http://localhost:8080

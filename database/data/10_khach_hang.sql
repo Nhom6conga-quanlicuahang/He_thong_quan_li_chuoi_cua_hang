@@ -7,7 +7,7 @@ SET time_zone = '+07:00';
 -- 1. PHIEN DANG NHAP KHACH HANG
 -- =============================================
 
-INSERT INTO PHIEN_DANG_NHAP (
+INSERT INTO phien_dang_nhap (
     ma_tai_khoan,
     ma_truy_cap_ma_hoa,
     bat_dau_luc,
@@ -24,7 +24,7 @@ INSERT INTO PHIEN_DANG_NHAP (
 -- 2. VOUCHER
 -- =============================================
 
-INSERT INTO VOUCHER (
+INSERT INTO voucher (
     ma_voucher_code,
     ten_voucher,
     loai_giam,
@@ -55,7 +55,7 @@ INSERT INTO VOUCHER (
 -- 3. VOUCHER KHACH HANG
 -- =============================================
 
-INSERT INTO VOUCHER_KHACH_HANG (
+INSERT INTO voucher_khach_hang (
     ma_voucher,
     ma_khach_hang,
     ngay_nhan,
@@ -97,23 +97,23 @@ INSERT INTO VOUCHER_KHACH_HANG (
 -- 4. SU DUNG VOUCHER
 -- =============================================
 
-INSERT INTO SU_DUNG_VOUCHER (
+INSERT INTO su_dung_voucher (
     ma_voucher_kh,
     ma_hoa_don,
     thoi_diem_su_dung,
     so_tien_giam,
     so_tien_thanh_toan_cuoi
 ) VALUES
-(1, (SELECT ma_hoa_don FROM HOA_DON WHERE ma_hoa_don_code = 'HD009-2026'), '2026-12-05 07:45:00', 18000, 162000),
-(3, (SELECT ma_hoa_don FROM HOA_DON WHERE ma_hoa_don_code = 'HD010-2026'), '2026-12-05 16:15:00', 42000, 378000),
-(5, (SELECT ma_hoa_don FROM HOA_DON WHERE ma_hoa_don_code = 'HD011-2026'), '2026-12-06 08:30:00', 30000, 170000),
-(7, (SELECT ma_hoa_don FROM HOA_DON WHERE ma_hoa_don_code = 'HD012-2026'), '2026-12-06 19:00:00', 38000, 342000);
+(1, (SELECT ma_hoa_don FROM hoa_don WHERE ma_hoa_don_code = 'HD009-2026'), '2026-12-05 07:45:00', 18000, 162000),
+(3, (SELECT ma_hoa_don FROM hoa_don WHERE ma_hoa_don_code = 'HD010-2026'), '2026-12-05 16:15:00', 42000, 378000),
+(5, (SELECT ma_hoa_don FROM hoa_don WHERE ma_hoa_don_code = 'HD011-2026'), '2026-12-06 08:30:00', 30000, 170000),
+(7, (SELECT ma_hoa_don FROM hoa_don WHERE ma_hoa_don_code = 'HD012-2026'), '2026-12-06 19:00:00', 38000, 342000);
 
 -- =============================================
 -- 5. DANH GIA SAN PHAM
 -- =============================================
 
-INSERT INTO DANH_GIA_SAN_PHAM (
+INSERT INTO danh_gia_san_pham (
     ma_khach_hang,
     ma_san_pham,
     ma_hoa_don,
@@ -124,55 +124,55 @@ INSERT INTO DANH_GIA_SAN_PHAM (
     ngay_danh_gia
 ) VALUES
 -- KH001 - HD001, san pham 1
-(1, 1, (SELECT ma_hoa_don FROM HOA_DON WHERE ma_hoa_don_code = 'HD001-2026'), 5, 'CHAT_LUONG', 'Rau tuoi xanh, dong goi can than.', 'DA_DUYET', '2026-12-05 12:00:00'),
+(1, 1, (SELECT ma_hoa_don FROM hoa_don WHERE ma_hoa_don_code = 'HD001-2026'), 5, 'CHAT_LUONG', 'Rau tuoi xanh, dong goi can than.', 'DA_DUYET', '2026-12-05 12:00:00'),
 
 -- KH001 - HD009, san pham 7
-(1, 7, (SELECT ma_hoa_don FROM HOA_DON WHERE ma_hoa_don_code = 'HD009-2026'), 4, 'CHAT_LUONG', 'Ca tuoi, chat luong tot.', 'DA_DUYET', '2026-12-05 14:00:00'),
+(1, 7, (SELECT ma_hoa_don FROM hoa_don WHERE ma_hoa_don_code = 'HD009-2026'), 4, 'CHAT_LUONG', 'Ca tuoi, chat luong tot.', 'DA_DUYET', '2026-12-05 14:00:00'),
 
 -- KH001 - HD017, san pham 13
-(1, 13, (SELECT ma_hoa_don FROM HOA_DON WHERE ma_hoa_don_code = 'HD017-2026'), 5, 'CHAT_LUONG', 'San pham tien loi, gia hop ly.', 'CHO_DUYET', '2026-12-05 18:00:00'),
+(1, 13, (SELECT ma_hoa_don FROM hoa_don WHERE ma_hoa_don_code = 'HD017-2026'), 5, 'CHAT_LUONG', 'San pham tien loi, gia hop ly.', 'CHO_DUYET', '2026-12-05 18:00:00'),
 
 -- KH002 - HD002, san pham 4
-(2, 4, (SELECT ma_hoa_don FROM HOA_DON WHERE ma_hoa_don_code = 'HD002-2026'), 5, 'CHAT_LUONG', 'Thit tuoi, chat luong tot.', 'DA_DUYET', '2026-12-05 19:30:00'),
+(2, 4, (SELECT ma_hoa_don FROM hoa_don WHERE ma_hoa_don_code = 'HD002-2026'), 5, 'CHAT_LUONG', 'Thit tuoi, chat luong tot.', 'DA_DUYET', '2026-12-05 19:30:00'),
 
 -- KH002 - HD010, san pham 8
-(2, 8, (SELECT ma_hoa_don FROM HOA_DON WHERE ma_hoa_don_code = 'HD010-2026'), 4, 'CHAT_LUONG', 'Tom tuoi, dong goi tot.', 'DA_DUYET', '2026-12-06 09:00:00'),
+(2, 8, (SELECT ma_hoa_don FROM hoa_don WHERE ma_hoa_don_code = 'HD010-2026'), 4, 'CHAT_LUONG', 'Tom tuoi, dong goi tot.', 'DA_DUYET', '2026-12-06 09:00:00'),
 
 -- KH002 - HD018, san pham 14
-(2, 14, (SELECT ma_hoa_don FROM HOA_DON WHERE ma_hoa_don_code = 'HD018-2026'), 5, 'CHAT_LUONG', 'Gao thom, chat luong tot.', 'CHO_DUYET', '2026-12-06 10:30:00'),
+(2, 14, (SELECT ma_hoa_don FROM hoa_don WHERE ma_hoa_don_code = 'HD018-2026'), 5, 'CHAT_LUONG', 'Gao thom, chat luong tot.', 'CHO_DUYET', '2026-12-06 10:30:00'),
 
 -- KH003 - HD003, san pham 1
-(3, 1, (SELECT ma_hoa_don FROM HOA_DON WHERE ma_hoa_don_code = 'HD003-2026'), 4, 'CHAT_LUONG', 'Rau tuoi, se tiep tuc ung ho.', 'DA_DUYET', '2026-12-06 12:30:00'),
+(3, 1, (SELECT ma_hoa_don FROM hoa_don WHERE ma_hoa_don_code = 'HD003-2026'), 4, 'CHAT_LUONG', 'Rau tuoi, se tiep tuc ung ho.', 'DA_DUYET', '2026-12-06 12:30:00'),
 
 -- KH003 - HD011, san pham 8
-(3, 8, (SELECT ma_hoa_don FROM HOA_DON WHERE ma_hoa_don_code = 'HD011-2026'), 5, 'CHAT_LUONG', 'Tom tuoi ngon, giao hang nhanh.', 'DA_DUYET', '2026-12-06 14:00:00'),
+(3, 8, (SELECT ma_hoa_don FROM hoa_don WHERE ma_hoa_don_code = 'HD011-2026'), 5, 'CHAT_LUONG', 'Tom tuoi ngon, giao hang nhanh.', 'DA_DUYET', '2026-12-06 14:00:00'),
 
 -- KH003 - HD019, san pham 16
-(3, 16, (SELECT ma_hoa_don FROM HOA_DON WHERE ma_hoa_don_code = 'HD019-2026'), 3, 'CHAT_LUONG', 'Chat luong tam on.', 'TU_CHOI', '2026-12-06 15:00:00'),
+(3, 16, (SELECT ma_hoa_don FROM hoa_don WHERE ma_hoa_don_code = 'HD019-2026'), 3, 'CHAT_LUONG', 'Chat luong tam on.', 'TU_CHOI', '2026-12-06 15:00:00'),
 
 -- KH004 - HD004, san pham 14
-(4, 14, (SELECT ma_hoa_don FROM HOA_DON WHERE ma_hoa_don_code = 'HD004-2026'), 5, 'CHAT_LUONG', 'Gao ngon, bao bi nguyen ven.', 'DA_DUYET', '2026-12-06 19:15:00'),
+(4, 14, (SELECT ma_hoa_don FROM hoa_don WHERE ma_hoa_don_code = 'HD004-2026'), 5, 'CHAT_LUONG', 'Gao ngon, bao bi nguyen ven.', 'DA_DUYET', '2026-12-06 19:15:00'),
 
 -- KH004 - HD012, san pham 7
-(4, 7, (SELECT ma_hoa_don FROM HOA_DON WHERE ma_hoa_don_code = 'HD012-2026'), 4, 'CHAT_LUONG', 'Ca tuoi, gia ca phu hop.', 'CHO_DUYET', '2026-12-06 20:00:00'),
+(4, 7, (SELECT ma_hoa_don FROM hoa_don WHERE ma_hoa_don_code = 'HD012-2026'), 4, 'CHAT_LUONG', 'Ca tuoi, gia ca phu hop.', 'CHO_DUYET', '2026-12-06 20:00:00'),
 
 -- KH004 - HD020, san pham 19
-(4, 19, (SELECT ma_hoa_don FROM HOA_DON WHERE ma_hoa_don_code = 'HD020-2026'), 5, 'CHAT_LUONG', 'Banh quy ngon, dong goi dep.', 'DA_DUYET', '2026-12-06 21:00:00'),
+(4, 19, (SELECT ma_hoa_don FROM hoa_don WHERE ma_hoa_don_code = 'HD020-2026'), 5, 'CHAT_LUONG', 'Banh quy ngon, dong goi dep.', 'DA_DUYET', '2026-12-06 21:00:00'),
 
 -- KH005 - HD005, san pham 4
-(5, 4, (SELECT ma_hoa_don FROM HOA_DON WHERE ma_hoa_don_code = 'HD005-2026'), 5, 'CHAT_LUONG', 'Thit tuoi, se mua lai.', 'DA_DUYET', '2026-12-05 14:00:00'),
+(5, 4, (SELECT ma_hoa_don FROM hoa_don WHERE ma_hoa_don_code = 'HD005-2026'), 5, 'CHAT_LUONG', 'Thit tuoi, se mua lai.', 'DA_DUYET', '2026-12-05 14:00:00'),
 
 -- KH006 - HD014, san pham 9
-(6, 9, (SELECT ma_hoa_don FROM HOA_DON WHERE ma_hoa_don_code = 'HD014-2026'), 4, 'CHAT_LUONG', 'Sua tuoi chat luong tot.', 'CHO_DUYET', '2026-12-05 20:00:00'),
+(6, 9, (SELECT ma_hoa_don FROM hoa_don WHERE ma_hoa_don_code = 'HD014-2026'), 4, 'CHAT_LUONG', 'Sua tuoi chat luong tot.', 'CHO_DUYET', '2026-12-05 20:00:00'),
 
 -- KH008 - HD008, san pham 19
-(8, 19, (SELECT ma_hoa_don FROM HOA_DON WHERE ma_hoa_don_code = 'HD008-2026'), 5, 'CHAT_LUONG', 'Banh quy ngon, vi vua an.', 'DA_DUYET', '2026-12-06 20:30:00');
+(8, 19, (SELECT ma_hoa_don FROM hoa_don WHERE ma_hoa_don_code = 'HD008-2026'), 5, 'CHAT_LUONG', 'Banh quy ngon, vi vua an.', 'DA_DUYET', '2026-12-06 20:30:00');
 
 -- =============================================
 -- 6. HINH ANH DANH GIA
 -- =============================================
 
-INSERT INTO HINH_ANH_DANH_GIA (
+INSERT INTO hinh_anh_danh_gia (
     ma_danh_gia,
     duong_dan,
     dung_luong,

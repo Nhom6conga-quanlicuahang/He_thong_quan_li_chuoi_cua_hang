@@ -22,12 +22,61 @@ public class DanhMucSanPhamAdminService {
     public List<DanhMucSanPham> layDanhSach() {
         return danhMucRepository.findAllByOrderByTenDanhMucAsc();
     }
-
     @Transactional(readOnly = true)
-    public DanhMucSanPham layTheoId(Long id) {
-        return danhMucRepository.findById(id)
-                .orElseThrow(() ->
-                        new EntityNotFoundException("Không tìm thấy danh mục."));
+public DanhMucSanPham layTheoId(Long id) {
+    return danhMucRepository.findById(id)
+            .orElseThrow(() ->
+                    new EntityNotFoundException("Không tìm thấy danh mục."));
+}
+
+@Transactional
+public void capNhatDanhMuc(
+        Long id,
+        String maCode,
+        String tenDanhMuc,
+        String moTa,
+        Long maDanhMucCha) {
+    if (maCode == null || maCode.isBlank()) {
+        throw new IllegalArgumentException("Mã danh mục không được để trống.");
+    }
+    if (tenDanhMuc == null || tenDanhMuc.isBlank()) {
+        throw new IllegalArgumentException("Tên danh mục không được để trống.");
+    }
+
+    DanhMucSanPham danhMuc = danhMucRepository.findById(id)
+            .orElseThrow(() ->
+                    new EntityNotFoundException("Không tìm thấy danh mục."));
+
+    String maCodeChuanHoa = maCode.trim().toUpperCase();
+    String tenChuanHoa = tenDanhMuc.trim();
+
+    var maTrung = danhMucRepository.findByMaDanhMucCode(maCodeChuanHoa);
+    if (maTrung.isPresent()
+            && !maTrung.get().getMaDanhMuc().equals(id)) {
+        throw new IllegalArgumentException("Mã danh mục đã tồn tại.");
+    }
+
+    var tenTrung = danhMucRepository.findByTenDanhMucIgnoreCase(tenChuanHoa);
+    if (tenTrung.isPresent()
+            && !tenTrung.get().getMaDanhMuc().equals(id)) {
+        throw new IllegalArgumentException("Tên danh mục đã tồn tại.");
+    }
+
+    if (id.equals(maDanhMucCha)) {
+        throw new IllegalArgumentException(
+                "Danh mục không thể là danh mục cha của chính nó.");
+    }
+    if (maDanhMucCha != null
+            && !danhMucRepository.existsById(maDanhMucCha)) {
+        throw new IllegalArgumentException("Danh mục cha không tồn tại.");
+    }
+
+    danhMuc.setMaDanhMucCode(maCodeChuanHoa);
+    danhMuc.setTenDanhMuc(tenChuanHoa);
+    danhMuc.setMoTa(moTa == null || moTa.isBlank() ? null : moTa.trim());
+    danhMuc.setMaDanhMucCha(maDanhMucCha);
+
+    danhMucRepository.save(danhMuc);
     }
 
     @Transactional
@@ -37,81 +86,33 @@ public class DanhMucSanPhamAdminService {
             String moTa,
             Long maDanhMucCha) {
         if (maCode == null || maCode.isBlank()) {
-            throw new IllegalArgumentException(
-                    "Mã danh mục không được để trống.");
+            throw new IllegalArgumentException("Mã danh mục không được để trống.");
         }
         if (tenDanhMuc == null || tenDanhMuc.isBlank()) {
-            throw new IllegalArgumentException(
-                    "Tên danh mục không được để trống.");
+            throw new IllegalArgumentException("Tên danh mục không được để trống.");
         }
 
-        String maChuanHoa = maCode.trim().toUpperCase();
-        String tenChuanHoa = tenDanhMuc.trim();
+        String maCodeDaChuanHoa = maCode.trim().toUpperCase();
+        String tenDaChuanHoa = tenDanhMuc.trim();
 
-        if (danhMucRepository.findByMaDanhMucCode(maChuanHoa).isPresent()) {
+        if (danhMucRepository.findByMaDanhMucCode(maCodeDaChuanHoa).isPresent()) {
             throw new IllegalArgumentException("Mã danh mục đã tồn tại.");
         }
-        if (danhMucRepository.existsByTenDanhMucIgnoreCase(tenChuanHoa)) {
+        if (danhMucRepository.existsByTenDanhMucIgnoreCase(tenDaChuanHoa)) {
             throw new IllegalArgumentException("Tên danh mục đã tồn tại.");
         }
-        kiemTraDanhMucCha(maDanhMucCha);
+
+        if (maDanhMucCha != null
+                && !danhMucRepository.existsById(maDanhMucCha)) {
+            throw new IllegalArgumentException("Danh mục cha không tồn tại.");
+        }
 
         DanhMucSanPham danhMuc = new DanhMucSanPham();
-        danhMuc.setMaDanhMucCode(maChuanHoa);
-        danhMuc.setTenDanhMuc(tenChuanHoa);
-        danhMuc.setMoTa(chuanHoaMoTa(moTa));
+        danhMuc.setMaDanhMucCode(maCodeDaChuanHoa);
+        danhMuc.setTenDanhMuc(tenDaChuanHoa);
+        danhMuc.setMoTa(moTa == null || moTa.isBlank() ? null : moTa.trim());
         danhMuc.setMaDanhMucCha(maDanhMucCha);
         danhMuc.setTrangThai("HOAT_DONG");
-
-        danhMucRepository.save(danhMuc);
-    }
-
-    @Transactional
-    public void capNhatDanhMuc(
-            Long id,
-            String maCode,
-            String tenDanhMuc,
-            String moTa,
-            Long maDanhMucCha) {
-        if (maCode == null || maCode.isBlank()) {
-            throw new IllegalArgumentException(
-                    "Mã danh mục không được để trống.");
-        }
-        if (tenDanhMuc == null || tenDanhMuc.isBlank()) {
-            throw new IllegalArgumentException(
-                    "Tên danh mục không được để trống.");
-        }
-
-        DanhMucSanPham danhMuc = danhMucRepository.findById(id)
-                .orElseThrow(() ->
-                        new EntityNotFoundException("Không tìm thấy danh mục."));
-
-        String maChuanHoa = maCode.trim().toUpperCase();
-        String tenChuanHoa = tenDanhMuc.trim();
-
-        var maTrung = danhMucRepository.findByMaDanhMucCode(maChuanHoa);
-        if (maTrung.isPresent()
-                && !maTrung.get().getMaDanhMuc().equals(id)) {
-            throw new IllegalArgumentException("Mã danh mục đã tồn tại.");
-        }
-
-        var tenTrung =
-                danhMucRepository.findByTenDanhMucIgnoreCase(tenChuanHoa);
-        if (tenTrung.isPresent()
-                && !tenTrung.get().getMaDanhMuc().equals(id)) {
-            throw new IllegalArgumentException("Tên danh mục đã tồn tại.");
-        }
-
-        if (id.equals(maDanhMucCha)) {
-            throw new IllegalArgumentException(
-                    "Danh mục không thể là danh mục cha của chính nó.");
-        }
-        kiemTraDanhMucCha(maDanhMucCha);
-
-        danhMuc.setMaDanhMucCode(maChuanHoa);
-        danhMuc.setTenDanhMuc(tenChuanHoa);
-        danhMuc.setMoTa(chuanHoaMoTa(moTa));
-        danhMuc.setMaDanhMucCha(maDanhMucCha);
 
         danhMucRepository.save(danhMuc);
     }
@@ -127,16 +128,5 @@ public class DanhMucSanPhamAdminService {
         } else {
             danhMuc.setTrangThai("HOAT_DONG");
         }
-    }
-
-    private void kiemTraDanhMucCha(Long maDanhMucCha) {
-        if (maDanhMucCha != null
-                && !danhMucRepository.existsById(maDanhMucCha)) {
-            throw new IllegalArgumentException("Danh mục cha không tồn tại.");
-        }
-    }
-
-    private String chuanHoaMoTa(String moTa) {
-        return moTa == null || moTa.isBlank() ? null : moTa.trim();
     }
 }

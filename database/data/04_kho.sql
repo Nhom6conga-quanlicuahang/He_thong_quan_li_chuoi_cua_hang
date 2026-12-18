@@ -9,7 +9,7 @@ SET time_zone = '+07:00';
 -- Moi kho nhap san pham tu mot nha cung cap
 -- =====================================================
 
-INSERT INTO LO_HANG (
+INSERT INTO lo_hang (
     ma_lo_hang, ma_san_pham, ma_kho, ma_lo_code,
     ngay_san_xuat, han_su_dung, ngay_nhap, trang_thai
 ) VALUES
@@ -48,7 +48,7 @@ INSERT INTO LO_HANG (
 -- 2. TON_KHO BAN DAU
 -- =====================================================
 
-INSERT INTO TON_KHO (
+INSERT INTO ton_kho (
     ma_ton_kho, ma_kho, ma_san_pham,
     ma_lo_hang, so_luong
 ) VALUES
@@ -89,7 +89,7 @@ INSERT INTO TON_KHO (
 -- Tong tien da tinh theo chi tiet phieu nhap
 -- =====================================================
 
-INSERT INTO PHIEU_NHAP (
+INSERT INTO phieu_nhap (
     ma_phieu_nhap, ma_kho, ma_nha_cung_cap,
     ma_nhan_vien, loai_nhap, so_chung_tu,
     ngay_nhap, tong_tien, ghi_chu, trang_thai
@@ -110,7 +110,7 @@ INSERT INTO PHIEU_NHAP (
  'Nhap hang tu NCC005 cho kho Cam Le', 'DA_XAC_NHAN');
 
 
-INSERT INTO CT_PHIEU_NHAP (
+INSERT INTO ct_phieu_nhap (
     ma_ct_nhap, ma_phieu_nhap, ma_san_pham,
     ma_lo_hang, so_luong, don_gia, thanh_tien
 ) VALUES
@@ -151,7 +151,7 @@ INSERT INTO CT_PHIEU_NHAP (
 -- HANG HONG DUOC GHI NHAN RIENG
 -- =====================================================
 
-INSERT INTO PHIEU_XUAT (
+INSERT INTO phieu_xuat (
     ma_phieu_xuat, ma_kho, ma_nhan_vien,
     loai_xuat, so_chung_tu, ngay_xuat,
     ly_do, trang_thai
@@ -172,7 +172,7 @@ INSERT INTO PHIEU_XUAT (
  'Phieu cu ghi nhan hang hong, da chuyen sang phieu hang hong rieng', 'HUY');
 
 
-INSERT INTO CT_PHIEU_XUAT (
+INSERT INTO ct_phieu_xuat (
     ma_ct_xuat, ma_phieu_xuat,
     ma_san_pham, ma_lo_hang, so_luong
 ) VALUES
@@ -197,7 +197,7 @@ INSERT INTO CT_PHIEU_XUAT (
 -- DC002: Kho 3 -> Kho 5, SP7 va SP8
 -- =====================================================
 
-INSERT INTO PHIEU_DIEU_CHUYEN (
+INSERT INTO phieu_dieu_chuyen (
     ma_dieu_chuyen, ma_kho_xuat, ma_kho_nhan,
     ma_yeu_cau_boi, ma_duyet_boi,
     ma_xuat_boi, ma_nhan_boi,
@@ -221,7 +221,7 @@ INSERT INTO PHIEU_DIEU_CHUYEN (
  'Dieu chuyen SP7 va SP8 tu Son Tra sang Cam Le');
 
 
-INSERT INTO CT_DIEU_CHUYEN (
+INSERT INTO ct_dieu_chuyen (
     ma_ct_dieu_chuyen,
     ma_dieu_chuyen,
     ma_san_pham,
@@ -240,7 +240,7 @@ INSERT INTO CT_DIEU_CHUYEN (
 -- 6. PHIEU KIEM KE
 -- =====================================================
 
-INSERT INTO PHIEU_KIEM_KE (
+INSERT INTO phieu_kiem_ke (
     ma_kiem_ke,
     ma_kho,
     ma_tao_boi,
@@ -266,7 +266,7 @@ INSERT INTO PHIEU_KIEM_KE (
  'Kiem ke dinh ky kho Son Tra');
 
 
-INSERT INTO CT_KIEM_KE (
+INSERT INTO ct_kiem_ke (
     ma_kiem_ke,
     ma_san_pham,
     ma_lo_hang,
@@ -291,7 +291,7 @@ INSERT INTO CT_KIEM_KE (
 -- 7. PHIEU HANG HONG
 -- =====================================================
 
-INSERT INTO PHIEU_HANG_HONG (
+INSERT INTO phieu_hang_hong (
     ma_hang_hong,
     ma_kho,
     ma_tao_boi,
@@ -312,7 +312,7 @@ INSERT INTO PHIEU_HANG_HONG (
  'DA_DUYET');
 
 
-INSERT INTO CT_HANG_HONG (
+INSERT INTO ct_hang_hong (
     ma_hang_hong,
     ma_san_pham,
     ma_lo_hang,
@@ -329,7 +329,7 @@ INSERT INTO CT_HANG_HONG (
 -- ID LO HANG: 21 - 24
 -- =====================================================
 
-INSERT INTO LO_HANG (
+INSERT INTO lo_hang (
     ma_lo_hang,
     ma_san_pham,
     ma_kho,
@@ -352,7 +352,7 @@ INSERT INTO LO_HANG (
  '2026-12-02', '2026-12-10', '2026-12-06', 'DANG_SU_DUNG');
 
 
-INSERT INTO TON_KHO (
+INSERT INTO ton_kho (
     ma_ton_kho,
     ma_kho,
     ma_san_pham,
@@ -370,7 +370,7 @@ INSERT INTO TON_KHO (
 -- Bao gom dieu chuyen, ban hang, het han, hang hong
 -- =====================================================
 
-UPDATE TON_KHO
+UPDATE ton_kho
 SET so_luong = CASE ma_lo_hang
     WHEN 1 THEN 40
     WHEN 2 THEN 31
@@ -395,7 +395,7 @@ WHERE ma_lo_hang IN (
 -- 10. BIEN DONG TON KHO - PHIEU NHAP
 -- =====================================================
 
-INSERT INTO BIEN_DONG_TON_KHO (
+INSERT INTO bien_dong_ton_kho (
     ma_kho,
     ma_san_pham,
     ma_lo_hang,
@@ -441,7 +441,7 @@ INSERT INTO BIEN_DONG_TON_KHO (
 -- 11. BIEN DONG TON KHO - DIEU CHUYEN
 -- =====================================================
 
-INSERT INTO BIEN_DONG_TON_KHO (
+INSERT INTO bien_dong_ton_kho (
     ma_kho,
     ma_san_pham,
     ma_lo_hang,
@@ -473,7 +473,7 @@ INSERT INTO BIEN_DONG_TON_KHO (
 -- 12. BIEN DONG TON KHO - XUAT BAN VA HET HAN
 -- =====================================================
 
-INSERT INTO BIEN_DONG_TON_KHO (
+INSERT INTO bien_dong_ton_kho (
     ma_kho,
     ma_san_pham,
     ma_lo_hang,
@@ -503,7 +503,7 @@ INSERT INTO BIEN_DONG_TON_KHO (
 -- 13. BIEN DONG TON KHO - HANG HONG
 -- =====================================================
 
-INSERT INTO BIEN_DONG_TON_KHO (
+INSERT INTO bien_dong_ton_kho (
     ma_kho,
     ma_san_pham,
     ma_lo_hang,

@@ -6,6 +6,8 @@ import com.nhom6conga.foodchain.modules.admin.service.NhatKyHoatDongAdminService
 import com.nhom6conga.foodchain.modules.admin.service.TaiKhoanAdminService;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -16,8 +18,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 @Controller
 @RequestMapping("/admin/accounts")
@@ -149,44 +149,46 @@ public class AccountAdminController {
             return "redirect:/admin/accounts/new";
         }
     }
-@GetMapping("/{id}/edit")
-public String showEditForm(
-        @PathVariable Long id,
-        Model model) {
-    var account = taiKhoanRepository.findById(id)
-            .orElseThrow(() ->
-                    new EntityNotFoundException("Không tìm thấy tài khoản."));
 
-    model.addAttribute("account", account);
-    return "admin/account-edit";
-}
+    @GetMapping("/{id}/edit")
+    public String showEditForm(
+            @PathVariable Long id,
+            Model model) {
+        var account = taiKhoanRepository.findById(id)
+                .orElseThrow(() ->
+                        new EntityNotFoundException("Không tìm thấy tài khoản."));
 
-@PostMapping("/{id}/edit")
-public String updateAccount(
-        @PathVariable Long id,
-        @RequestParam String tenDangNhap,
-        Authentication authentication,
-        HttpServletRequest request,
-        RedirectAttributes redirectAttributes) {
-    try {
-        taiKhoanAdminService.capNhatTenDangNhap(id, tenDangNhap);
-
-        nhatKyService.ghiNhanHanhDong(
-                authentication.getName(),
-                "CAP_NHAT_TEN_DANG_NHAP",
-                "TAI_KHOAN",
-                id,
-                "{}",
-                request.getRemoteAddr());
-
-        redirectAttributes.addFlashAttribute(
-                "successMessage", "Đã cập nhật tên đăng nhập.");
-        return "redirect:/admin/accounts";
-    } catch (IllegalArgumentException | EntityNotFoundException e) {
-        redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
-        return "redirect:/admin/accounts/" + id + "/edit";
+        model.addAttribute("account", account);
+        return "admin/account-edit";
     }
+
+    @PostMapping("/{id}/edit")
+    public String updateAccount(
+            @PathVariable Long id,
+            @RequestParam String tenDangNhap,
+            Authentication authentication,
+            HttpServletRequest request,
+            RedirectAttributes redirectAttributes) {
+        try {
+            taiKhoanAdminService.capNhatTenDangNhap(id, tenDangNhap);
+
+            nhatKyService.ghiNhanHanhDong(
+                    authentication.getName(),
+                    "CAP_NHAT_TEN_DANG_NHAP",
+                    "TAI_KHOAN",
+                    id,
+                    "{}",
+                    request.getRemoteAddr());
+
+            redirectAttributes.addFlashAttribute(
+                    "successMessage", "Đã cập nhật tên đăng nhập.");
+            return "redirect:/admin/accounts";
+        } catch (IllegalArgumentException | EntityNotFoundException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+            return "redirect:/admin/accounts/" + id + "/edit";
+        }
     }
+
     @GetMapping("/{id}/role")
     public String showRoleForm(
             @PathVariable Long id,
@@ -199,6 +201,9 @@ public String updateAccount(
         model.addAttribute(
                 "roles",
                 vaiTroRepository.findByTrangThaiOrderByTenVaiTroAsc("HOAT_DONG"));
+        model.addAttribute(
+                "vaiTroDaGan",
+                taiKhoanAdminService.layVaiTroCuaTaiKhoan(id));
 
         return "admin/account-role-form";
     }
@@ -213,8 +218,20 @@ public String updateAccount(
             HttpServletRequest request,
             RedirectAttributes redirectAttributes) {
         try {
-            taiKhoanAdminService.ganVaiTroVaKichHoat(
-                    id, maVaiTro, phamViLoai, maPhamVi);
+            var taiKhoan = taiKhoanRepository.findById(id)
+                    .orElseThrow(() ->
+                            new EntityNotFoundException("Không tìm thấy tài khoản"));
+
+            String thongBao;
+            if ("CHO_KICH_HOAT".equals(taiKhoan.getTrangThai())) {
+                taiKhoanAdminService.ganVaiTroVaKichHoat(
+                        id, maVaiTro, phamViLoai, maPhamVi);
+                thongBao = "Đã gán vai trò và kích hoạt tài khoản.";
+            } else {
+                taiKhoanAdminService.themVaiTroChoTaiKhoanDangHoatDong(
+                        id, maVaiTro, phamViLoai, maPhamVi);
+                thongBao = "Đã thêm vai trò cho tài khoản.";
+            }
 
             String duLieuSau = "{\"ma_vai_tro\":" + maVaiTro
                     + ",\"pham_vi_loai\":\"" + phamViLoai
@@ -228,14 +245,42 @@ public String updateAccount(
                     duLieuSau,
                     request.getRemoteAddr());
 
-            redirectAttributes.addFlashAttribute(
-                    "successMessage", "Đã gán vai trò và kích hoạt tài khoản.");
+            redirectAttributes.addFlashAttribute("successMessage", thongBao);
+        } catch (IllegalArgumentException
+                 | IllegalStateException
+                 | EntityNotFoundException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+            return "redirect:/admin/accounts/" + id + "/role";
+        }
+
+        return "redirect:/admin/accounts";
+    }
+
+    @PostMapping("/{id}/role/{maGanVaiTro}/delete")
+    public String removeRole(
+            @PathVariable Long id,
+            @PathVariable Long maGanVaiTro,
+            Authentication authentication,
+            HttpServletRequest request,
+            RedirectAttributes redirectAttributes) {
+        try {
+            taiKhoanAdminService.goVaiTro(id, maGanVaiTro);
+
+            nhatKyService.ghiNhanHanhDong(
+                    authentication.getName(),
+                    "GO_VAI_TRO",
+                    "TAI_KHOAN",
+                    id,
+                    "{\"ma_gan_vai_tro\":" + maGanVaiTro + "}",
+                    request.getRemoteAddr());
+
+            redirectAttributes.addFlashAttribute("successMessage", "Đã gỡ vai trò.");
         } catch (IllegalArgumentException
                  | IllegalStateException
                  | EntityNotFoundException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }
 
-        return "redirect:/admin/accounts";
+        return "redirect:/admin/accounts/" + id + "/role";
     }
 }

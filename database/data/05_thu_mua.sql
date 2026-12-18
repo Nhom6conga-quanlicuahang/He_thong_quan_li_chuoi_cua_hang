@@ -9,7 +9,7 @@ SET time_zone = '+07:00';
 -- 5 de nghi tuong ung voi 5 kho
 -- =====================================================
 
-INSERT INTO DE_NGHI_NHAP_HANG (
+INSERT INTO de_nghi_nhap_hang (
     ma_de_nghi, ma_kho,
     ma_nguoi_de_nghi, ma_nguoi_duyet,
     so_de_nghi, ngay_de_nghi,
@@ -36,7 +36,7 @@ INSERT INTO DE_NGHI_NHAP_HANG (
 -- So luong de nghi khop voi phieu nhap thuc te
 -- =====================================================
 
-INSERT INTO CT_DE_NGHI_NHAP (
+INSERT INTO ct_de_nghi_nhap (
     ma_ct_de_nghi, ma_de_nghi,
     ma_san_pham, so_luong_de_nghi, ghi_chu
 ) VALUES
@@ -76,7 +76,7 @@ INSERT INTO CT_DE_NGHI_NHAP (
 -- Moi de nghi tao mot don dat hang
 -- =====================================================
 
-INSERT INTO DON_DAT_HANG_NCC (
+INSERT INTO don_dat_hang_ncc (
     ma_don_dat_hang, ma_de_nghi,
     ma_nha_cung_cap, ma_nguoi_tao,
     so_don, ngay_dat, tong_tien_du_kien, trang_thai
@@ -103,7 +103,7 @@ INSERT INTO DON_DAT_HANG_NCC (
 -- Tat ca hang da nhan du
 -- =====================================================
 
-INSERT INTO CT_DON_DAT_HANG_NCC (
+INSERT INTO ct_don_dat_hang_ncc (
     ma_ct_don, ma_don_dat_hang,
     ma_san_pham, so_luong_dat,
     don_gia, so_luong_da_nhan
@@ -144,7 +144,7 @@ INSERT INTO CT_DON_DAT_HANG_NCC (
 -- Moi phieu nhap phat sinh mot khoan cong no
 -- =====================================================
 
-INSERT INTO CONG_NO_NCC (
+INSERT INTO cong_no_ncc (
     ma_cong_no, ma_nha_cung_cap, ma_phieu_nhap,
     tong_phai_tra, da_thanh_toan,
     con_phai_tra, trang_thai
@@ -175,7 +175,7 @@ INSERT INTO CONG_NO_NCC (
 -- Cac giao dich thanh toan da duoc xac nhan
 -- =====================================================
 
-INSERT INTO THANH_TOAN_NCC (
+INSERT INTO thanh_toan_ncc (
     ma_thanh_toan_ncc, ma_cong_no,
     ma_nguoi_thuc_hien, so_phieu_chi,
     so_tien, ngay_thanh_toan,
