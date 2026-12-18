@@ -1,0 +1,347 @@
+package com.nhom6conga.foodchain.modules.store.repository;
+
+import com.nhom6conga.foodchain.modules.store.dto.*;
+import org.springframework.jdbc.core.namedparam.*;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+public class CaLamViecRepository {
+
+    private final NamedParameterJdbcTemplate jdbc;
+
+    public CaLamViecRepository(NamedParameterJdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    public List<Long> layPhamViCuaHang(String username) {
+        String sql = """
+            SELECT DISTINCT tv.ma_pham_vi
+            FROM tai_khoan tk
+            JOIN tai_khoan_vai_tro tv
+                ON tv.ma_tai_khoan = tk.ma_tai_khoan
+            JOIN vai_tro vt
+                ON vt.ma_vai_tro = tv.ma_vai_tro
+            JOIN cua_hang ch
+                ON ch.ma_cua_hang = tv.ma_pham_vi
+            WHERE tk.ten_dang_nhap = :username
+              AND vt.ma_vai_tro_code = 'STORE_MANAGER'
+              AND vt.trang_thai = 'HOAT_DONG'
+              AND tv.pham_vi_loai = 'CUA_HANG'
+              AND ch.trang_thai = 'HOAT_DONG'
+            """;
+
+        return jdbc.query(
+                sql,
+                new MapSqlParameterSource("username", username),
+                (rs, i) -> rs.getLong("ma_pham_vi")
+        );
+    }
+
+    public Long layMaTaiKhoan(String username) {
+        String sql = """
+            SELECT ma_tai_khoan
+            FROM tai_khoan
+            WHERE ten_dang_nhap = :username
+            """;
+
+        return jdbc.queryForObject(
+                sql,
+                new MapSqlParameterSource("username", username),
+                Long.class
+        );
+    }
+
+    public List<CaLamViecResponse> danhSachCa(Long maCuaHang) {
+        String sql = """
+            SELECT *
+            FROM ca_lam_viec
+            WHERE ma_cua_hang = :maCuaHang
+            ORDER BY gio_bat_dau
+            """;
+
+        return jdbc.query(
+                sql,
+                new MapSqlParameterSource("maCuaHang", maCuaHang),
+                (rs, i) -> new CaLamViecResponse(
+                        rs.getLong("ma_ca"),
+                        rs.getLong("ma_cua_hang"),
+                        rs.getString("ten_ca"),
+                        rs.getTime("gio_bat_dau").toLocalTime(),
+                        rs.getTime("gio_ket_thuc").toLocalTime(),
+                        rs.getString("trang_thai")
+                )
+        );
+    }
+
+    public Optional<CaLamViecResponse> timCa(
+            Long maCa, Long maCuaHang) {
+
+        String sql = """
+            SELECT *
+            FROM ca_lam_viec
+            WHERE ma_ca = :maCa
+              AND ma_cua_hang = :maCuaHang
+            """;
+
+        var params = new MapSqlParameterSource()
+                .addValue("maCa", maCa)
+                .addValue("maCuaHang", maCuaHang);
+
+        List<CaLamViecResponse> result = jdbc.query(
+                sql, params,
+                (rs, i) -> new CaLamViecResponse(
+                        rs.getLong("ma_ca"),
+                        rs.getLong("ma_cua_hang"),
+                        rs.getString("ten_ca"),
+                        rs.getTime("gio_bat_dau").toLocalTime(),
+                        rs.getTime("gio_ket_thuc").toLocalTime(),
+                        rs.getString("trang_thai")
+                )
+        );
+
+        return result.stream().findFirst();
+    }
+
+    public int themCa(Long maCuaHang, CaLamViecRequest request) {
+        String sql = """
+            INSERT INTO ca_lam_viec (
+                ma_cua_hang, ten_ca,
+                gio_bat_dau, gio_ket_thuc, trang_thai
+            )
+            VALUES (
+                :maCuaHang, :tenCa,
+                :gioBatDau, :gioKetThuc, 'HOAT_DONG'
+            )
+            """;
+
+        return jdbc.update(sql, taoThamSo(maCuaHang, request));
+    }
+
+    public int capNhatCa(
+            Long maCa, Long maCuaHang,
+            CaLamViecRequest request) {
+
+        String sql = """
+            UPDATE ca_lam_viec
+            SET ten_ca = :tenCa,
+                gio_bat_dau = :gioBatDau,
+                gio_ket_thuc = :gioKetThuc
+            WHERE ma_ca = :maCa
+              AND ma_cua_hang = :maCuaHang
+            """;
+
+        var params = taoThamSo(maCuaHang, request)
+                .addValue("maCa", maCa);
+
+        return jdbc.update(sql, params);
+    }
+
+    public int capNhatTrangThaiCa(
+            Long maCa, Long maCuaHang, String trangThai) {
+
+        String sql = """
+            UPDATE ca_lam_viec
+            SET trang_thai = :trangThai
+            WHERE ma_ca = :maCa
+              AND ma_cua_hang = :maCuaHang
+            """;
+
+        var params = new MapSqlParameterSource()
+                .addValue("maCa", maCa)
+                .addValue("maCuaHang", maCuaHang)
+                .addValue("trangThai", trangThai);
+
+        return jdbc.update(sql, params);
+    }
+
+    private MapSqlParameterSource taoThamSo(
+            Long maCuaHang, CaLamViecRequest request) {
+
+        return new MapSqlParameterSource()
+                .addValue("maCuaHang", maCuaHang)
+                .addValue("tenCa", request.tenCa())
+                .addValue("gioBatDau", request.gioBatDau())
+                .addValue("gioKetThuc", request.gioKetThuc());
+    }
+
+    public boolean nhanVienThuocCuaHang(
+            Long maNhanVien, Long maCuaHang) {
+
+        String sql = """
+            SELECT COUNT(*)
+            FROM nhan_vien
+            WHERE ma_nhan_vien = :maNhanVien
+              AND ma_cua_hang = :maCuaHang
+              AND trang_thai = 'DANG_LAM'
+            """;
+
+        Integer count = jdbc.queryForObject(
+                sql,
+                new MapSqlParameterSource()
+                        .addValue("maNhanVien", maNhanVien)
+                        .addValue("maCuaHang", maCuaHang),
+                Integer.class
+        );
+
+        return count != null && count > 0;
+    }
+
+    public boolean daPhanCa(
+            Long maCa, Long maNhanVien,
+            java.time.LocalDate ngayLam) {
+
+        String sql = """
+            SELECT COUNT(*)
+            FROM ca_lam_thuc_te
+            WHERE ma_ca = :maCa
+              AND ma_nhan_vien = :maNhanVien
+              AND ngay_lam = :ngayLam
+            """;
+
+        Integer count = jdbc.queryForObject(
+                sql,
+                new MapSqlParameterSource()
+                        .addValue("maCa", maCa)
+                        .addValue("maNhanVien", maNhanVien)
+                        .addValue("ngayLam", ngayLam),
+                Integer.class
+        );
+
+        return count != null && count > 0;
+    }
+
+    public int phanCa(PhanCaRequest request) {
+        String sql = """
+            INSERT INTO ca_lam_thuc_te (
+                ma_ca, ma_nhan_vien, ngay_lam,
+                tien_dau_ca, trang_thai
+            )
+            VALUES (
+                :maCa, :maNhanVien, :ngayLam,
+                :tienDauCa, 'DANG_MO'
+            )
+            """;
+
+        var params = new MapSqlParameterSource()
+                .addValue("maCa", request.maCa())
+                .addValue("maNhanVien", request.maNhanVien())
+                .addValue("ngayLam", request.ngayLam())
+                .addValue("tienDauCa",
+                        request.tienDauCa() == null
+                                ? java.math.BigDecimal.ZERO
+                                : request.tienDauCa());
+
+        return jdbc.update(sql, params);
+    }
+
+    public List<CaLamThucTeResponse> danhSachPhanCa(
+            Long maCuaHang, java.time.LocalDate tuNgay,
+            java.time.LocalDate denNgay) {
+
+        String sql = """
+            SELECT ct.ma_ca_lam, ct.ma_ca,
+                   clv.ten_ca, ct.ma_nhan_vien,
+                   nv.ma_nhan_vien_code, nv.ho_ten,
+                   ct.ngay_lam, ct.tien_dau_ca,
+                   ct.tien_thuc_te, ct.tien_ky_vong,
+                   ct.chenh_lech, ct.bat_dau_luc,
+                   ct.ket_thuc_luc, ct.trang_thai
+            FROM ca_lam_thuc_te ct
+            JOIN ca_lam_viec clv ON clv.ma_ca = ct.ma_ca
+            JOIN nhan_vien nv ON nv.ma_nhan_vien = ct.ma_nhan_vien
+            WHERE clv.ma_cua_hang = :maCuaHang
+              AND ct.ngay_lam BETWEEN :tuNgay AND :denNgay
+            ORDER BY ct.ngay_lam DESC, clv.gio_bat_dau
+            """;
+
+        var params = new MapSqlParameterSource()
+                .addValue("maCuaHang", maCuaHang)
+                .addValue("tuNgay", tuNgay)
+                .addValue("denNgay", denNgay);
+
+        return jdbc.query(sql, params, (rs, i) ->
+                new CaLamThucTeResponse(
+                        rs.getLong("ma_ca_lam"),
+                        rs.getLong("ma_ca"),
+                        rs.getString("ten_ca"),
+                        rs.getLong("ma_nhan_vien"),
+                        rs.getString("ma_nhan_vien_code"),
+                        rs.getString("ho_ten"),
+                        rs.getDate("ngay_lam").toLocalDate(),
+                        rs.getBigDecimal("tien_dau_ca"),
+                        rs.getBigDecimal("tien_thuc_te"),
+                        rs.getBigDecimal("tien_ky_vong"),
+                        rs.getBigDecimal("chenh_lech"),
+                        rs.getTimestamp("bat_dau_luc") == null
+                                ? null : rs.getTimestamp("bat_dau_luc").toLocalDateTime(),
+                        rs.getTimestamp("ket_thuc_luc") == null
+                                ? null : rs.getTimestamp("ket_thuc_luc").toLocalDateTime(),
+                        rs.getString("trang_thai")
+                )
+        );
+    }
+
+    public Optional<CaLamThucTeResponse> timCaThucTe(
+            Long maCaLam, Long maCuaHang) {
+
+        return danhSachPhanCa(
+                maCuaHang,
+                java.time.LocalDate.of(1000, 1, 1),
+                java.time.LocalDate.of(9999, 12, 31)
+        ).stream()
+         .filter(c -> c.maCaLam().equals(maCaLam))
+         .findFirst();
+    }
+
+    public int batDauCa(Long maCaLam) {
+        String sql = """
+            UPDATE ca_lam_thuc_te
+            SET bat_dau_luc = CURRENT_TIMESTAMP
+            WHERE ma_ca_lam = :maCaLam
+              AND trang_thai = 'DANG_MO'
+              AND bat_dau_luc IS NULL
+            """;
+
+        return jdbc.update(
+                sql,
+                new MapSqlParameterSource("maCaLam", maCaLam)
+        );
+    }
+
+    public int ketThucCa(Long maCaLam) {
+        String sql = """
+            UPDATE ca_lam_thuc_te
+            SET ket_thuc_luc = CURRENT_TIMESTAMP,
+                trang_thai = 'CHO_XAC_NHAN'
+            WHERE ma_ca_lam = :maCaLam
+              AND trang_thai = 'DANG_MO'
+              AND bat_dau_luc IS NOT NULL
+              AND ket_thuc_luc IS NULL
+            """;
+
+        return jdbc.update(
+                sql,
+                new MapSqlParameterSource("maCaLam", maCaLam)
+        );
+    }
+
+    public int dongCa(Long maCaLam, Long maTaiKhoan) {
+        String sql = """
+            UPDATE ca_lam_thuc_te
+            SET trang_thai = 'DA_DONG',
+                ma_xac_nhan = :maTaiKhoan
+            WHERE ma_ca_lam = :maCaLam
+              AND trang_thai = 'CHO_XAC_NHAN'
+              AND ket_thuc_luc IS NOT NULL
+            """;
+
+        var params = new MapSqlParameterSource()
+                .addValue("maCaLam", maCaLam)
+                .addValue("maTaiKhoan", maTaiKhoan);
+
+        return jdbc.update(sql, params);
+    }
+}
