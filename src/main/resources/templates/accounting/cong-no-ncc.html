@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Công nợ nhà cung cấp</title>
+    <link rel="stylesheet" th:href="@{/css/accounting.css}">
+</head>
+<body>
+<div class="container">
+    <h1>Quản lý công nợ nhà cung cấp</h1>
+
+    <nav>
+        <a th:href="@{/accounting/phieu-thu}">Phiếu thu</a>
+        <a th:href="@{/accounting/phieu-chi}">Phiếu chi</a>
+        <a th:href="@{/accounting/de-nghi-chi-phi}">Đề nghị chi phí</a>
+        <a th:href="@{/accounting/cong-no-ncc}">Công nợ</a>
+        <a th:href="@{/accounting/thanh-toan-ncc}">Thanh toán NCC</a>
+        <a th:href="@{/accounting/ke-hoach-doanh-thu}">Kế hoạch doanh thu</a>
+    </nav>
+
+    <div class="card">
+        <p class="success" th:if="${thongBao}" th:text="${thongBao}"></p>
+
+        <a class="btn" th:href="@{/accounting/cong-no-ncc/them}">+ Thêm công nợ</a>
+
+        <table>
+            <thead>
+            <tr>
+                <th>Mã công nợ</th>
+                <th>Nhà cung cấp</th>
+                <th>Phiếu nhập</th>
+                <th>Tổng phải trả</th>
+                <th>Đã thanh toán</th>
+                <th>Còn phải trả</th>
+                <th>Trạng thái</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${danhSachCongNo}">
+                <td th:text="${p.maCongNo}"></td>
+                <td th:text="${p.maNhaCungCap}"></td>
+                <td th:text="${p.maPhieuNhap}"></td>
+                <td th:text="${p.tongPhaiTra}"></td>
+                <td th:text="${p.daThanhToan}"></td>
+                <td th:text="${p.conPhaiTra}"></td>
+                <td th:text="${p.trangThai}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(danhSachCongNo)}">
+                <td colspan="7">Chưa có công nợ.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

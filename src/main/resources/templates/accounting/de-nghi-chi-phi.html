@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Đề nghị chi phí</title>
+    <link rel="stylesheet" th:href="@{/css/accounting.css}">
+</head>
+<body>
+<div class="container">
+    <h1>Quản lý đề nghị chi phí</h1>
+
+    <nav>
+        <a th:href="@{/accounting/phieu-thu}">Phiếu thu</a>
+        <a th:href="@{/accounting/phieu-chi}">Phiếu chi</a>
+        <a th:href="@{/accounting/de-nghi-chi-phi}">Đề nghị chi phí</a>
+        <a th:href="@{/accounting/cong-no-ncc}">Công nợ</a>
+        <a th:href="@{/accounting/thanh-toan-ncc}">Thanh toán NCC</a>
+        <a th:href="@{/accounting/ke-hoach-doanh-thu}">Kế hoạch doanh thu</a>
+    </nav>
+
+    <div class="card">
+        <p class="success" th:if="${thongBao}" th:text="${thongBao}"></p>
+
+        <a class="btn" th:href="@{/accounting/de-nghi-chi-phi/them}">+ Thêm đề nghị</a>
+
+        <table>
+            <thead>
+            <tr>
+                <th>Mã</th>
+                <th>Số đề nghị</th>
+                <th>Cửa hàng</th>
+                <th>Người đề nghị</th>
+                <th>Số tiền đề xuất</th>
+                <th>Trạng thái</th>
+                <th>Ngày tạo</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${danhSachDeNghiChiPhi}">
+                <td th:text="${p.maDeNghiChi}"></td>
+                <td th:text="${p.soDeNghi}"></td>
+                <td th:text="${p.maCuaHang}"></td>
+                <td th:text="${p.maNguoiDeNghi}"></td>
+                <td th:text="${p.soTienDeXuat}"></td>
+                <td th:text="${p.trangThai}"></td>
+                <td th:text="${p.taoLuc}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(danhSachDeNghiChiPhi)}">
+                <td colspan="7">Chưa có đề nghị chi phí.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>
