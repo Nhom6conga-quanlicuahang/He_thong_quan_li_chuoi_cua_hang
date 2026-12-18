@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside class="fc-sidebar sidebar-wrapper" th:fragment="sidebar" aria-label="Điều hướng hệ thống">
+    <div class="sidebar-header">
+        <a class="sidebar-brand" th:href="@{/}">
+            <span class="sidebar-brand-icon">FC</span>
+            <span>
+                FoodChain
+                <span class="sidebar-brand-sub">Nhóm 6 con gà</span>
+            </span>
+        </a>
+
+        <div class="d-flex align-items-center gap-2">
+            <div class="theme-toggle" title="Chuyển chế độ Sáng / Tối">
+                <i class="bi bi-sun fs-6"></i>
+                <div class="form-check form-switch mb-0">
+                    <input class="form-check-input" type="checkbox" id="toggle-dark" aria-label="Chế độ tối">
+                </div>
+                <i class="bi bi-moon-stars fs-6"></i>
+            </div>
+            <button class="sidebar-toggler-close" type="button" aria-label="Đóng menu">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="sidebar-menu">
+        <ul class="menu">
+            <li class="sidebar-title">Tổng quan</li>
+            <li class="sidebar-item" th:classappend="${activeMenu == 'home'} ? ' active'">
+                <a class="sidebar-link" th:href="@{/}">
+                    <i class="bi bi-grid-fill"></i>
+                    <span>Trang chủ</span>
+                </a>
+            </li>
+
+            <li class="sidebar-title">Quản trị hệ thống</li>
+            <li class="sidebar-item" th:classappend="${activeMenu == 'admin'} ? ' active'">
+                <a class="sidebar-link" th:href="@{/admin}">
+                    <i class="bi bi-speedometer2"></i>
+                    <span>Bảng điều khiển Admin</span>
+                </a>
+            </li>
+            <li class="sidebar-item" th:classappend="${activeMenu == 'accounts'} ? ' active'">
+                <a class="sidebar-link" th:href="@{/admin/accounts}">
+                    <i class="bi bi-people-fill"></i>
+                    <span>Tài khoản</span>
+                </a>
+            </li>
+            <li class="sidebar-item" th:classappend="${activeMenu == 'roles'} ? ' active'">
+                <a class="sidebar-link" th:href="@{/admin/roles}">
+                    <i class="bi bi-shield-lock-fill"></i>
+                    <span>Vai trò &amp; quyền</span>
+                </a>
+            </li>
+            <li class="sidebar-item has-sub">
+                <a class="sidebar-link" href="#">
+                    <i class="bi bi-shop"></i>
+                    <span>Chuỗi &amp; cửa hàng</span>
+                </a>
+                <ul class="submenu">
+                    <li class="submenu-item"><a th:href="@{/admin/chain}">Thông tin chuỗi</a></li>
+                    <li class="submenu-item"><a th:href="@{/admin/areas}">Khu vực</a></li>
+                    <li class="submenu-item"><a th:href="@{/admin/stores}">Danh sách cửa hàng</a></li>
+                </ul>
+            </li>
+            <li class="sidebar-item has-sub">
+                <a class="sidebar-link" href="#">
+                    <i class="bi bi-tags-fill"></i>
+                    <span>Danh mục &amp; hệ thống</span>
+                </a>
+                <ul class="submenu">
+                    <li class="submenu-item"><a th:href="@{/admin/categories}">Danh mục sản phẩm</a></li>
+                    <li class="submenu-item"><a th:href="@{/admin/units}">Đơn vị tính</a></li>
+                    <li class="submenu-item"><a th:href="@{/admin/activity-logs}">Nhật ký hoạt động</a></li>
+                    <li class="submenu-item"><a th:href="@{/admin/backups}">Sao lưu dữ liệu</a></li>
+                </ul>
+            </li>
+
+            <li class="sidebar-title">Phân hệ nghiệp vụ</li>
+            <li class="sidebar-item has-sub">
+                <a class="sidebar-link" href="#">
+                    <i class="bi bi-bar-chart-line-fill"></i>
+                    <span>Giám đốc &amp; Chuỗi</span>
+                </a>
+                <ul class="submenu">
+                    <li class="submenu-item"><a th:href="@{/director/reports/revenue}">Báo cáo doanh thu</a></li>
+                    <li class="submenu-item"><a th:href="@{/director/reports/profit}">Báo cáo lợi nhuận</a></li>
+                    <li class="submenu-item"><a th:href="@{/director/approvals}">Phê duyệt đề xuất</a></li>
+                    <li class="submenu-item"><a th:href="@{/chain/revenue}">Vận hành chuỗi</a></li>
+                    <li class="submenu-item"><a th:href="@{/chain/promotions}">Khuyến mãi chuỗi</a></li>
+                </ul>
+            </li>
+            <li class="sidebar-item has-sub">
+                <a class="sidebar-link" href="#">
+                    <i class="bi bi-box-seam-fill"></i>
+                    <span>Kho &amp; Nhân viên kho</span>
+                </a>
+                <ul class="submenu">
+                    <li class="submenu-item"><a th:href="@{/warehouse}">Tổng quan kho</a></li>
+                    <li class="submenu-item"><a th:href="@{/warehouse/ton-kho}">Tồn kho</a></li>
+                    <li class="submenu-item"><a th:href="@{/warehouse-staff}">Tác vụ NV kho</a></li>
+                </ul>
+            </li>
+            <li class="sidebar-item has-sub">
+                <a class="sidebar-link" href="#">
+                    <i class="bi bi-building-check"></i>
+                    <span>Cửa hàng &amp; Bán hàng</span>
+                </a>
+                <ul class="submenu">
+                    <li class="submenu-item"><a th:href="@{/store/revenue}">Quản lý cửa hàng</a></li>
+                    <li class="submenu-item"><a th:href="@{/cashier}">Thu ngân (POS)</a></li>
+                    <li class="submenu-item"><a th:href="@{/customer}">Khách hàng</a></li>
+                </ul>
+            </li>
+            <li class="sidebar-item has-sub">
+                <a class="sidebar-link" href="#">
+                    <i class="bi bi-cash-coin"></i>
+                    <span>Kế toán tài chính</span>
+                </a>
+                <ul class="submenu">
+                    <li class="submenu-item"><a th:href="@{/accounting/phieu-thu}">Phiếu thu</a></li>
+                    <li class="submenu-item"><a th:href="@{/accounting/phieu-chi}">Phiếu chi</a></li>
+                    <li class="submenu-item"><a th:href="@{/accounting/cong-no-ncc}">Công nợ NCC</a></li>
+                    <li class="submenu-item"><a th:href="@{/accounting/ke-hoach-doanh-thu}">Kế hoạch doanh thu</a></li>
+                </ul>
+            </li>
+        </ul>
+    </div>
+</aside>
+</body>
+</html>

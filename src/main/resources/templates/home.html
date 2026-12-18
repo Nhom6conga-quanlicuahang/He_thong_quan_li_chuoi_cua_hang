@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Trang chủ hệ thống', 'Không gian làm việc chung theo giao diện Mazer Bootstrap 5', 'home', ~{::section})}">
+<section>
+    <!-- 4 Stat Cards kiểu Mazer -->
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="stats-icon purple">
+                        <i class="bi bi-person-badge-fill"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted small fw-semibold">Tài khoản đang đăng nhập</div>
+                        <div class="fs-5 fw-bold" th:text="${username != null ? username : 'Khách'}">user</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="stats-icon blue">
+                        <i class="bi bi-shop-window"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted small fw-semibold">Chuỗi cửa hàng</div>
+                        <div class="fs-5 fw-bold">Danang Fresh</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="stats-icon green">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted small fw-semibold">Phân hệ hỗ trợ</div>
+                        <div class="fs-5 fw-bold">9 vai trò chuẩn</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="stats-icon red">
+                        <i class="bi bi-check2-circle"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted small fw-semibold">Trạng thái phiên</div>
+                        <div class="fs-5 fw-bold">Đã xác thực</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Truy cập nhanh các phân hệ -->
+    <div class="card">
+        <div class="card-header d-flex align-items-center justify-content-between">
+            <span>Lối tắt phân hệ nghiệp vụ</span>
+            <span class="badge text-bg-primary">FoodChain UI</span>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="fc-card h-100">
+                        <h3><i class="bi bi-speedometer2 me-2 text-primary"></i>Quản trị &amp; Giám đốc</h3>
+                        <p class="text-muted small">Quản lý tài khoản, phân quyền, báo cáo doanh thu, lợi nhuận và phê duyệt.</p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a class="btn btn-sm btn-primary" th:href="@{/admin}">Admin</a>
+                            <a class="btn btn-sm btn-outline-primary" th:href="@{/director/reports/revenue}">Giám đốc</a>
+                            <a class="btn btn-sm btn-outline-primary" th:href="@{/chain/revenue}">Quản lý chuỗi</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="fc-card h-100">
+                        <h3><i class="bi bi-box-seam me-2 text-info"></i>Kho &amp; Cửa hàng</h3>
+                        <p class="text-muted small">Giám sát tồn kho, nhập xuất lô hàng, kiểm kê và vận hành cửa hàng.</p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a class="btn btn-sm btn-primary" th:href="@{/warehouse}">Quản lý kho</a>
+                            <a class="btn btn-sm btn-outline-primary" th:href="@{/warehouse-staff}">NV kho</a>
+                            <a class="btn btn-sm btn-outline-primary" th:href="@{/store/revenue}">Cửa hàng</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="fc-card h-100">
+                        <h3><i class="bi bi-cash-coin me-2 text-success"></i>Bán hàng &amp; Kế toán</h3>
+                        <p class="text-muted small">Bán hàng POS, khách hàng thành viên, phiếu thu chi và công nợ NCC.</p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a class="btn btn-sm btn-primary" th:href="@{/cashier}">Thu ngân</a>
+                            <a class="btn btn-sm btn-outline-primary" th:href="@{/customer}">Khách hàng</a>
+                            <a class="btn btn-sm btn-outline-primary" th:href="@{/accounting/phieu-thu}">Kế toán</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</html>
