@@ -98,7 +98,7 @@ public class DirectorReportService {
          */
         public Long countCuaHangHoatDong(Long maKhuVuc) {
         return reportRepository.countCuaHangHoatDong(maKhuVuc);
-        }   
+        }
         /**
          * Đếm số lô hàng còn tồn kho và sắp hết hạn
          * trong vòng 15 ngày tới.

@@ -248,7 +248,7 @@ public interface DirectorReportRepository
 
         ORDER BY lh.han_su_dung ASC
         """, nativeQuery = true)
-        
+
     List<ExpiryLotDetailProjection> getLoHangSapHetHan(
         @Param("maKhuVuc") Long maKhuVuc
     );

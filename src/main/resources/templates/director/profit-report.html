@@ -867,25 +867,25 @@
 
         if (tuNgay === ngayHomNay && denNgay === ngayHomNay) {
             chonNut("today");
-        } 
+        }
         else if (
             tuNgay === dinhDangNgay(ngay7Ngay) &&
             denNgay === ngayHomNay
         ) {
             chonNut("7days");
-        } 
+        }
         else if (
             tuNgay === dinhDangNgay(ngayDauThang) &&
             denNgay === ngayHomNay
         ) {
             chonNut("month");
-        } 
+        }
         else if (
             tuNgay === dinhDangNgay(ngayDauThangTruoc) &&
             denNgay === dinhDangNgay(ngayCuoiThangTruoc)
         ) {
             chonNut("lastmonth");
-        } 
+        }
         else {
             // Chọn ngày thủ công: không tô màu nút lọc nhanh
             chonNut("");

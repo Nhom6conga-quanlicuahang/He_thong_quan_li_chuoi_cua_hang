@@ -9,7 +9,7 @@
  * trường hợp đầu vào không hợp lệ.
  *
  * Chạy test Director:' mvn test -Dtest=DirectorServiceTest '
- * 
+ *
  * Các nhóm chức năng được kiểm thử:
  *
  * 1. Duyệt đề xuất:
