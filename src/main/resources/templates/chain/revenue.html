@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Theo dõi doanh thu | FoodChain</title>
+
+    <link rel="stylesheet" th:href="@{/css/foodchain.css}">
+    <link rel="stylesheet" th:href="@{/css/shared.css}">
+    <link rel="stylesheet" th:href="@{/css/chain.css}">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+            background: var(--bg-body, #f3f5f9);
+            color: #151c28;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Bảng màu dùng riêng cho trang này */
+        .dashboard {
+            --r-card: #ffffff;
+            --r-line: #e3e7ee;
+            --r-line-soft: #eef1f5;
+            --r-text: #151c28;
+            --r-muted: #5b6575;
+            --r-faint: #8a94a3;
+            --r-primary: #155a91;
+            --r-primary-dark: #104a77;
+            --r-radius: 10px;
+
+            max-width: 1450px;
+            margin: auto;
+            color: var(--r-text);
+        }
+
+        /* TIÊU ĐỀ */
+        .dashboard .page-intro {
+            margin-bottom: 20px;
+        }
+
+        .dashboard .page-intro h2 {
+            margin: 0 0 4px;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            color: var(--r-text);
+        }
+
+        .dashboard .page-intro p {
+            margin: 0;
+            color: var(--r-muted);
+            font-size: 14px;
+        }
+
+        /* BỘ LỌC */
+        .dashboard .toolbar-section {
+            margin-bottom: 18px;
+        }
+
+        .dashboard .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .dashboard .toolbar button,
+        .dashboard .toolbar input {
+            height: 40px;
+            padding: 0 16px;
+            border: 1px solid var(--r-line);
+            border-radius: 8px;
+            background: var(--r-card);
+            color: var(--r-text);
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .dashboard .toolbar button {
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .dashboard .toolbar button:hover {
+            background: #f3f5f9;
+            border-color: #cfd6e0;
+        }
+
+        .dashboard .toolbar button:active {
+            background: #e3e7ee;
+        }
+
+        .dashboard .toolbar button.active,
+        .dashboard .toolbar .apply-filter-btn {
+            background: var(--r-primary);
+            color: white;
+            border-color: var(--r-primary);
+        }
+
+        .dashboard .toolbar .apply-filter-btn {
+            font-weight: 600;
+        }
+
+        .dashboard .toolbar button.active:hover,
+        .dashboard .toolbar .apply-filter-btn:hover {
+            background: var(--r-primary-dark);
+            border-color: var(--r-primary-dark);
+        }
+
+        .dashboard .toolbar form {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .dashboard .toolbar input[type="date"] {
+            min-width: 150px;
+            padding: 0 12px;
+        }
+
+        .dashboard .toolbar button:focus-visible,
+        .dashboard .toolbar input:focus-visible {
+            outline: 2px solid var(--r-primary);
+            outline-offset: 2px;
+        }
+
+        /* THẺ THỐNG KÊ */
+        .dashboard .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .dashboard .card {
+            background: var(--r-card);
+            border: 1px solid var(--r-line);
+            border-radius: var(--r-radius);
+            box-shadow: none;
+            padding: 18px 20px;
+            min-width: 0;
+        }
+
+        .dashboard .card-label {
+            font-size: 14px;
+            color: var(--r-muted);
+            margin-bottom: 8px;
+        }
+
+        .dashboard .card-value {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            color: var(--r-text);
+            margin-bottom: 8px;
+            overflow-wrap: anywhere;
+        }
+
+        .dashboard .card-note {
+            font-size: 13px;
+            color: var(--r-muted);
+        }
+
+        /* BẢNG DOANH THU */
+        .dashboard .ranking {
+            background: var(--r-card);
+            border: 1px solid var(--r-line);
+            border-radius: var(--r-radius);
+            padding: 20px 22px;
+            overflow-x: auto;
+        }
+
+        .dashboard .ranking h2 {
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0 0 14px;
+            color: var(--r-text);
+        }
+
+        .dashboard table {
+            width: 100%;
+            min-width: 650px;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .dashboard th,
+        .dashboard td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--r-line-soft);
+        }
+
+        .dashboard th {
+            color: var(--r-muted);
+            font-weight: 600;
+            background: transparent;
+            border-bottom: 1px solid var(--r-line);
+        }
+
+        .dashboard td {
+            color: var(--r-text);
+        }
+
+        .dashboard tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .dashboard tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .dashboard .store-name {
+            font-weight: 600;
+            color: var(--r-text);
+        }
+
+        .dashboard .money {
+            font-weight: 600;
+            color: var(--r-text);
+            white-space: nowrap;
+        }
+
+        .dashboard .empty {
+            text-align: center;
+            color: var(--r-faint);
+            padding: 28px;
+        }
+
+        .dashboard .error {
+            background: #fff6ee;
+            border: 1px solid #f2cfb4;
+            color: #8a3a0e;
+            border-radius: var(--r-radius);
+            padding: 14px 18px;
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+
+        .dashboard .footer-note {
+            margin-top: 14px;
+            color: var(--r-muted);
+            font-size: 12px;
+        }
+
+        @media (max-width: 900px) {
+            .dashboard .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .dashboard .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard .card-value {
+                font-size: 24px;
+            }
+
+            .dashboard .toolbar,
+            .dashboard .toolbar form {
+                width: 100%;
+                justify-content: flex-start;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside th:replace="~{chain/layout/chain-layout :: chainSidebar}">
+    </aside>
+
+    <div class="main-wrapper">
+
+        <!-- HEADER -->
+        <header th:replace="~{chain/layout/chain-layout :: chainHeader}">
+        </header>
+
+        <!-- NỘI DUNG -->
+        <main class="content-body">
+
+            <div class="dashboard">
+
+                <!-- BỘ LỌC -->
+                <section class="toolbar-section">
+
+                    <div class="toolbar">
+
+                        <button type="button" data-range="today">
+                            Hôm nay
+                        </button>
+
+                        <button type="button" data-range="7days">
+                            7 ngày
+                        </button>
+
+                        <button type="button" data-range="month">
+                            Tháng này
+                        </button>
+
+                        <button type="button" data-range="previousMonth">
+                            Tháng trước
+                        </button>
+
+                        <form method="get"
+                              th:action="@{/chain/revenue}"
+                              id="filterForm">
+
+                            <input type="date"
+                                   name="tuNgay"
+                                   id="tuNgay"
+                                   th:value="${tuNgay}"
+                                   aria-label="Từ ngày"
+                                   required>
+
+                            <input type="date"
+                                   name="denNgay"
+                                   id="denNgay"
+                                   th:value="${denNgay}"
+                                   aria-label="Đến ngày"
+                                   required>
+
+                            <button type="submit"
+                                    class="apply-filter-btn">
+                                Áp dụng
+                            </button>
+
+                        </form>
+
+                    </div>
+                </section>
+
+                <!-- THÔNG BÁO LỖI -->
+                <div class="error"
+                     th:if="${errorMessage != null}"
+                     th:text="${errorMessage}">
+                </div>
+
+                <!-- THẺ THỐNG KÊ -->
+                <section class="stats">
+
+                    <div class="card">
+                        <div class="card-label">Tổng doanh thu</div>
+
+                        <div class="card-value">
+                            <span th:text="${#numbers.formatDecimal(
+                                tongDoanhThu, 0, 'COMMA', 0, 'POINT'
+                            )}">0</span> đ
+                        </div>
+
+                        <div class="card-note">
+                            Tổng doanh thu trong khoảng thời gian đã chọn
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-label">Tổng số hóa đơn</div>
+
+                        <div class="card-value"
+                             th:text="${tongHoaDon}">
+                            0
+                        </div>
+
+                        <div class="card-note">
+                            Số hóa đơn được ghi nhận
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-label">Trung bình mỗi hóa đơn</div>
+
+                        <div class="card-value">
+                            <span th:text="${#numbers.formatDecimal(
+                                trungBinhHoaDon, 0, 'COMMA', 0, 'POINT'
+                            )}">0</span> đ
+                        </div>
+
+                        <div class="card-note">
+                            Doanh thu trung bình trên mỗi hóa đơn
+                        </div>
+                    </div>
+
+                </section>
+
+                <!-- BẢNG DOANH THU -->
+                <section class="ranking">
+
+                    <h2>Chi tiết doanh thu theo khu vực và cửa hàng</h2>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>STT</th>
+                                <th>Khu vực</th>
+                                <th>Cửa hàng</th>
+                                <th>Doanh thu</th>
+                                <th>Số hóa đơn</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr th:each="item, iter : ${revenueList}">
+
+                                <td th:text="${iter.count}">1</td>
+
+                                <td th:text="${item.tenKhuVuc}">
+                                    Khu vực
+                                </td>
+
+                                <td class="store-name"
+                                    th:text="${item.tenCuaHang}">
+                                    Cửa hàng
+                                </td>
+
+                                <td class="money">
+                                    <span th:text="${#numbers.formatDecimal(
+                                        item.tongDoanhThu,
+                                        0, 'COMMA', 0, 'POINT'
+                                    )}">0</span> đ
+                                </td>
+
+                                <td th:text="${item.soHoaDon}">
+                                    0
+                                </td>
+
+                            </tr>
+
+                            <tr th:if="${#lists.isEmpty(revenueList)}">
+                                <td colspan="5" class="empty">
+                                    Không có dữ liệu doanh thu
+                                    trong khoảng thời gian này.
+                                </td>
+                            </tr>
+
+                        </tbody>
+                    </table>
+
+                </section>
+
+                <p class="footer-note">
+                    Dữ liệu được tổng hợp từ hoạt động kinh doanh
+                    của các cửa hàng trong phạm vi tài khoản được cấp quyền.
+                </p>
+
+            </div>
+
+        </main>
+        <footer th:replace="~{layout/footer :: footer}"></footer>
+    </div>
+</div>
+
+<script>
+    const form = document.getElementById("filterForm");
+    const fromDate = document.getElementById("tuNgay");
+    const toDate = document.getElementById("denNgay");
+
+    function formatDate(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+
+        return `${year}-${month}-${day}`;
+    }
+
+    function syncDateLimits() {
+        if (fromDate.value) {
+            toDate.min = fromDate.value;
+        } else {
+            toDate.removeAttribute("min");
+        }
+
+        if (toDate.value) {
+            fromDate.max = toDate.value;
+        } else {
+            fromDate.removeAttribute("max");
+        }
+    }
+
+    function submitFilter() {
+        syncDateLimits();
+
+        if (!fromDate.value || !toDate.value) {
+            alert("Vui lòng chọn đầy đủ ngày bắt đầu và ngày kết thúc.");
+            return;
+        }
+
+        if (fromDate.value > toDate.value) {
+            alert("Ngày bắt đầu không được lớn hơn ngày kết thúc.");
+            return;
+        }
+
+        form.requestSubmit();
+    }
+
+    fromDate.addEventListener("change", syncDateLimits);
+    toDate.addEventListener("change", syncDateLimits);
+
+    syncDateLimits();
+
+    document.querySelectorAll("[data-range]").forEach(button => {
+
+        button.addEventListener("click", function () {
+
+            const today = new Date();
+            const range = this.dataset.range;
+
+            let start;
+            let end = new Date(
+                today.getFullYear(),
+                today.getMonth(),
+                today.getDate()
+            );
+
+            if (range === "today") {
+
+                start = new Date(end);
+
+            } else if (range === "7days") {
+
+                start = new Date(end);
+                start.setDate(start.getDate() - 6);
+
+            } else if (range === "month") {
+
+                start = new Date(
+                    today.getFullYear(),
+                    today.getMonth(),
+                    1
+                );
+
+            } else if (range === "previousMonth") {
+
+                start = new Date(
+                    today.getFullYear(),
+                    today.getMonth() - 1,
+                    1
+                );
+
+                end = new Date(
+                    today.getFullYear(),
+                    today.getMonth(),
+                    0
+                );
+            }
+
+            fromDate.value = formatDate(start);
+            toDate.value = formatDate(end);
+
+            submitFilter();
+        });
+    });
+
+    form.addEventListener("submit", function (event) {
+
+        if (
+            !fromDate.value ||
+            !toDate.value ||
+            fromDate.value > toDate.value
+        ) {
+            event.preventDefault();
+            alert("Vui lòng kiểm tra lại khoảng thời gian lọc.");
+        }
+
+    });
+
+    // Tô màu nút lọc nhanh đang được chọn
+    const rangeButtons = document.querySelectorAll("[data-range]");
+
+    function markActiveRange(range) {
+        rangeButtons.forEach(button => {
+            button.classList.toggle("active", button.dataset.range === range);
+        });
+    }
+
+    function detectRange() {
+        if (!fromDate.value || !toDate.value) {
+            return "";
+        }
+
+        const now = new Date();
+        const todayText = formatDate(now);
+
+        const last7 = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
+        const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+        const prevStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        const prevEnd = new Date(now.getFullYear(), now.getMonth(), 0);
+
+        if (fromDate.value === todayText && toDate.value === todayText) {
+            return "today";
+        }
+
+        if (fromDate.value === formatDate(last7) && toDate.value === todayText) {
+            return "7days";
+        }
+
+        if (fromDate.value === formatDate(monthStart) && toDate.value === todayText) {
+            return "month";
+        }
+
+        if (fromDate.value === formatDate(prevStart) && toDate.value === formatDate(prevEnd)) {
+            return "previousMonth";
+        }
+
+        return "";
+    }
+
+    rangeButtons.forEach(button => {
+        button.addEventListener("click", function () {
+            markActiveRange(this.dataset.range);
+        });
+    });
+
+    markActiveRange(detectRange());
+</script>
+
+</body>
+</html>

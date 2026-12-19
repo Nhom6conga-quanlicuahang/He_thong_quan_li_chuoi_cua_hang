@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý giá bán | FoodChain</title>
+
+    <link rel="stylesheet" th:href="@{/css/shared.css}">
+    <link rel="stylesheet" th:href="@{/css/chain.css}">
+    <link rel="stylesheet" th:href="@{/css/foodchain.css}">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        .chain-content {
+            --g-card: #fff;
+            --g-line: #e3e7ee;
+            --g-line-soft: #eef1f5;
+            --g-text: #151c28;
+            --g-muted: #5b6575;
+            --g-faint: #8a94a3;
+            --g-primary: #155a91;
+            --g-primary-dark: #104a77;
+            --g-good: #16703f;
+            --g-bad: #b0400f;
+            --g-radius: 10px;
+
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            color: var(--g-text);
+            font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .chain-content .panel {
+            background: var(--g-card);
+            border: 1px solid var(--g-line);
+            border-radius: var(--g-radius);
+            padding: 20px 22px;
+        }
+
+        .chain-content .panel h2 {
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .chain-content .panel-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .chain-content .hint {
+            font-size: 13px;
+            color: var(--g-muted);
+            margin: 0 0 16px;
+        }
+
+        .chain-content .message-panel {
+            display: contents;
+        }
+
+        .chain-content .error,
+        .chain-content .success {
+            padding: 14px 18px;
+            border-radius: var(--g-radius);
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .chain-content .error {
+            background: #fbe6da;
+            border: 1px solid #f2cfb4;
+            color: #8a3a0e;
+        }
+
+        .chain-content .success {
+            background: #dcf0e4;
+            border: 1px solid #b9dfc9;
+            color: #16703f;
+        }
+
+        /* FORM */
+        .chain-content .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .chain-content .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .chain-content .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        .chain-content .form-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--g-muted);
+        }
+
+        .chain-content .form-group input,
+        .chain-content .form-group select,
+        .chain-content .form-group textarea,
+        .chain-content .toolbar input,
+        .chain-content .toolbar select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--g-line);
+            border-radius: 8px;
+            background: var(--g-card);
+            color: var(--g-text);
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .chain-content .form-group input,
+        .chain-content .form-group select,
+        .chain-content .toolbar input,
+        .chain-content .toolbar select {
+            height: 40px;
+        }
+
+        .chain-content .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .chain-content input:focus,
+        .chain-content select:focus,
+        .chain-content textarea:focus {
+            border-color: var(--g-primary);
+        }
+
+        /* BUTTON */
+        .chain-content .btn {
+            border: 1px solid transparent;
+            border-radius: 8px;
+            padding: 9px 16px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            color: white;
+            transition: background .15s ease;
+        }
+
+        .chain-content .btn-primary {
+            height: 40px;
+            padding: 0 20px;
+            font-size: 14px;
+            background: var(--g-primary);
+            border-color: var(--g-primary);
+        }
+
+        .chain-content .btn-primary:hover {
+            background: var(--g-primary-dark);
+        }
+
+        .chain-content .btn-cancel {
+            height: 40px;
+            padding: 0 18px;
+            background: white;
+            border-color: var(--g-line);
+            color: var(--g-text);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .chain-content .btn-cancel:hover {
+            background: #f3f5f9;
+        }
+
+        /* TOOLBAR */
+        .chain-content .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chain-content .toolbar input[type="text"] {
+            min-width: 220px;
+        }
+
+        .chain-content .toolbar input[type="date"] {
+            min-width: 150px;
+        }
+
+        .chain-content .toolbar select {
+            min-width: 170px;
+        }
+
+        .chain-content .toolbar-break {
+            flex-basis: 100%;
+            height: 0;
+        }
+
+        .chain-content a.btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+        }
+
+        /* TABLE */
+        .chain-content .table-wrap {
+            overflow-x: auto;
+        }
+
+        .chain-content table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        .chain-content th {
+            color: var(--g-muted);
+            font-size: 13px;
+            font-weight: 600;
+            text-align: left;
+            white-space: nowrap;
+            padding: 13px 10px;
+            border-bottom: 1px solid var(--g-line);
+        }
+
+        .chain-content td {
+            font-size: 13px;
+            padding: 14px 10px;
+            border-bottom: 1px solid var(--g-line-soft);
+            vertical-align: top;
+            overflow-wrap: anywhere;
+        }
+
+        .chain-content tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .chain-content tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .chain-content .empty {
+            text-align: center;
+            padding: 32px;
+            color: var(--g-faint);
+        }
+
+        .chain-content .status {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: #dbe8f5;
+            color: #104a77;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .chain-content .status-CHO_DUYET {
+            background: #fdf0d5;
+            color: #8a5a00;
+        }
+
+        .chain-content .status-DA_DUYET {
+            background: #dcf0e4;
+            color: #16703f;
+        }
+
+        .chain-content .status-TU_CHOI {
+            background: #fbe6da;
+            color: #8a3a0e;
+        }
+
+        .chain-content .num {
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .chain-content .cell-sub {
+            margin-top: 3px;
+            font-size: 12px;
+            color: var(--g-muted);
+        }
+
+        /* STATISTICS */
+        .chain-content .statistics {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .chain-content .statistics .panel {
+            padding: 18px;
+        }
+
+        .chain-content .statistics h2 {
+            font-size: 24px;
+            margin-top: 8px;
+        }
+
+        /* MODAL */
+        .chain-content .modal {
+            position: fixed;
+            inset: 0;
+            margin: auto;
+            height: fit-content;
+            width: min(640px, calc(100vw - 32px));
+            max-height: calc(100vh - 32px);
+            padding: 0;
+            border: 1px solid var(--g-line);
+            border-radius: 12px;
+            background: white;
+            color: var(--g-text);
+            box-shadow: 0 12px 40px rgba(21, 28, 40, .18);
+            overflow: auto;
+        }
+
+        .chain-content .modal::backdrop {
+            background: rgba(21, 28, 40, .5);
+        }
+
+        .chain-content .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 18px 22px;
+            border-bottom: 1px solid var(--g-line);
+        }
+
+        .chain-content .modal-header h2 {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .chain-content .modal-close {
+            border: none;
+            background: transparent;
+            color: var(--g-muted);
+            font-size: 26px;
+            cursor: pointer;
+        }
+
+        .chain-content .modal-body {
+            padding: 20px 22px 22px;
+        }
+
+        .chain-content .modal-actions {
+            flex-direction: row;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 4px;
+        }
+
+        .chain-content table.info-table {
+            min-width: 0;
+            border: 1px solid var(--g-line);
+        }
+
+        .chain-content .info-table th,
+        .chain-content .info-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--g-line-soft);
+            font-size: 14px;
+            text-align: left;
+            white-space: normal;
+        }
+
+        .chain-content .info-table th {
+            width: 32%;
+            background: #f8fafc;
+            color: var(--g-muted);
+        }
+
+        .chain-content .info-table td {
+            font-weight: 500;
+        }
+
+        .chain-content #dReason {
+            white-space: pre-wrap;
+        }
+
+        .chain-content .detail-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 22px;
+            padding-top: 16px;
+            border-top: 1px solid var(--g-line);
+        }
+
+        @media (max-width: 900px) {
+            .chain-content .statistics {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 700px) {
+            .chain-content .panel {
+                padding: 16px;
+            }
+
+            .chain-content .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .chain-content .form-group.full {
+                grid-column: auto;
+            }
+
+            .chain-content .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .chain-content .toolbar input,
+            .chain-content .toolbar select {
+                width: 100%;
+                min-width: 0;
+            }
+
+            .chain-content .statistics {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .chain-content .modal-actions {
+                flex-direction: column-reverse;
+            }
+
+            .chain-content .modal-actions .btn {
+                width: 100%;
+            }
+        }
+        /* SẮP XẾP BỐ CỤC */
+        .chain-content .statistics .panel { padding: 16px 20px; }
+        .chain-content .statistics .hint { margin: 0; }
+        .chain-content .statistics h2 { margin-top: 6px; font-variant-numeric: tabular-nums; }
+
+        .chain-content .hint { max-width: 720px; line-height: 1.5; }
+
+        .chain-content .product-search { width: min(320px, 100%); height: 40px; padding: 0 12px; border: 1px solid var(--g-line); border-radius: 8px; font: inherit; font-size: 14px; }
+        .chain-content .product-list { max-height: 360px; overflow: auto; border: 1px solid var(--g-line); border-radius: 8px; }
+        .chain-content .product-list th { position: sticky; top: 0; z-index: 1; background: #f8fafc; }
+        .chain-content .product-list th,
+        .chain-content .product-list td { padding: 10px 16px; vertical-align: middle; }
+        .chain-content .product-list th:nth-child(3),
+        .chain-content .product-list td:nth-child(3),
+        .chain-content .product-list th:last-child,
+        .chain-content .product-list td:last-child { text-align: right; }
+        .chain-content .btn.adjust-product-btn { height: 34px; padding: 0 14px; font-size: 13px; color: var(--g-primary); font-weight: 600; white-space: nowrap; }
+
+        .chain-content #lichSu { scroll-margin-top: 18px; }
+        .chain-content #lichSu .toolbar { margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--g-line-soft); }
+        .chain-content .price-detail-btn { white-space: nowrap; }
+
+        @media (max-width: 700px) {
+            .chain-content .panel-heading { flex-direction: column; align-items: stretch; }
+            .chain-content .product-search { width: 100%; }
+            .chain-content .toolbar-break { display: none; }
+        }
+        /* Đề xuất giá */
+        .chain-content .proposal-actions { display: flex; gap: 6px; }
+        .chain-content .proposal-actions form { margin: 0; }
+        .chain-content .proposal-actions .btn { height: 34px; padding: 0 14px; font-size: 13px; white-space: nowrap; }
+    
+        /* Bộ lọc lịch sử nằm trên một hàng */
+        .chain-content #lichSu .toolbar-break { display: none; }
+        @media (min-width: 1000px) {
+            .chain-content #lichSu .toolbar { flex-wrap: nowrap; gap: 8px; }
+            .chain-content #lichSu .toolbar input,
+            .chain-content #lichSu .toolbar select { flex: 1 1 0; width: 0; min-width: 0; padding: 0 8px; font-size: 13px; }
+            .chain-content #lichSu .toolbar input[type="date"] { flex: 0 0 132px; width: 132px; min-width: 132px; }
+            .chain-content #lichSu .toolbar .btn { flex: 0 0 auto; padding: 0 12px; font-size: 13px; white-space: nowrap; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="app-container">
+
+    <aside th:replace="~{chain/layout/chain-layout :: chainSidebar}"></aside>
+
+    <div class="main-wrapper">
+
+        <header th:replace="~{chain/layout/chain-layout :: chainHeader}"></header>
+
+        <main class="content-body">
+            <div class="chain-content">
+
+                <!-- THÔNG BÁO -->
+                <div class="message-panel">
+
+                    <div class="error"
+                         th:if="${errorMessage != null}"
+                         th:text="${errorMessage}">
+                    </div>
+
+                    <div class="success"
+                         th:if="${successMessage != null}"
+                         th:text="${successMessage}">
+                    </div>
+
+                </div>
+
+                <!-- THỐNG KÊ ĐIỀU CHỈNH GIÁ -->
+                <section class="statistics">
+
+                    <div class="panel">
+                        <div class="hint">Tổng lần điều chỉnh</div>
+                        <h2 th:text="${tongDieuChinh}">0</h2>
+                    </div>
+
+                    <div class="panel">
+                        <div class="hint">Đã áp dụng</div>
+                        <h2 th:text="${daApDung}">0</h2>
+                    </div>
+
+                    <div class="panel">
+                        <div class="hint">Sắp có hiệu lực</div>
+                        <h2 th:text="${sapHieuLuc}">0</h2>
+                    </div>
+
+                    <div class="panel">
+                        <div class="hint">Chờ áp dụng</div>
+                        <h2 th:text="${choApDung}">0</h2>
+                    </div>
+
+                </section>
+
+                <!-- ĐỀ XUẤT GIÁ TỪ QUẢN LÝ CỬA HÀNG -->
+                <section class="panel" id="deXuatGia">
+
+                    <div class="panel-heading">
+                        <h2>Đề xuất giá từ Quản lý cửa hàng</h2>
+                    </div>
+
+                    <p class="hint">
+                        Xem xét các đề xuất thay đổi giá bán do Quản lý cửa hàng gửi lên.
+                        Quản lý chuỗi có quyền phê duyệt hoặc từ chối đề xuất.
+                    </p>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Sản phẩm</th>
+                                <th>Giá hiện tại</th>
+                                <th>Giá đề xuất</th>
+                                <th>Cửa hàng</th>
+                                <th>Người đề xuất</th>
+                                <th>Thời điểm hiệu lực</th>
+                                <th>Lý do</th>
+                                <th>Thao tác</th>
+                            </tr>
+                            </thead>
+
+                            <tbody>
+                            <tr th:each="item : ${pendingPriceList}">
+                                <td>
+                                    <div th:text="${item.tenSanPham}"></div>
+                                    <div class="cell-sub" th:text="${item.maSanPhamCode}"></div>
+                                </td>
+                                <td class="num" th:text="${#numbers.formatDecimal(item.giaCu,0,'COMMA',0,'POINT')} + ' đ'"></td>
+                                <td class="num" th:text="${#numbers.formatDecimal(item.giaMoi,0,'COMMA',0,'POINT')} + ' đ'"></td>
+                                <td th:text="${item.tenCuaHang}"></td>
+                                <td th:text="${item.nguoiTao}"></td>
+                                <td th:text="${item.hieuLucTu}"></td>
+                                <td th:text="${item.lyDo}"></td>
+                                <td>
+                                    <div class="proposal-actions">
+                                        <form th:action="@{/chain/prices/{id}/approve(id=${item.maLichSuGia})}" method="post">
+                                            <button type="submit" class="btn btn-primary">Duyệt</button>
+                                        </form>
+                                        <form th:action="@{/chain/prices/{id}/reject(id=${item.maLichSuGia})}" method="post">
+                                            <button type="submit" class="btn btn-cancel">Từ chối</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <tr th:if="${#lists.isEmpty(pendingPriceList)}">
+                                <td colspan="8" class="empty">
+                                    Hiện không có đề xuất giá nào đang chờ duyệt.
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- ĐIỀU CHỈNH GIÁ TRỰC TIẾP -->
+                <section class="panel">
+
+                    <div class="panel-heading">
+                        <h2>Điều chỉnh giá bán toàn chuỗi</h2>
+                        <input type="search" class="product-search" id="productSearch"
+                               placeholder="Tìm mã hoặc tên sản phẩm..." aria-label="Tìm sản phẩm">
+                    </div>
+
+                    <p class="hint">
+                        Quản lý chuỗi có quyền chủ động điều chỉnh giá bán
+                        sản phẩm áp dụng trên toàn bộ hệ thống.
+                        Giá sẽ được cập nhật ngay nếu thời điểm hiệu lực đã đến,
+                        hoặc tự động cập nhật khi đến thời điểm đã chọn.
+                    </p>
+
+                    <div class="table-wrap product-list">
+
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Mã sản phẩm</th>
+                                <th>Tên sản phẩm</th>
+                                <th>Giá hiện tại</th>
+                                <th>Thao tác</th>
+                            </tr>
+                            </thead>
+
+                            <tbody id="productTableBody">
+
+                            <tr th:each="sp : ${priceProductList}"
+                                class="product-row">
+
+                                <td class="product-code"
+                                    th:text="${sp.maSanPhamCode}">
+                                </td>
+
+                                <td class="product-name"
+                                    th:text="${sp.tenSanPham}">
+                                </td>
+
+                                <td>
+                                    <b class="num"
+                                       th:text="${#numbers.formatDecimal(sp.giaHienTai,0,'COMMA',0,'POINT')} + ' đ'">
+                                    </b>
+                                </td>
+
+                                <td>
+                                    <button type="button"
+                                            class="btn btn-cancel adjust-product-btn"
+                                            th:attr="
+                                                data-id=${sp.maSanPham},
+                                                data-code=${sp.maSanPhamCode},
+                                                data-name=${sp.tenSanPham},
+                                                data-price=${sp.giaHienTai}">
+                                        Điều chỉnh giá
+                                    </button>
+                                </td>
+                            </tr>
+
+                            </tbody>
+                        </table>
+
+                        <div class="empty"
+                             th:if="${#lists.isEmpty(priceProductList)}">
+                            Chưa có sản phẩm phù hợp.
+                        </div>
+
+                        <div class="empty"
+                             id="productSearchEmpty"
+                             style="display:none;">
+                            Không tìm thấy sản phẩm phù hợp.
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- MODAL ĐIỀU CHỈNH GIÁ -->
+                <dialog class="modal"
+                        id="createDialog"
+                        aria-labelledby="createTitle">
+
+                    <div class="modal-header">
+
+                        <h2 id="createTitle">Điều chỉnh giá bán</h2>
+
+                        <button type="button"
+                                class="modal-close"
+                                id="closeCreate"
+                                aria-label="Đóng">
+                            &times;
+                        </button>
+
+                    </div>
+
+                    <div class="modal-body">
+
+                        <p class="hint">
+                            Giá bán mới sẽ được áp dụng trên toàn chuỗi.
+                            Nếu chọn thời điểm hiệu lực trong tương lai,
+                            hệ thống sẽ tự động cập nhật khi đến thời điểm đó.
+                        </p>
+
+                        <form th:action="@{/chain/prices/adjust}"
+                              method="post"
+                              id="adjustForm">
+
+                            <div class="form-grid">
+
+                                <div class="form-group full">
+                                    <label for="maSanPham">Sản phẩm</label>
+
+                                    <select id="maSanPham"
+                                            name="maSanPham"
+                                            required>
+
+                                        <option value="">
+                                            -- Chọn sản phẩm --
+                                        </option>
+
+                                        <option th:each="sp : ${priceProductList}"
+                                                th:value="${sp.maSanPham}"
+                                                th:text="${sp.maSanPhamCode + ' - ' + sp.tenSanPham}">
+                                        </option>
+
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="giaMoi">Giá bán mới (VNĐ)</label>
+
+                                    <input type="text"
+                                           id="giaMoi"
+                                           name="giaMoi"
+                                           inputmode="numeric"
+                                           maxlength="15"
+                                           placeholder="Ví dụ: 1.234.567"
+                                           required>
+
+                                    <small style="color:#64748b;font-size:11px;">
+                                        Chỉ nhập số nguyên dương, tối đa 12 chữ số.
+                                    </small>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="hieuLucTu">Thời điểm hiệu lực</label>
+
+                                    <input type="datetime-local"
+                                           id="hieuLucTu"
+                                           name="hieuLucTu"
+                                           required>
+                                </div>
+
+                                <div class="form-group full">
+                                    <label for="lyDo">Lý do điều chỉnh giá</label>
+
+                                    <textarea id="lyDo"
+                                              name="lyDo"
+                                              maxlength="500"
+                                              placeholder="Nhập lý do điều chỉnh giá..."
+                                              required></textarea>
+                                </div>
+
+                                <div class="form-group full modal-actions">
+
+                                    <button type="button"
+                                            class="btn btn-cancel"
+                                            id="cancelCreate">
+                                        Hủy
+                                    </button>
+
+                                    <button type="submit"
+                                            class="btn btn-primary">
+                                        Xác nhận điều chỉnh
+                                    </button>
+
+                                </div>
+
+                            </div>
+                        </form>
+                    </div>
+                </dialog>
+
+                <!-- LỊCH SỬ ĐIỀU CHỈNH GIÁ -->
+                <section class="panel" id="lichSu">
+
+                    <div class="panel-heading">
+                        <h2>Lịch sử điều chỉnh giá bán toàn chuỗi</h2>
+                    </div>
+
+                    <p class="hint">
+                        Theo dõi các lần điều chỉnh giá bán,
+                        người thực hiện, thời điểm hiệu lực và tình trạng áp dụng.
+                    </p>
+
+                                        <!-- BỘ LỌC LỊCH SỬ GIÁ -->
+                    <form th:action="@{/chain/prices#lichSu}"
+                          method="get"
+                          class="toolbar">
+
+                        <input type="text"
+                               name="nguoiTao"
+                               th:value="${nguoiTao}"
+                               placeholder="Người tạo"
+                               aria-label="Người tạo">
+
+                        <input type="text"
+                               name="tuKhoa"
+                               th:value="${tuKhoa}"
+                               placeholder="Mã/tên sản phẩm"
+                               aria-label="Mã hoặc tên sản phẩm">
+
+                        <select name="maDanhMuc" aria-label="Danh mục">
+                            <option value="">Tất cả danh mục</option>
+
+                            <option th:each="dm : ${priceCategoryList}"
+                                    th:value="${dm.maDanhMuc}"
+                                    th:text="${dm.tenDanhMuc}"
+                                    th:selected="${maDanhMuc != null and maDanhMuc == dm.maDanhMuc}">
+                            </option>
+                        </select>
+
+                        <select name="trangThai" aria-label="Trạng thái">
+                            <option value="">Tất cả trạng thái</option>
+
+                            <option value="CHO_DUYET"
+                                    th:selected="${trangThai == 'CHO_DUYET'}">
+                                Chờ duyệt (dữ liệu cũ)
+                            </option>
+
+                            <option value="DA_DUYET"
+                                    th:selected="${trangThai == 'DA_DUYET'}">
+                                Đã ghi nhận
+                            </option>
+
+                            <option value="TU_CHOI"
+                                    th:selected="${trangThai == 'TU_CHOI'}">
+                                Từ chối (dữ liệu cũ)
+                            </option>
+                        </select>
+
+                        <div class="toolbar-break"></div>
+
+                        <input type="date"
+                               name="tuNgay"
+                               th:value="${tuNgay}"
+                               aria-label="Tạo từ ngày">
+
+                        <input type="date"
+                               name="denNgay"
+                               th:value="${denNgay}"
+                               aria-label="Đến ngày">
+
+                        <button class="btn btn-primary" type="submit">
+                            Tìm kiếm / Lọc
+                        </button>
+
+                        <a class="btn btn-cancel" th:href="@{/chain/prices#lichSu}">
+                            Xóa bộ lọc
+                        </a>
+                    </form>
+
+                    <div class="table-wrap">
+
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Sản phẩm</th>
+                                <th>Giá bán</th>
+                                <th>Hiệu lực từ</th>
+                                <th>Lý do</th>
+                                <th>Người thực hiện</th>
+                                <th>Trạng thái</th>
+                                <th>Thao tác</th>
+                            </tr>
+                            </thead>
+
+                            <tbody>
+
+                            <tr th:each="item : ${priceList}">
+
+                                <td>
+                                    <div th:text="${item.tenSanPham}"></div>
+
+                                    <div class="cell-sub"
+                                         th:text="${item.maSanPhamCode}">
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <b class="num"
+                                       th:text="${#numbers.formatDecimal(item.giaMoi,0,'COMMA',0,'POINT')} + ' đ'">
+                                    </b>
+
+                                    <div class="cell-sub">
+                                        Giá cũ:
+                                        <span class="num"
+                                              th:text="${#numbers.formatDecimal(item.giaCu,0,'COMMA',0,'POINT')} + ' đ'">
+                                        </span>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div th:text="${item.hieuLucTu}"></div>
+
+                                    <div class="cell-sub">
+                                        Tạo:
+                                        <span th:text="${item.taoLuc}"></span>
+                                    </div>
+                                </td>
+
+                                <td th:text="${item.lyDo != null ? item.lyDo : '—'}">
+                                </td>
+
+                                <td>
+                                    <div th:text="${item.nguoiTao}"></div>
+
+                                    <div class="cell-sub"
+                                         th:if="${item.nguoiPheDuyet != null}">
+                                        Ghi nhận bởi:
+                                        <span th:text="${item.nguoiPheDuyet}"></span>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="status"
+                                          th:classappend="' status-' + ${item.trangThai}"
+                                          th:text="${item.trangThai == 'CHO_DUYET'
+                                              ? 'Chờ duyệt (dữ liệu cũ)'
+                                              : item.trangThai == 'DA_DUYET'
+                                                  ? 'Đã ghi nhận'
+                                                  : item.trangThai == 'TU_CHOI'
+                                                      ? 'Từ chối (dữ liệu cũ)'
+                                                      : item.trangThai}">
+                                    </span>
+
+                                    <div class="cell-sub"
+                                         th:text="${item.tinhTrangHieuLuc == 'SAP_HIEU_LUC'
+                                             ? 'Sắp có hiệu lực'
+                                             : item.tinhTrangHieuLuc == 'DA_AP_DUNG'
+                                                 ? 'Đã áp dụng'
+                                                 : 'Chờ áp dụng'}">
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <button type="button"
+                                            class="btn btn-cancel price-detail-btn"
+                                            th:attr="
+                                                data-code=${item.maSanPhamCode},
+                                                data-name=${item.tenSanPham},
+                                                data-category=${item.tenDanhMuc},
+                                                data-old=${item.giaCu},
+                                                data-new=${item.giaMoi},
+                                                data-current=${item.giaHienTai},
+                                                data-percent=${item.phanTramThayDoi},
+                                                data-effective=${item.hieuLucTu},
+                                                data-reason=${item.lyDo},
+                                                data-creator=${item.nguoiTao},
+                                                data-approver=${item.nguoiPheDuyet},
+                                                data-status=${item.trangThai},
+                                                data-created=${item.taoLuc},
+                                                data-effective-status=${item.tinhTrangHieuLuc}">
+                                        Chi tiết
+                                    </button>
+                                </td>
+
+                            </tr>
+
+                            <tr th:if="${#lists.isEmpty(priceList)}">
+                                <td colspan="7" class="empty">
+                                    Chưa có dữ liệu lịch sử điều chỉnh giá.
+                                </td>
+                            </tr>
+
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- MODAL CHI TIẾT -->
+                <dialog class="modal"
+                        id="priceDetailDialog"
+                        aria-labelledby="priceDetailTitle">
+
+                    <div class="modal-header">
+
+                        <h2 id="priceDetailTitle">Chi tiết lịch sử giá</h2>
+
+                        <button type="button"
+                                class="modal-close"
+                                id="closePriceDetail"
+                                aria-label="Đóng">
+                            &times;
+                        </button>
+
+                    </div>
+
+                    <div class="modal-body">
+
+                        <table class="info-table">
+                            <tbody>
+
+                            <tr>
+                                <th>Sản phẩm</th>
+                                <td id="dProduct">—</td>
+                            </tr>
+
+                            <tr>
+                                <th>Danh mục</th>
+                                <td id="dCategory">—</td>
+                            </tr>
+
+                            <tr>
+                                <th>Giá cũ</th>
+                                <td id="dOld">—</td>
+                            </tr>
+
+                            <tr>
+                                <th>Giá mới</th>
+                                <td id="dNew">—</td>
+                            </tr>
+
+                            <tr>
+                                <th>Giá hiện tại</th>
+                                <td id="dCurrent">—</td>
+                            </tr>
+
+                            <tr>
+                                <th>Mức thay đổi</th>
+                                <td id="dPercent">—</td>
+                            </tr>
+
+                            <tr>
+                                <th>Hiệu lực từ</th>
+                                <td id="dEffective">—</td>
+                            </tr>
+
+                            <tr>
+                                <th>Tình trạng hiệu lực</th>
+                                <td id="dEffectiveStatus">—</td>
+                            </tr>
+
+                            <tr>
+                                <th>Người thực hiện</th>
+                                <td id="dCreator">—</td>
+                            </tr>
+
+                            <tr>
+                                <th>Người ghi nhận</th>
+                                <td id="dApprover">—</td>
+                            </tr>
+
+                            <tr>
+                                <th>Trạng thái</th>
+                                <td id="dStatus">—</td>
+                            </tr>
+
+                            <tr>
+                                <th>Ngày tạo</th>
+                                <td id="dCreated">—</td>
+                            </tr>
+
+                            <tr>
+                                <th>Lý do thay đổi</th>
+                                <td id="dReason">—</td>
+                            </tr>
+
+                            </tbody>
+                        </table>
+
+                        <div class="detail-actions">
+
+                            <button type="button"
+                                    class="btn btn-cancel"
+                                    id="closeDetailBottom">
+                                Đóng
+                            </button>
+
+                        </div>
+                    </div>
+                </dialog>
+
+            </div>
+        </main>
+        <footer th:replace="~{layout/footer :: footer}"></footer>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+        // =====================================
+        // 1. TÌM KIẾM SẢN PHẨM
+        // =====================================
+
+        const productSearch = document.getElementById('productSearch');
+        const productRows = document.querySelectorAll('.product-row');
+        const productSearchEmpty = document.getElementById('productSearchEmpty');
+
+        productSearch.addEventListener('input', function () {
+
+            const keyword = this.value.trim().toLowerCase();
+            let visibleCount = 0;
+
+            productRows.forEach(row => {
+
+                const code = row.querySelector('.product-code')
+                    .textContent.toLowerCase();
+
+                const name = row.querySelector('.product-name')
+                    .textContent.toLowerCase();
+
+                const matched =
+                    code.includes(keyword) || name.includes(keyword);
+
+                row.style.display = matched ? '' : 'none';
+
+                if (matched) visibleCount++;
+            });
+
+            productSearchEmpty.style.display =
+                productRows.length > 0 && visibleCount === 0
+                    ? 'block'
+                    : 'none';
+        });
+
+
+        // =====================================
+        // 2. MODAL ĐIỀU CHỈNH GIÁ
+        // =====================================
+
+        const createDialog = document.getElementById('createDialog');
+        const adjustForm = document.getElementById('adjustForm');
+
+        const productSelect = document.getElementById('maSanPham');
+        const giaMoiInput = document.getElementById('giaMoi');
+        const hieuLucInput = document.getElementById('hieuLucTu');
+
+        function setMinDateTime() {
+
+            const now = new Date();
+
+            now.setMinutes(
+                now.getMinutes() - now.getTimezoneOffset()
+            );
+
+            const minDateTime = now.toISOString().slice(0, 16);
+
+            hieuLucInput.min = minDateTime;
+
+            if (!hieuLucInput.value) {
+                hieuLucInput.value = minDateTime;
+            }
+        }
+
+        // Mở modal điều chỉnh giá
+        document.querySelectorAll('.adjust-product-btn')
+            .forEach(button => {
+
+                button.addEventListener('click', function () {
+
+                    const productId = this.dataset.id;
+
+                    productSelect.value = productId;
+
+                    giaMoiInput.value = '';
+                    document.getElementById('lyDo').value = '';
+
+                    hieuLucInput.value = '';
+
+                    setMinDateTime();
+
+                    createDialog.showModal();
+
+                    giaMoiInput.focus();
+                });
+            });
+
+        function closeCreateDialog() {
+            createDialog.close();
+        }
+
+        document.getElementById('closeCreate')
+            .addEventListener('click', closeCreateDialog);
+
+        document.getElementById('cancelCreate')
+            .addEventListener('click', closeCreateDialog);
+
+        // Bấm bên ngoài modal để đóng
+        createDialog.addEventListener('click', function (event) {
+
+            if (event.target === createDialog) {
+                closeCreateDialog();
+            }
+        });
+
+        // Đóng modal thì xóa dữ liệu nhập
+        createDialog.addEventListener('close', function () {
+            adjustForm.reset();
+        });
+
+
+        // =====================================
+        // 3. ĐỊNH DẠNG GIÁ TIỀN
+        // =====================================
+
+        giaMoiInput.addEventListener('input', function () {
+
+            let value = this.value
+                .replace(/\D/g, '')
+                .slice(0, 12);
+
+            this.value = value.replace(
+                /\B(?=(\d{3})+(?!\d))/g,
+                '.'
+            );
+        });
+
+        // Bỏ dấu chấm trước khi gửi về Spring Boot
+        adjustForm.addEventListener('submit', function (event) {
+
+            const rawPrice = giaMoiInput.value.replace(/\D/g, '');
+
+            if (!rawPrice || Number(rawPrice) <= 0) {
+
+                event.preventDefault();
+
+                alert('Vui lòng nhập giá bán mới hợp lệ.');
+
+                giaMoiInput.focus();
+
+                return;
+            }
+
+            if (!productSelect.value) {
+
+                event.preventDefault();
+
+                alert('Vui lòng chọn sản phẩm.');
+
+                productSelect.focus();
+
+                return;
+            }
+
+            if (!hieuLucInput.value) {
+
+                event.preventDefault();
+
+                alert('Vui lòng chọn thời điểm hiệu lực.');
+
+                hieuLucInput.focus();
+
+                return;
+            }
+
+            const selectedDate = new Date(hieuLucInput.value);
+            const now = new Date();
+
+            if (selectedDate < now) {
+
+                event.preventDefault();
+
+                alert('Thời điểm hiệu lực không được ở quá khứ.');
+
+                hieuLucInput.focus();
+
+                return;
+            }
+
+            giaMoiInput.value = rawPrice;
+        });
+
+
+        // =====================================
+        // 4. MODAL CHI TIẾT LỊCH SỬ GIÁ
+        // =====================================
+
+        const priceDetailDialog =
+            document.getElementById('priceDetailDialog');
+
+        const money = value => {
+
+            if (value === null || value === undefined || value === '') {
+                return '—';
+            }
+
+            const number = Number(value);
+
+            return Number.isNaN(number)
+                ? '—'
+                : new Intl.NumberFormat('vi-VN').format(number) + ' đ';
+        };
+
+        const effectiveStatusText = {
+            SAP_HIEU_LUC: 'Sắp có hiệu lực',
+            DA_AP_DUNG: 'Đã áp dụng',
+            CHO_AP_DUNG: 'Chờ áp dụng'
+        };
+
+        const statusText = {
+            CHO_DUYET: 'Chờ duyệt (dữ liệu cũ)',
+            DA_DUYET: 'Đã ghi nhận',
+            TU_CHOI: 'Từ chối (dữ liệu cũ)'
+        };
+
+        document.querySelectorAll('.price-detail-btn')
+            .forEach(button => {
+
+                button.addEventListener('click', function () {
+
+                    const d = this.dataset;
+
+                    document.getElementById('dProduct').textContent =
+                        `${d.code || ''} - ${d.name || ''}`;
+
+                    document.getElementById('dCategory').textContent =
+                        d.category || '—';
+
+                    document.getElementById('dOld').textContent =
+                        money(d.old);
+
+                    document.getElementById('dNew').textContent =
+                        money(d.new);
+
+                    document.getElementById('dCurrent').textContent =
+                        money(d.current);
+
+                    document.getElementById('dPercent').textContent =
+                        d.percent ? `${d.percent}%` : '—';
+
+                    document.getElementById('dEffective').textContent =
+                        d.effective || '—';
+
+                    document.getElementById('dEffectiveStatus').textContent =
+                        effectiveStatusText[d.effectiveStatus]
+                        || d.effectiveStatus
+                        || '—';
+
+                    document.getElementById('dCreator').textContent =
+                        d.creator || '—';
+
+                    document.getElementById('dApprover').textContent =
+                        d.approver || '—';
+
+                    document.getElementById('dStatus').textContent =
+                        statusText[d.status] || d.status || '—';
+
+                    document.getElementById('dCreated').textContent =
+                        d.created || '—';
+
+                    document.getElementById('dReason').textContent =
+                        d.reason || '—';
+
+                    priceDetailDialog.showModal();
+                });
+            });
+
+        function closeDetailDialog() {
+            priceDetailDialog.close();
+        }
+
+        document.getElementById('closePriceDetail')
+            .addEventListener('click', closeDetailDialog);
+
+        document.getElementById('closeDetailBottom')
+            .addEventListener('click', closeDetailDialog);
+
+        priceDetailDialog.addEventListener('click', function (event) {
+
+            if (event.target === priceDetailDialog) {
+                closeDetailDialog();
+            }
+        });
+
+    });
+</script>
+
+</body>
+</html>
