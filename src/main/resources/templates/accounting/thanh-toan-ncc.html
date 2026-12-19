@@ -19,9 +19,18 @@
     </nav>
 
     <div class="card">
-        <p class="success" th:if="${thongBao}" th:text="${thongBao}"></p>
 
-        <a class="btn" th:href="@{/accounting/thanh-toan-ncc/them}">+ Thêm thanh toán</a>
+        <p class="success"
+           th:if="${thongBao}"
+           th:text="${thongBao}"></p>
+
+        <p class="error"
+           th:if="${loi}"
+           th:text="${loi}"></p>
+
+        <a class="btn" th:href="@{/accounting/thanh-toan-ncc/them}">
+            + Thêm thanh toán
+        </a>
 
         <table>
             <thead>
@@ -33,21 +42,63 @@
                 <th>Số tiền</th>
                 <th>Ngày thanh toán</th>
                 <th>Trạng thái</th>
+                <th>Thao tác</th>
             </tr>
             </thead>
+
             <tbody>
             <tr th:each="p : ${danhSachThanhToan}">
+
                 <td th:text="${p.maThanhToanNcc}"></td>
+
                 <td th:text="${p.maCongNo}"></td>
+
                 <td th:text="${p.maNguoiThucHien}"></td>
+
                 <td th:text="${p.soPhieuChi}"></td>
+
                 <td th:text="${p.soTien}"></td>
+
                 <td th:text="${p.ngayThanhToan}"></td>
+
                 <td th:text="${p.trangThai}"></td>
+
+                <td>
+
+                    <div th:if="${p.trangThai == 'CHO_XAC_NHAN'}"
+                         class="actions">
+
+                        <form th:action="@{/accounting/thanh-toan-ncc/xac-nhan/{id}(id=${p.maThanhToanNcc})}"
+                              method="post">
+
+                            <button class="btn" type="submit">
+                                Xác nhận
+                            </button>
+
+                        </form>
+
+                        <form th:action="@{/accounting/thanh-toan-ncc/that-bai/{id}(id=${p.maThanhToanNcc})}"
+                              method="post">
+
+                            <button class="btn btn-secondary" type="submit">
+                                Đánh dấu thất bại
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                    <span th:if="${p.trangThai != 'CHO_XAC_NHAN'}">
+                        —
+                    </span>
+
+                </td>
             </tr>
+
             <tr th:if="${#lists.isEmpty(danhSachThanhToan)}">
-                <td colspan="7">Chưa có thanh toán.</td>
+                <td colspan="8">Chưa có thanh toán.</td>
             </tr>
+
             </tbody>
         </table>
     </div>

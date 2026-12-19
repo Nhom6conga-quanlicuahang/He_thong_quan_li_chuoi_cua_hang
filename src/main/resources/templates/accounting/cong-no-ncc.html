@@ -19,9 +19,18 @@
     </nav>
 
     <div class="card">
-        <p class="success" th:if="${thongBao}" th:text="${thongBao}"></p>
 
-        <a class="btn" th:href="@{/accounting/cong-no-ncc/them}">+ Thêm công nợ</a>
+        <p class="success"
+           th:if="${thongBao}"
+           th:text="${thongBao}"></p>
+
+        <p class="error"
+           th:if="${loi}"
+           th:text="${loi}"></p>
+
+        <a class="btn" th:href="@{/accounting/cong-no-ncc/them}">
+            + Thêm công nợ
+        </a>
 
         <table>
             <thead>
@@ -35,6 +44,7 @@
                 <th>Trạng thái</th>
             </tr>
             </thead>
+
             <tbody>
             <tr th:each="p : ${danhSachCongNo}">
                 <td th:text="${p.maCongNo}"></td>
@@ -45,6 +55,7 @@
                 <td th:text="${p.conPhaiTra}"></td>
                 <td th:text="${p.trangThai}"></td>
             </tr>
+
             <tr th:if="${#lists.isEmpty(danhSachCongNo)}">
                 <td colspan="7">Chưa có công nợ.</td>
             </tr>
