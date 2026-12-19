@@ -1,0 +1,221 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi tiết phiếu nhập</title>
+
+    <link rel="stylesheet" th:href="@{/css/shared.css}">
+
+    <style>
+        .warehouse-page {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .page-heading h2 {
+            margin: 0;
+            color: var(--text-main, #333);
+            font-size: 22px;
+        }
+
+        .page-description {
+            margin: 6px 0 0;
+            color: var(--text-muted, #777);
+            font-size: 14px;
+        }
+
+        .warehouse-card {
+            background: var(--bg-card, #fff);
+            border: 1px solid var(--border, #e5e7eb);
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .warehouse-card h3 {
+            margin: 0 0 18px;
+            color: var(--text-main, #333);
+            font-size: 17px;
+        }
+
+        .info-box {
+            padding: 16px;
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            border-radius: 7px;
+        }
+
+        .info-label {
+            display: block;
+            margin-bottom: 7px;
+            color: var(--text-muted, #777);
+            font-size: 13px;
+        }
+
+        .info-value {
+            color: var(--text-main, #333);
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .warehouse-table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+        }
+
+        .warehouse-table th,
+        .warehouse-table td {
+            padding: 13px 12px;
+            border-bottom: 1px solid var(--border, #e5e7eb);
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .warehouse-table th {
+            background: #f4f6f9;
+            color: var(--text-main, #333);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .warehouse-table td {
+            color: var(--text-main, #444);
+        }
+
+        .warehouse-table tbody tr:hover {
+            background: #fafafa;
+        }
+
+        .empty {
+            padding: 25px !important;
+            color: var(--text-muted, #777) !important;
+        }
+
+        @media (max-width: 768px) {
+            .warehouse-card {
+                padding: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="role-bar" id="roleBar"></div>
+
+<div class="app-container">
+
+    <aside class="sidebar">
+        <div class="brand-box">
+            <h2>FoodChain</h2>
+            <span>Quản lý kho</span>
+        </div>
+
+        <div class="nav-section-title">QUẢN LÝ KHO</div>
+
+        <ul class="nav-list">
+            <li><a th:href="@{/warehouse}">Tổng quan kho</a></li>
+            <li><a th:href="@{/warehouse/ton-kho}">Quản lý tồn kho</a></li>
+            <li><a th:href="@{/warehouse/ton-kho/canh-bao}">Cảnh báo tồn kho</a></li>
+            <li><a th:href="@{/warehouse/ton-kho/sap-het-han}">Cảnh báo lô hàng sắp hết hạn</a></li>
+            <li><a th:href="@{/warehouse/lo-hang}">Quản lý lô hàng</a></li>
+            <li><a th:href="@{/warehouse/kiem-ke/ke-hoach}">Lập kế hoạch kiểm kê</a></li>
+            <li><a th:href="@{/warehouse/kiem-ke/danh-sach}">Danh sách kiểm kê</a></li>
+            <li><a th:href="@{/warehouse/kiem-ke/cho-duyet}">Kiểm kê chờ duyệt</a></li>
+            <li><a th:href="@{/warehouse/phieu-nhap/cho-duyet}" class="active">Phiếu nhập chờ duyệt</a></li>
+            <li><a th:href="@{/warehouse/phieu-xuat/cho-duyet}">Phiếu xuất chờ duyệt</a></li>
+            <li><a th:href="@{/warehouse/bao-cao/nhap-xuat-ton}">Báo cáo nhập - xuất - tồn</a></li>
+            <li><a th:href="@{/warehouse/lich-su-ton-kho}">Lịch sử tồn kho</a></li>
+        </ul>
+    </aside>
+
+    <div class="main-wrapper">
+
+        <header class="topbar">
+            <div>
+                <h2>Chi tiết phiếu nhập</h2>
+                <p class="page-description">
+                    Thông tin sản phẩm thuộc phiếu nhập kho.
+                </p>
+            </div>
+
+            <div class="user-chip">
+                Nhân viên quản lý kho
+            </div>
+        </header>
+
+        <main class="content-body">
+
+            <div class="warehouse-page">
+
+                <div class="page-heading">
+                    <h2>CHI TIẾT PHIẾU NHẬP</h2>
+                    <p class="page-description">
+                        Xem danh sách sản phẩm, số lượng và giá trị nhập kho.
+                    </p>
+                </div>
+
+                <!-- Thông tin phiếu -->
+                <section class="warehouse-card">
+                    <h3>Thông tin phiếu nhập</h3>
+
+                    <div class="info-box">
+                        <span class="info-label">Mã phiếu nhập</span>
+                        <span class="info-value"
+                              th:text="${maPhieuNhap}"></span>
+                    </div>
+                </section>
+
+                <!-- Chi tiết sản phẩm -->
+                <section class="warehouse-card">
+                    <h3>Danh sách sản phẩm nhập kho</h3>
+
+                    <div class="table-wrapper">
+                        <table class="warehouse-table">
+                            <thead>
+                                <tr>
+                                    <th>Mã chi tiết</th>
+                                    <th>Mã sản phẩm</th>
+                                    <th>Mã lô hàng</th>
+                                    <th>Số lượng</th>
+                                    <th>Đơn giá</th>
+                                    <th>Thành tiền</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                <tr th:each="ct : ${dsChiTiet}">
+                                    <td th:text="${ct.maCtNhap}"></td>
+                                    <td th:text="${ct.maSanPham}"></td>
+                                    <td th:text="${ct.maLoHang != null ? ct.maLoHang : 'Không có'}"></td>
+                                    <td th:text="${ct.soLuong}"></td>
+                                    <td th:text="${#numbers.formatDecimal(ct.donGia, 0, 'COMMA', 0, 'POINT')}"></td>
+                                    <td th:text="${#numbers.formatDecimal(ct.thanhTien, 0, 'COMMA', 0, 'POINT')}"></td>
+                                </tr>
+
+                                <tr th:if="${#lists.isEmpty(dsChiTiet)}">
+                                    <td colspan="6" class="empty">
+                                        Phiếu nhập chưa có sản phẩm nào.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+            </div>
+
+        </main>
+    </div>
+</div>
+
+</body>
+</html>

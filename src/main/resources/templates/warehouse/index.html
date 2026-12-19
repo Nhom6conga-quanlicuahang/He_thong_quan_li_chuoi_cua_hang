@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý kho - FoodChain</title>
+
+    <link rel="stylesheet" th:href="@{/css/shared.css}">
+
+    <style>
+        .warehouse-content {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .welcome-section {
+            margin-bottom: 24px;
+        }
+
+        .welcome-section h2 {
+            font-size: 20px;
+            margin-bottom: 6px;
+            color: var(--text-main);
+        }
+
+        .welcome-section p {
+            color: var(--text-muted);
+        }
+
+        .warehouse-section {
+            margin-bottom: 24px;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .section-number {
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            background: var(--primary-light);
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .warehouse-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 16px;
+        }
+
+        .warehouse-item {
+            display: block;
+            padding: 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            text-decoration: none;
+            color: var(--text-main);
+            transition: 0.2s;
+        }
+
+        .warehouse-item:hover {
+            transform: translateY(-3px);
+            border-color: var(--primary);
+            box-shadow: 0 5px 16px rgba(15, 23, 42, 0.10);
+        }
+
+        .warehouse-item h3 {
+            font-size: 15px;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .warehouse-item p {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .item-arrow {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 12px;
+            color: var(--primary);
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .warehouse-sidebar-link {
+            display: block;
+            padding: 10px 14px;
+            margin: 0 10px 4px;
+            border-radius: 8px;
+            color: var(--text-main);
+            text-decoration: none;
+            font-weight: 500;
+            transition: 0.15s;
+        }
+
+        .warehouse-sidebar-link:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        @media (max-width: 900px) {
+            .content-body {
+                padding: 16px;
+            }
+
+            .warehouse-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand-box">
+            <div class="brand-badge">ĐN</div>
+            <div>
+                <div class="brand-title">DANANG FRESH CHAIN</div>
+                <div class="brand-sub">Nhóm 6 con gà • 24CNTT1</div>
+            </div>
+        </div>
+
+        <div class="nav-section-title">Phân hệ quản lý kho</div>
+
+        <nav>
+            <a class="warehouse-sidebar-link" th:href="@{/warehouse}">
+                Tổng quan kho
+            </a>
+
+            <a class="warehouse-sidebar-link" th:href="@{/warehouse/ton-kho}">
+                Quản lý tồn kho
+            </a>
+
+            <a class="warehouse-sidebar-link" th:href="@{/warehouse/lo-hang}">
+                Quản lý lô hàng
+            </a>
+
+            <a class="warehouse-sidebar-link" th:href="@{/warehouse/kiem-ke/danh-sach}">
+                Kiểm kê kho
+            </a>
+
+            <a class="warehouse-sidebar-link" th:href="@{/warehouse/phieu-nhap/cho-duyet}">
+                Duyệt phiếu nhập
+            </a>
+
+            <a class="warehouse-sidebar-link" th:href="@{/warehouse/phieu-xuat/cho-duyet}">
+                Duyệt phiếu xuất
+            </a>
+
+            <a class="warehouse-sidebar-link" th:href="@{/warehouse/bao-cao/nhap-xuat-ton}">
+                Báo cáo kho
+            </a>
+
+            <a class="warehouse-sidebar-link" th:href="@{/warehouse/lich-su-ton-kho}">
+                Lịch sử tồn kho
+            </a>
+        </nav>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-wrapper">
+
+        <header class="topbar">
+
+            <div class="page-heading">
+                <h1>Quản lý kho</h1>
+                <p>Phân hệ: Quản lý kho</p>
+            </div>
+
+            <div class="topbar-controls">
+                <div class="user-chip">
+                    <span th:if="${username != null}"
+                          th:text="${username}">
+                        Người dùng
+                    </span>
+
+                    <span th:unless="${username != null}">
+                        Quản lý kho
+                    </span>
+                </div>
+            </div>
+
+        </header>
+
+        <main class="content-body">
+
+            <div class="warehouse-content">
+
+                <div class="welcome-section">
+                    <h2>TRUNG TÂM QUẢN LÝ KHO</h2>
+                    <p>
+                        Quản lý và giám sát hoạt động nhập, xuất, tồn kho
+                        của hệ thống cửa hàng thực phẩm.
+                    </p>
+                </div>
+
+                <!-- 1. QUẢN LÝ TỒN KHO -->
+                <section class="warehouse-section" id="ton-kho">
+
+                    <h2 class="section-heading">
+                        <span class="section-number">01</span>
+                        Quản lý tồn kho
+                    </h2>
+
+                    <div class="warehouse-grid">
+
+                        <a th:href="@{/warehouse/ton-kho}"
+                           class="warehouse-item">
+                            <h3>Quản lý tồn kho</h3>
+                            <p>Theo dõi số lượng hàng hóa hiện có tại các kho.</p>
+                            <span class="item-arrow">→</span>
+                        </a>
+
+                        <a th:href="@{/warehouse/ton-kho/canh-bao}"
+                           class="warehouse-item">
+                            <h3>Cảnh báo tồn kho</h3>
+                            <p>Theo dõi các sản phẩm dưới ngưỡng tồn kho tối thiểu.</p>
+                            <span class="item-arrow">→</span>
+                        </a>
+
+                        <a th:href="@{/warehouse/ton-kho/sap-het-han}"
+                           class="warehouse-item">
+                            <h3>Cảnh báo hạn sử dụng</h3>
+                            <p>Kiểm tra các sản phẩm sắp hết hạn hoặc cần xử lý.</p>
+                            <span class="item-arrow">→</span>
+                        </a>
+
+                        <a th:href="@{/warehouse/lo-hang}"
+                           class="warehouse-item">
+                            <h3>Quản lý lô hàng</h3>
+                            <p>Theo dõi và cập nhật thông tin các lô hàng.</p>
+                            <span class="item-arrow">→</span>
+                        </a>
+
+                    </div>
+                </section>
+
+                <!-- 2. KIỂM KÊ KHO -->
+                <section class="warehouse-section" id="kiem-ke">
+
+                    <h2 class="section-heading">
+                        <span class="section-number">02</span>
+                        Kiểm kê kho
+                    </h2>
+
+                    <div class="warehouse-grid">
+
+                        <a th:href="@{/warehouse/kiem-ke/ke-hoach}"
+                           class="warehouse-item">
+                            <h3>Lập kế hoạch kiểm kê</h3>
+                            <p>Tạo kế hoạch kiểm kê hàng hóa tại các kho.</p>
+                            <span class="item-arrow">→</span>
+                        </a>
+
+                        <a th:href="@{/warehouse/kiem-ke/danh-sach}"
+                           class="warehouse-item">
+                            <h3>Danh sách kiểm kê</h3>
+                            <p>Theo dõi các kế hoạch và phiếu kiểm kê.</p>
+                            <span class="item-arrow">→</span>
+                        </a>
+
+                        <a th:href="@{/warehouse/kiem-ke/cho-duyet}"
+                           class="warehouse-item">
+                            <h3>Duyệt kết quả kiểm kê</h3>
+                            <p>Xem xét và phê duyệt kết quả kiểm kê từ nhân viên.</p>
+                            <span class="item-arrow">→</span>
+                        </a>
+
+                    </div>
+                </section>
+
+                <!-- 3. PHÊ DUYỆT PHIẾU KHO -->
+                <section class="warehouse-section" id="phe-duyet">
+
+                    <h2 class="section-heading">
+                        <span class="section-number">03</span>
+                        Phê duyệt phiếu kho
+                    </h2>
+
+                    <div class="warehouse-grid">
+
+                        <a th:href="@{/warehouse/phieu-nhap/cho-duyet}"
+                           class="warehouse-item">
+                            <h3>Duyệt phiếu nhập</h3>
+                            <p>Xem xét và phê duyệt các phiếu nhập kho.</p>
+                            <span class="item-arrow">→</span>
+                        </a>
+
+                        <a th:href="@{/warehouse/phieu-xuat/cho-duyet}"
+                           class="warehouse-item">
+                            <h3>Duyệt phiếu xuất</h3>
+                            <p>Xem xét và phê duyệt các phiếu xuất kho.</p>
+                            <span class="item-arrow">→</span>
+                        </a>
+
+                    </div>
+                </section>
+
+                <!-- 4. BÁO CÁO VÀ LỊCH SỬ -->
+                <section class="warehouse-section" id="bao-cao">
+
+                    <h2 class="section-heading">
+                        <span class="section-number">04</span>
+                        Báo cáo và lịch sử
+                    </h2>
+
+                    <div class="warehouse-grid">
+
+                        <a th:href="@{/warehouse/bao-cao/nhap-xuat-ton}"
+                           class="warehouse-item">
+                            <h3>Báo cáo nhập - xuất - tồn</h3>
+                            <p>Tổng hợp tình hình nhập, xuất và tồn kho.</p>
+                            <span class="item-arrow">→</span>
+                        </a>
+
+                        <a th:href="@{/warehouse/lich-su-ton-kho}"
+                           class="warehouse-item">
+                            <h3>Lịch sử biến động tồn kho</h3>
+                            <p>Tra cứu lịch sử nhập, xuất và điều chỉnh hàng hóa.</p>
+                            <span class="item-arrow">→</span>
+                        </a>
+
+                    </div>
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+</div>
+
+</body>
+</html>

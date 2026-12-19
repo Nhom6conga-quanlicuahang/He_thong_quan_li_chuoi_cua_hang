@@ -1,0 +1,252 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kế hoạch kiểm kê - FoodChain</title>
+
+    <link rel="stylesheet" th:href="@{/css/shared.css}">
+
+    <style>
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .page-header h2 {
+            margin: 0;
+            color: var(--text-main, #263238);
+            font-size: 21px;
+        }
+
+        .description {
+            color: var(--text-muted, #64748b);
+            margin-bottom: 22px;
+            font-size: 14px;
+        }
+
+        .content-card {
+            background: white;
+            border: 1px solid var(--border, #e5e7eb);
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+            margin-top: 5px;
+        }
+
+        th, td {
+            padding: 13px 12px;
+            border-bottom: 1px solid var(--border, #e5e7eb);
+            text-align: center;
+            font-size: 14px;
+        }
+
+        th {
+            background: #f1f6f3;
+            color: #245b45;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #fafbfc;
+        }
+
+        tbody tr:hover {
+            background: #f0f7f2;
+        }
+
+        .action-link {
+            display: inline-block;
+            padding: 8px 13px;
+            background: var(--primary, #d9232e);
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .action-link:hover {
+            opacity: 0.9;
+        }
+
+        .empty {
+            padding: 30px;
+            color: var(--text-muted, #64748b);
+            text-align: center;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #fff2cc;
+            color: #946200;
+        }
+
+        @media (max-width: 700px) {
+            .content-card {
+                padding: 12px;
+            }
+
+            .page-header {
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="role-bar" id="roleBar"></div>
+
+<div class="app-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand-box">
+            <h2>FoodChain</h2>
+            <span>Quản lý chuỗi cửa hàng</span>
+        </div>
+
+        <div class="nav-section-title">NGHIỆP VỤ NHÂN VIÊN KHO</div>
+
+        <nav>
+            <a th:href="@{/warehouse-staff}">
+                Tổng quan
+            </a>
+
+            <a th:href="@{/warehouse-staff/phieu-nhap/tao-moi}">
+                Tạo phiếu nhập kho
+            </a>
+
+            <a th:href="@{/warehouse-staff/phieu-nhap/danh-sach}">
+                Danh sách phiếu nhập
+            </a>
+
+            <a th:href="@{/warehouse-staff/phieu-xuat/tao-moi}">
+                Tạo phiếu xuất kho
+            </a>
+
+            <a th:href="@{/warehouse-staff/phieu-xuat/danh-sach}">
+                Danh sách phiếu xuất
+            </a>
+
+            <a th:href="@{/warehouse-staff/kiem-ke/ke-hoach}"
+               class="active">
+                Kế hoạch kiểm kê
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Nội dung chính -->
+    <div class="main-wrapper">
+
+        <header class="topbar">
+            <div>
+                <h1>Kế hoạch kiểm kê</h1>
+                <p>Theo dõi và thực hiện các kế hoạch kiểm kê kho</p>
+            </div>
+
+            <div class="user-chip">
+                Nhân viên kho
+            </div>
+        </header>
+
+        <main class="content-body">
+
+            <div class="page-header">
+                <h2>DANH SÁCH KẾ HOẠCH KIỂM KÊ</h2>
+
+                <a th:href="@{/warehouse-staff}"
+                   class="action-link">
+                    ← Quay lại tổng quan
+                </a>
+            </div>
+
+            <p class="description">
+                Danh sách các kế hoạch đang chờ nhân viên kho thực hiện.
+            </p>
+
+            <section class="content-card">
+
+                <div class="table-wrapper">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>STT</th>
+                                <th>Mã phiếu</th>
+                                <th>Mã kho</th>
+                                <th>Ngày kiểm kê</th>
+                                <th>Ghi chú</th>
+                                <th>Trạng thái</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr th:each="phieu, stat : ${dsKeHoach}">
+                                <td th:text="${stat.count}"></td>
+
+                                <td th:text="${phieu.soPhieu}"></td>
+
+                                <td th:text="${phieu.maKho}"></td>
+
+                                <td th:text="${#temporals.format(phieu.ngayKiemKe, 'dd/MM/yyyy HH:mm')}"></td>
+
+                                <td th:text="${phieu.ghiChu}"></td>
+
+                                <td>
+                                    <span class="status"
+                                          th:text="${phieu.trangThai}">
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <a th:href="@{/warehouse-staff/kiem-ke/chi-tiet/{id}(id=${phieu.maKiemKe})}"
+                                       class="action-link">
+                                        Thực hiện kiểm kê
+                                    </a>
+                                </td>
+                            </tr>
+
+                            <tr th:if="${#lists.isEmpty(dsKeHoach)}">
+                                <td colspan="7" class="empty">
+                                    Hiện chưa có kế hoạch kiểm kê nào.
+                                </td>
+                            </tr>
+
+                        </tbody>
+                    </table>
+
+                </div>
+
+            </section>
+
+        </main>
+    </div>
+</div>
+
+</body>
+</html>
