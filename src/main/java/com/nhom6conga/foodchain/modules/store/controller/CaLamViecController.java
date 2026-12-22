@@ -109,40 +109,74 @@ public class CaLamViecController {
         );
     }
 
-    @PatchMapping("/assignments/{maCaLam}/start")
+    @GetMapping("/my-assignments")
+    public ResponseEntity<List<CaLamThucTeResponse>> caCuaToi(Authentication auth,
+            @RequestParam LocalDate tuNgay, @RequestParam LocalDate denNgay) {
+        return ResponseEntity.ok(service.danhSachCaCuaNhanVien(auth.getName(), tuNgay, denNgay));
+    }
+
+    @PatchMapping("/my-assignments/{maCaLam}/start")
     public ResponseEntity<?> batDauCa(
             Authentication auth,
             @PathVariable Long maCaLam) {
 
-        service.batDauCa(layUsername(auth), maCaLam);
+        service.batDauCaCuaNhanVien(auth.getName(), maCaLam);
 
         return ResponseEntity.ok(
                 Map.of("message", "Đã ghi nhận bắt đầu ca.")
         );
     }
 
-    @PatchMapping("/assignments/{maCaLam}/finish")
+    @PatchMapping("/my-assignments/{maCaLam}/finish")
     public ResponseEntity<?> ketThucCa(
             Authentication auth,
             @PathVariable Long maCaLam) {
 
-        service.ketThucCa(layUsername(auth), maCaLam);
+        service.ketThucCaCuaNhanVien(auth.getName(), maCaLam);
 
         return ResponseEntity.ok(
                 Map.of("message", "Đã ghi nhận kết thúc ca.")
         );
     }
 
-    @PatchMapping("/assignments/{maCaLam}/close")
-    public ResponseEntity<?> dongCa(
-            Authentication auth,
-            @PathVariable Long maCaLam) {
+    @PatchMapping("/assignments/{maCaLam}/start-time")
+    public ResponseEntity<?> suaGioVao(Authentication auth,
+            @PathVariable Long maCaLam, @RequestBody CapNhatGioCongRequest request) {
+        service.suaGioVao(layUsername(auth), maCaLam, request);
+        return ResponseEntity.ok(Map.of("message", "Đã cập nhật giờ vào và lưu lý do."));
+    }
 
-        service.dongCa(layUsername(auth), maCaLam);
+    @PatchMapping("/assignments/{maCaLam}/end-time")
+    public ResponseEntity<?> suaGioRa(Authentication auth,
+            @PathVariable Long maCaLam, @RequestBody CapNhatGioCongRequest request) {
+        service.suaGioRa(layUsername(auth), maCaLam, request);
+        return ResponseEntity.ok(Map.of("message", "Đã cập nhật giờ ra và lưu lý do."));
+    }
 
-        return ResponseEntity.ok(
-                Map.of("message", "Quản lý đã xác nhận đóng ca.")
-        );
+    @PostMapping("/my-assignments/{maCaLam}/time-requests")
+    public ResponseEntity<?> yeuCauSuaCong(Authentication auth, @PathVariable Long maCaLam,
+            @RequestBody YeuCauChinhCongRequest request) {
+        service.yeuCauChinhCong(auth.getName(), maCaLam, request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("message", "Đã gửi yêu cầu chỉnh công cho quản lý."));
+    }
+
+    @GetMapping("/time-requests")
+    public ResponseEntity<?> danhSachYeuCau(Authentication auth) {
+        return ResponseEntity.ok(service.yeuCauChoDuyet(layUsername(auth)));
+    }
+
+    @PatchMapping("/time-requests/{id}")
+    public ResponseEntity<?> xuLyYeuCau(Authentication auth, @PathVariable Long id,
+            @RequestBody Map<String,String> body) {
+        service.xuLyYeuCau(layUsername(auth), id, "DA_DUYET".equals(body.get("trangThai")), body.get("ghiChu"));
+        return ResponseEntity.ok(Map.of("message", "Đã xử lý yêu cầu chỉnh công."));
+    }
+
+    @PutMapping("/time-requests/{id}")
+    public ResponseEntity<?> suaDeXuatCong(Authentication auth, @PathVariable Long id,
+            @RequestBody YeuCauChinhCongRequest request) {
+        service.suaDeXuatCong(layUsername(auth), id, request);
+        return ResponseEntity.ok(Map.of("message", "Đã cập nhật giờ đề xuất và lý do."));
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

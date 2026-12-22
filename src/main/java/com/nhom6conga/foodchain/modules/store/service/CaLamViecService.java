@@ -185,6 +185,11 @@ public class CaLamViecService {
         );
     }
 
+    public List<CaLamThucTeResponse> danhSachCaCuaNhanVien(String username, LocalDate tuNgay, LocalDate denNgay) {
+        if (tuNgay == null || denNgay == null || tuNgay.isAfter(denNgay)) throw new IllegalArgumentException("Khoảng ngày không hợp lệ.");
+        return repository.danhSachCaCuaNhanVien(repository.nhanVienCuaTaiKhoan(username), tuNgay, denNgay);
+    }
+
     @Transactional
     public void batDauCa(String username, Long maCaLam) {
         Long maCuaHang = layCuaHang(username);
@@ -199,6 +204,16 @@ public class CaLamViecService {
                     "Ca đã bắt đầu hoặc không còn ở trạng thái mở."
             );
         }
+    }
+
+    @Transactional
+    public void batDauCaCuaNhanVien(String username, Long maCaLam) {
+        Long maNhanVien = repository.nhanVienCuaTaiKhoan(username);
+        if (!repository.caThuocNhanVien(maCaLam, maNhanVien)) throw new org.springframework.security.access.AccessDeniedException("Bạn chỉ được chấm công cho ca của mình.");
+        var ca = repository.timCaCuaNhanVien(maCaLam, maNhanVien).orElseThrow();
+        if (ca.ngayLam().isAfter(LocalDate.now())) throw new IllegalArgumentException("Chỉ được chấm công trong ngày làm.");
+        if (ca.ngayLam().isBefore(LocalDate.now()) && !ca.choPhepChamBu()) throw new IllegalArgumentException("Ca ngày cũ đã khóa. Liên hệ admin để mở chấm bù.");
+        if (repository.batDauCa(maCaLam) == 0) throw new IllegalArgumentException("Ca đã bắt đầu hoặc không còn mở.");
     }
 
     @Transactional
@@ -218,20 +233,59 @@ public class CaLamViecService {
     }
 
     @Transactional
-    public void dongCa(String username, Long maCaLam) {
-        Long maCuaHang = layCuaHang(username);
-
-        repository.timCaThucTe(maCaLam, maCuaHang)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Không tìm thấy lịch làm việc."
-                ));
-
-        Long maTaiKhoan = repository.layMaTaiKhoan(username);
-
-        if (repository.dongCa(maCaLam, maTaiKhoan) == 0) {
-            throw new IllegalArgumentException(
-                    "Ca chưa kết thúc hoặc đã được xác nhận."
-            );
-        }
+    public void ketThucCaCuaNhanVien(String username, Long maCaLam) {
+        Long maNhanVien = repository.nhanVienCuaTaiKhoan(username);
+        if (!repository.caThuocNhanVien(maCaLam, maNhanVien)) throw new org.springframework.security.access.AccessDeniedException("Bạn chỉ được chấm công cho ca của mình.");
+        var ca = repository.timCaCuaNhanVien(maCaLam, maNhanVien).orElseThrow();
+        if (ca.ngayLam().isAfter(LocalDate.now())) throw new IllegalArgumentException("Chỉ được chấm công trong ngày làm.");
+        if (ca.ngayLam().isBefore(LocalDate.now()) && !ca.choPhepChamBu()) throw new IllegalArgumentException("Ca ngày cũ đã khóa. Liên hệ admin để mở chấm bù.");
+        if (repository.ketThucCa(maCaLam) == 0) throw new IllegalArgumentException("Không thể kết thúc ca. Hãy kiểm tra giờ bắt đầu.");
     }
+
+    @Transactional
+    public void suaGioVao(String username, Long maCaLam, CapNhatGioCongRequest request) {
+        suaGioCong(username, maCaLam, request, "BAT_DAU");
+    }
+
+    @Transactional
+    public void suaGioRa(String username, Long maCaLam, CapNhatGioCongRequest request) {
+        suaGioCong(username, maCaLam, request, "KET_THUC");
+    }
+
+    private void suaGioCong(String username, Long maCaLam, CapNhatGioCongRequest request, String truong) {
+        Long maCuaHang = layCuaHang(username);
+        if (request == null || request.gioMoi() == null || request.lyDo() == null || request.lyDo().isBlank() || request.lyDo().length() > 500) throw new IllegalArgumentException("Chọn giờ mới và nhập lý do (tối đa 500 ký tự).");
+        var ca = repository.timCaThucTe(maCaLam, maCuaHang).orElseThrow(() -> new IllegalArgumentException("Không tìm thấy ca trong cửa hàng."));
+        if (truong.equals("BAT_DAU") && ca.ketThucLuc() != null && request.gioMoi().isAfter(ca.ketThucLuc())) throw new IllegalArgumentException("Giờ vào phải trước giờ ra.");
+        if (truong.equals("KET_THUC") && (ca.batDauLuc() == null || request.gioMoi().isBefore(ca.batDauLuc()))) throw new IllegalArgumentException("Giờ ra phải sau giờ vào.");
+        // Quyền khóa chấm bù của admin chỉ áp dụng cho nhân viên tự chấm.
+        // Quản lý cửa hàng vẫn được sửa giờ công có lý do và được ghi audit log.
+        repository.suaGioCong(maCaLam, repository.layMaTaiKhoan(username), truong, request.gioMoi(), request.lyDo().trim());
+    }
+
+    @Transactional
+    public void yeuCauChinhCong(String username, Long maCaLam, YeuCauChinhCongRequest request) {
+        Long employee = repository.nhanVienCuaTaiKhoan(username);
+        if (!repository.caThuocNhanVien(maCaLam, employee)) throw new org.springframework.security.access.AccessDeniedException("Bạn chỉ được gửi yêu cầu cho ca của mình.");
+        if (request == null || request.gioMoi() == null || request.lyDo() == null || request.lyDo().isBlank() || request.lyDo().length() > 500 || !List.of("BAT_DAU","KET_THUC").contains(request.truongDuocSua())) throw new IllegalArgumentException("Chọn mốc giờ và nhập lý do (tối đa 500 ký tự).");
+        Long account = repository.layMaTaiKhoan(username);
+        var ca = repository.timCaCuaNhanVien(maCaLam, employee).orElseThrow(() -> new IllegalArgumentException("Không tìm thấy ca."));
+        if ("BAT_DAU".equals(request.truongDuocSua()) && ca.ketThucLuc()!=null && request.gioMoi().isAfter(ca.ketThucLuc())) throw new IllegalArgumentException("Giờ vào phải trước giờ ra.");
+        if ("KET_THUC".equals(request.truongDuocSua()) && (ca.batDauLuc()==null || request.gioMoi().isBefore(ca.batDauLuc()))) throw new IllegalArgumentException("Giờ ra phải sau giờ vào.");
+        repository.taoYeuCauChinhCong(maCaLam, account, request.truongDuocSua(), request.gioMoi(), request.lyDo().trim());
+    }
+
+    public List<java.util.Map<String,Object>> yeuCauChoDuyet(String username) { return repository.yeuCauChoDuyet(layCuaHang(username)); }
+
+    @Transactional
+    public void xuLyYeuCau(String username, Long id, boolean approve, String note) {
+        if (repository.xuLyYeuCau(id, repository.layMaTaiKhoan(username), approve, note) == 0) throw new IllegalArgumentException("Yêu cầu không tồn tại hoặc đã được xử lý.");
+    }
+
+    @Transactional
+    public void suaDeXuatCong(String username, Long id, YeuCauChinhCongRequest request) {
+        if (request == null || request.gioMoi() == null || request.lyDo() == null || request.lyDo().isBlank() || !List.of("BAT_DAU","KET_THUC").contains(request.truongDuocSua())) throw new IllegalArgumentException("Chọn mốc giờ và nhập lý do.");
+        if (repository.suaDeXuatCong(id,request.truongDuocSua(),request.gioMoi(),request.lyDo().trim(),layCuaHang(username))==0) throw new IllegalArgumentException("Yêu cầu không tồn tại hoặc đã xử lý.");
+    }
+
 }

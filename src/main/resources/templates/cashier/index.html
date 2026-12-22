@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <title>Bán hàng tại quầy | FoodChain</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        :root{--ink:#17352d;--green:#197355;--line:#e3ebe5;--muted:#718078;--bg:#f4f7f4}
+        *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Segoe UI",sans-serif}
+        .cashier-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px clamp(18px,4vw,54px);background:#fff;border-bottom:1px solid var(--line)}
+        .brand{display:flex;align-items:center;gap:12px;color:var(--ink);font-weight:850;text-decoration:none}.brand-icon{display:grid;width:40px;height:40px;place-items:center;border-radius:12px;background:linear-gradient(135deg,#176b52,#12823d);color:#fff;font-size:1.2rem}
+        .user-area{display:flex;align-items:center;gap:12px}.user-name{font-weight:700}.logout button{padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font-weight:700}
+        main{width:min(1320px,calc(100% - 36px));margin:30px auto}.intro{position:relative;isolation:isolate;display:flex;min-height:190px;align-items:center;justify-content:space-between;gap:20px;overflow:hidden;margin-bottom:20px;padding:28px 34px;border:1px solid #d9e5d5;border-radius:20px;color:#fff;background:linear-gradient(90deg,#123d32 0%,#176b48e8 42%,#176b4850 100%),url(https://images.unsplash.com/photo-1771659753573-e8498a262168?auto=format&fit=crop&w=1400&q=82) right center/cover,#176b48;box-shadow:0 14px 30px #17352d18}.intro h1{font-size:clamp(1.55rem,3vw,2.2rem);font-weight:850;letter-spacing:-.04em;color:#fff}.intro p{margin:0;color:#e3f1e5}.intro:after{position:absolute;z-index:-1;right:7%;top:50%;width:120px;height:120px;transform:translateY(-50%);border:1px solid #ffffff55;border-radius:50%;box-shadow:0 0 0 18px #ffffff13,0 0 0 40px #ffffff0b;content:""}.shift-badge{padding:8px 12px;border:1px solid #d5e8dc;border-radius:99px;background:#edf7f0;color:#24734f;font-size:.84rem;font-weight:750}
+        .workspace{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(360px,.9fr);gap:16px}.panel{border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 10px 30px #17352d08}.panel-head{display:flex;align-items:center;justify-content:space-between;padding:16px 19px;border-bottom:1px solid var(--line)}.panel-head h2{margin:0;font-size:1rem;font-weight:800}.panel-body{padding:18px}.search-box{display:flex;gap:9px}.search-box input,.field{min-width:0;flex:1;padding:11px 13px;border:1px solid var(--line);border-radius:10px;font:inherit}.search-box input:focus,.field:focus{outline:3px solid #19735520;border-color:var(--green)}.search-box button,.primary{padding:10px 14px;border:0;border-radius:10px;background:var(--green);color:#fff;font-weight:750}.hint{margin:8px 0 0;color:var(--muted);font-size:.82rem}.status{min-height:20px;margin-top:9px;font-size:.88rem}.amount-error{margin-top:6px;color:#b42318;font-size:.82rem;font-weight:700}.error{color:#b42318}.success{color:#197355}.section-label{margin:19px 0 9px;font-size:.9rem;font-weight:800}
+        .result-list{display:grid;gap:8px;margin-top:10px}.result{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--line);border-radius:11px}.result small{display:block;color:var(--muted)}.result strong{font-size:.92rem}.result .price{white-space:nowrap;font-weight:800}.result button{border:0;border-radius:8px;background:#e8f4ee;color:var(--green);padding:7px 10px;font-weight:750}.result button:disabled{opacity:.45}.cart-count{padding:4px 8px;border-radius:7px;background:#f2f5f2;font-size:.78rem;font-weight:750}.cart-empty{display:grid;min-height:110px;place-content:center;text-align:center;color:var(--muted)}.cart-empty i{font-size:1.5rem}.cart-table{width:100%;border-collapse:collapse}.cart-table th,.cart-table td{padding:9px 4px;border-bottom:1px solid var(--line);text-align:left;font-size:.83rem}.cart-table th{color:var(--muted);font-size:.75rem}.qty{display:flex;align-items:center;gap:6px}.qty button,.remove{border:0;background:none;color:var(--green)}.cart-total{display:flex;justify-content:space-between;padding:14px 0;border-top:1px solid var(--line);font-weight:850}.cart-total.subtotal{padding:10px 0 4px;border-top:0;color:var(--muted);font-size:.88rem;font-weight:650}.discount-summary{margin:8px 0;padding:12px;border:1px solid #d5e8dc;border-radius:11px;background:#f6fbf7;font-size:.85rem}.discount-summary-row{display:flex;justify-content:space-between;gap:12px;padding:3px 0}.discount-summary .discount-value{color:#197355;font-weight:750}.promotion-list{margin:5px 0 0;padding-left:19px;color:#527161}.field-label{display:block;margin:12px 0 6px;font-size:.84rem;font-weight:750}.customer-results{display:grid;gap:6px;margin-top:7px}.customer-option{padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;text-align:left}.customer-option:hover{border-color:var(--green)}.selected-customer{display:flex;justify-content:space-between;gap:10px;padding:9px 11px;border:1px solid #d5e8dc;border-radius:9px;background:#edf7f0;color:#24734f;font-size:.86rem}.pay-button{width:100%;padding:12px;border:0;border-radius:10px;background:var(--green);color:#fff;font-weight:800}.pay-button:disabled{background:#dfe9e2;color:#809087}.notice{display:flex;gap:11px;margin-top:16px;padding:13px 16px;border:1px solid #d5e8dc;border-radius:12px;background:#f2faf4;color:#396a4d;font-size:.88rem}.notice.warning{border-color:#eadfbf;background:#fffaf0;color:#6c5a2e}
+        .bank-qr-panel{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:15px;padding:16px;border:1px solid #d5e8dc;border-radius:13px;background:#f6fbf7;text-align:center}.bank-qr-panel h3{margin:0;color:var(--ink);font-size:1rem;font-weight:800}.bank-qr-panel p{margin:0;color:var(--muted);font-size:.83rem}.bank-qr-panel img{width:min(280px,100%);height:auto;padding:8px;border:1px solid var(--line);border-radius:10px;background:#fff}.bank-qr-amount{color:var(--green);font-size:1.15rem}
+        @media(max-width:850px){.workspace{grid-template-columns:1fr}.intro{align-items:flex-start;flex-direction:column}}@media(max-width:560px){main{width:calc(100% - 22px);margin:18px auto}.cashier-header{padding:12px}.user-name{display:none}.panel-body{padding:14px}.search-box button{padding-inline:10px}}
+    </style>
+    <link rel="stylesheet" th:href="@{/css/unified.css}">
+</head>
+<body>
+<header class="cashier-header">
+    <a class="brand" th:href="@{/cashier}"><span class="brand-icon"><i class="bi bi-receipt-cutoff"></i></span><span>FoodChain<small class="d-block text-secondary fw-normal">Bán hàng tại quầy</small></span></a>
+    <div class="user-area"><a class="btn btn-sm btn-outline-success" th:href="@{/cashier/timekeeping}"><i class="bi bi-clock-history me-1"></i>Chấm công</a><span class="user-name" th:text="${username}">thu ngân</span><form class="logout m-0" th:action="@{/logout}" method="post"><button type="submit"><i class="bi bi-box-arrow-right me-1"></i>Đăng xuất</button></form></div>
+</header>
+<main>
+    <div class="intro"><div><h1>Quầy bán hàng</h1><p>Tìm sản phẩm, chọn khách hàng và hoàn tất thanh toán.</p></div><span class="shift-badge" id="shift-badge"><i class="bi bi-clock me-1"></i>Đang kiểm tra ca…</span></div>
+    <div class="workspace">
+        <section class="panel"><div class="panel-head"><h2><i class="bi bi-upc-scan me-2 text-success"></i>Quét mã hoặc tìm sản phẩm</h2></div><div class="panel-body">
+            <form class="search-box" id="product-form"><input id="product-keyword" type="search" placeholder="Quét mã vạch, nhập mã hoặc tên sản phẩm" autocomplete="off" aria-label="Tìm sản phẩm"><button type="submit"><i class="bi bi-search me-1"></i>Tìm</button></form>
+            <p class="hint">Máy quét USB hoạt động như bàn phím: quét mã rồi nhấn Enter.</p><div id="product-status" class="status" aria-live="polite"></div><div id="product-results" class="result-list"></div>
+        </div></section>
+        <section class="panel"><div class="panel-head"><h2><i class="bi bi-cart3 me-2 text-success"></i>Hóa đơn hiện tại</h2><span class="cart-count" id="cart-count">0 sản phẩm</span></div><div class="panel-body">
+            <div id="cart-empty" class="cart-empty"><div><i class="bi bi-cart-x"></i><p class="mt-2 mb-0">Quét hoặc tìm sản phẩm để bắt đầu.</p></div></div>
+            <div class="table-responsive"><table class="cart-table" id="cart-table" hidden><thead><tr><th>Sản phẩm</th><th>SL</th><th>Tiền</th><th></th></tr></thead><tbody id="cart-lines"></tbody></table></div>
+            <div id="customer-discount-fields">
+                <label class="field-label" for="customer-keyword">Khách hàng (không bắt buộc)</label><div id="selected-customer" class="selected-customer" hidden></div>
+                <div class="search-box"><input class="field" id="customer-keyword" type="search" placeholder="Tìm theo tên, số điện thoại hoặc mã thành viên" autocomplete="off"><button class="primary" id="customer-search" type="button">Tìm</button></div><div id="customer-results" class="customer-results"></div>
+                <label class="field-label" for="customer-voucher">Voucher thành viên</label>
+                <select class="field w-100" id="customer-voucher" disabled><option value="">Chọn khách hàng để xem voucher</option></select>
+                <div class="hint" id="voucher-help">Chỉ dùng được voucher chưa sử dụng, còn hạn và thuộc khách hàng đã chọn.</div>
+            </div>
+            <label class="field-label" for="payment-method">Phương thức thanh toán</label><select class="field w-100" id="payment-method"><option value="TIEN_MAT">Tiền mặt</option><option value="QR_NGAN_HANG">QR mô phỏng (DEMO)</option></select>
+            <div id="cash-fields"><label class="field-label" for="amount-received">Tiền khách đưa</label><input class="field w-100" id="amount-received" type="number" min="0" step="1" placeholder="Nhập số tiền khách đưa"><div class="hint" id="change-due"></div><div class="amount-error" id="amount-error" role="alert" hidden>Tiền khách đưa không được âm.</div></div>
+            <div id="qr-fields" class="notice mt-2" hidden><i class="bi bi-qr-code"></i><span id="qr-mode-hint">QR demo có mã hóa đơn và số tiền sẽ hiện sau khi tạo hóa đơn; không phát sinh chuyển khoản thật.</span></div>
+            <div class="notice warning mt-2" id="add-items-notice" hidden><i class="bi bi-pencil-square"></i><span id="add-items-notice-text"></span></div>
+            <div class="cart-total subtotal"><span id="cart-subtotal-label">Tạm tính</span><span id="cart-subtotal">0 ₫</span></div>
+            <div class="discount-summary" id="discount-summary" hidden>
+                <div class="discount-summary-row"><span>Khuyến mãi</span><span class="discount-value" id="promotion-discount">0 ₫</span></div>
+                <ul class="promotion-list" id="applied-promotions"></ul>
+                <div class="discount-summary-row"><span id="voucher-discount-label">Voucher</span><span class="discount-value" id="voucher-discount">0 ₫</span></div>
+                <div class="hint" id="discount-preview-status"></div>
+            </div>
+            <div class="cart-total"><span id="cart-total-label">Tổng thanh toán</span><span id="cart-total">0 ₫</span></div>
+            <div class="cart-total" id="updated-invoice-total-preview" hidden><span>Ước tính trước khi tính lại ưu đãi</span><span id="updated-invoice-total">0 ₫</span></div>
+            <button class="pay-button" id="checkout-button" type="button" disabled>Hoàn tất hóa đơn tiền mặt</button><div id="checkout-status" class="status" aria-live="polite"></div>
+            <button class="result button w-100 mt-2" id="cancel-add-items" type="button" hidden>Hủy thêm món, giữ QR hiện tại</button>
+            <section class="bank-qr-panel" id="bank-qr-panel" aria-live="polite" hidden>
+                <h3><i class="bi bi-qr-code-scan me-2"></i><span id="bank-qr-title">Mã QR mô phỏng</span></h3>
+                <p>Hóa đơn <strong id="bank-invoice-code"></strong></p>
+                <img id="bank-qr-image" alt="Mã QR mô phỏng, không dùng để chuyển khoản">
+                <strong class="bank-qr-amount" id="bank-qr-amount"></strong>
+                <p id="bank-account-details" hidden></p>
+                <span class="hint" id="bank-payment-state">Kết quả mô phỏng, không có tiền thật được chuyển.</span>
+                <div id="bank-reference-fields" class="w-100" hidden>
+                    <label class="field-label w-100 text-start" for="bank-reference">Mã giao dịch ngân hàng (không bắt buộc)</label>
+                    <input class="field w-100" id="bank-reference" maxlength="100" placeholder="Nhập mã giao dịch nếu có">
+                </div>
+                <button class="primary w-100" id="confirm-bank-transfer" type="button">Mô phỏng thanh toán thành công</button>
+                <small class="hint" id="bank-confirm-hint">Nút này chỉ cập nhật trạng thái demo trong hệ thống; không xác nhận giao dịch ngân hàng.</small>
+                <div class="w-100 border-top pt-3 mt-2">
+                    <button class="result button w-100 mb-2" id="add-items-to-invoice" type="button">Thêm món vào hóa đơn</button>
+                    <small class="hint d-block mb-3">Khi cập nhật món, QR hiện tại sẽ hết hiệu lực và hệ thống tạo QR mới theo tổng tiền mới.</small>
+                    <label class="field-label w-100 text-start" for="cash-fallback-amount" id="cash-fallback-label">Tiền mặt khách đưa nếu QR thất bại</label>
+                    <input class="field w-100 mb-2" id="cash-fallback-amount" type="number" min="0" step="1000" placeholder="Nhập số tiền khách đưa">
+                    <button class="primary w-100" id="switch-to-cash" type="button">QR thất bại — xác nhận nhận tiền mặt</button>
+                    <small class="hint d-block mt-2" id="cash-fallback-hint"></small>
+                </div>
+            </section>
+        </div></section>
+    </div>
+    <div class="notice" id="page-notice"><i class="bi bi-info-circle"></i><span id="page-notice-text">Chế độ DEMO: hệ thống tạo QR mô phỏng; không có tiền thật được chuyển.</span></div>
+    <section class="panel mt-3"><div class="panel-head"><h2><i class="bi bi-receipt me-2 text-success"></i>Hóa đơn vừa tạo</h2><button class="result button" id="refresh-invoices" type="button">Tải lại</button></div><div class="panel-body" id="recent-invoices"><span class="hint">Đang tải hóa đơn…</span></div></section>
+</main>
+<script th:inline="none">
+    const cart = new Map();
+    let selectedCustomer = null;
+    let selectedVoucherKhId = null;
+    let discountPreview = null;
+    let previewLoading = false;
+    let previewSequence = 0;
+    let voucherLoadSequence = 0;
+    let previewTimer = null;
+    let shiftOpen = false;
+    let vietQrAvailable = false;
+    let vietQrDemoMode = true;
+    let pendingQrIsDemo = true;
+    let pendingQrInvoiceCode = null;
+    let pendingQrPaymentId = null;
+    let pendingQrTotal = 0;
+    let addingItemsToPendingInvoice = false;
+    let cashAmountEdited = false;
+    const csrf = document.querySelector('meta[name="_csrf"]')?.content;
+    const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
+    const money = value => new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 }).format(value) + ' ₫';
+    const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+    async function loadSession() {
+        const badge = document.getElementById('shift-badge');
+        try {
+            const response = await fetch('/cashier/api/session');
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.message || 'Không tải được thông tin ca.');
+            shiftOpen = data.shiftOpen;
+            vietQrAvailable = data.vietQrAvailable;
+            vietQrDemoMode = data.vietQrDemoMode;
+            badge.innerHTML = `<i class="bi bi-${shiftOpen ? 'check-circle' : 'exclamation-circle'} me-1"></i>${safe(data.storeName)} · ${safe(data.shiftName)}`;
+            const vietQrOption = document.querySelector('#payment-method option[value="QR_NGAN_HANG"]');
+            vietQrOption.disabled = !vietQrAvailable;
+            vietQrOption.textContent = vietQrDemoMode
+                ? 'QR mô phỏng (DEMO)'
+                : 'VietQR chuyển khoản thật';
+            document.getElementById('qr-mode-hint').textContent = vietQrDemoMode
+                ? 'QR demo có mã hóa đơn và số tiền sẽ hiện sau khi tạo hóa đơn; không phát sinh chuyển khoản thật.'
+                : 'QR VietQR có số tiền và mã hóa đơn sẽ hiện sau khi tạo hóa đơn.';
+            document.getElementById('page-notice-text').textContent = vietQrDemoMode
+                ? 'Chế độ DEMO: QR chỉ chứa thông tin mô phỏng; không dùng ứng dụng ngân hàng để chuyển tiền.'
+                : vietQrAvailable
+                    ? 'Khách quét VietQR để chuyển khoản. Thu ngân kiểm tra giao dịch trong ứng dụng ngân hàng rồi xác nhận nhận tiền.'
+                    : 'VietQR thật chưa được cấu hình. Chọn tiền mặt hoặc cấu hình tài khoản nhận tiền trước khi dùng chuyển khoản.';
+            updateCheckoutButton();
+        } catch (error) {
+            badge.textContent = 'Chưa xác định cửa hàng';
+            setStatus('checkout-status', error.message, true);
+        }
+    }
+
+    document.getElementById('product-form').addEventListener('submit', async event => {
+        event.preventDefault();
+        const input = document.getElementById('product-keyword');
+        const keyword = input.value.trim();
+        if (!keyword) return;
+        setStatus('product-status', 'Đang tìm sản phẩm…');
+        const response = await fetch(`/cashier/api/products/search?keyword=${encodeURIComponent(keyword)}`);
+        const products = await response.json();
+        if (!response.ok) { setStatus('product-status', products.message || 'Không tìm được sản phẩm.', true); return; }
+        renderProducts(products);
+        const exact = products.find(p => p.barcode === keyword || p.code === keyword);
+        if (exact) addProduct(exact);
+        else if (products.length === 0) setStatus('product-status', 'Không tìm thấy sản phẩm.', true);
+        else setStatus('product-status', `Tìm thấy ${products.length} sản phẩm. Chọn mặt hàng cần thêm.`);
+        input.select();
+    });
+
+    function renderProducts(products) {
+        const host = document.getElementById('product-results');
+        host.replaceChildren();
+        products.forEach(product => {
+            const row = document.createElement('div'); row.className = 'result';
+            const available = Number(product.stock) || 0;
+            const stockLabel = available <= 0 ? 'HẾT HÀNG' : `Còn ${available} ${safe(product.unit)}`;
+            row.innerHTML = `<div><strong>${safe(product.name)}</strong><small>${safe(product.code)} · <b class="${available <= 0 ? 'text-danger' : available <= Number(product.minStock || 0) ? 'text-warning' : 'text-success'}">${stockLabel}</b></small></div><span class="price">${money(Number(product.price))}</span><button type="button" ${available <= 0 ? 'disabled' : ''}>${available <= 0 ? 'Hết hàng' : 'Thêm'}</button>`;
+            row.querySelector('button').addEventListener('click', () => addProduct(product));
+            host.append(row);
+        });
+    }
+
+    function addProduct(product) {
+        if (Number(product.stock) <= 0) { setStatus('product-status', 'Sản phẩm đã hết tồn tại cửa hàng.', true); return; }
+        const current = cart.get(product.id);
+        if (current && current.quantity + 1 > Number(product.stock)) { setStatus('product-status', 'Số lượng vượt tồn kho hiện có.', true); return; }
+        if (current) current.quantity += 1;
+        else cart.set(product.id, {...product, price:Number(product.price), quantity:1});
+        setStatus('product-status', `Đã thêm ${product.name} vào hóa đơn.`);
+        renderCart();
+        document.getElementById('product-keyword').focus();
+    }
+
+    function renderCart() {
+        const body = document.getElementById('cart-lines'); body.replaceChildren();
+        let count = 0, total = 0;
+        for (const [id,item] of cart) {
+            count += item.quantity; total += item.price * item.quantity;
+            const row = document.createElement('tr');
+            row.innerHTML = `<td>${safe(item.name)}<small class="d-block text-secondary">${money(item.price)} / ${safe(item.unit)}</small></td><td><div class="qty"><button type="button">−</button><span>${item.quantity}</span><button type="button">+</button></div></td><td>${money(item.price*item.quantity)}</td><td><button class="remove" type="button"><i class="bi bi-trash"></i></button></td>`;
+            const buttons=row.querySelectorAll('button'); buttons[0].onclick=()=>changeQty(id,-1); buttons[1].onclick=()=>changeQty(id,1); buttons[2].onclick=()=>{cart.delete(id);renderCart()}; body.append(row);
+        }
+        document.getElementById('cart-empty').hidden=cart.size>0; document.getElementById('cart-table').hidden=cart.size===0;
+        document.getElementById('cart-count').textContent=`${count} sản phẩm`;
+        document.getElementById('cart-subtotal').textContent=money(total);
+        document.getElementById('cart-subtotal-label').textContent=addingItemsToPendingInvoice?'Tạm tính món thêm':'Tạm tính';
+        document.getElementById('cart-total').textContent=money(discountPreview?.total ?? total);
+        document.getElementById('cart-total-label').textContent=addingItemsToPendingInvoice?'Ước tính tổng mới':'Tổng thanh toán';
+        const totalPreview=document.getElementById('updated-invoice-total-preview');totalPreview.hidden=!addingItemsToPendingInvoice;
+        if(addingItemsToPendingInvoice)document.getElementById('updated-invoice-total').textContent=money(pendingQrTotal+total);
+        if (!addingItemsToPendingInvoice) syncCashAmount(total);
+        requestDiscountPreview(); updateChange(); updateCheckoutButton();
+    }
+    function syncCashAmount(total) {
+        if (cashAmountEdited) return;
+        document.getElementById('amount-received').value = total > 0 ? String(Math.ceil(total)) : '';
+    }
+    function changeQty(id,delta){const item=cart.get(id);if(!item)return;const next=item.quantity+delta;if(next<=0)cart.delete(id);else if(next<=Number(item.stock))item.quantity=next;else setStatus('checkout-status','Số lượng vượt tồn kho.',true);renderCart()}
+
+    function requestDiscountPreview() {
+        const summary = document.getElementById('discount-summary');
+        const status = document.getElementById('discount-preview-status');
+        clearTimeout(previewTimer);
+        previewSequence += 1;
+        if (addingItemsToPendingInvoice) {
+            previewLoading = false;
+            discountPreview = null;
+            summary.hidden = true;
+            return;
+        }
+        if (cart.size === 0) {
+            previewLoading = false;
+            discountPreview = null;
+            summary.hidden = true;
+            document.getElementById('cart-total').textContent = money(0);
+            updateCheckoutButton();
+            return;
+        }
+
+        const sequence = previewSequence;
+        previewLoading = true;
+        discountPreview = null;
+        summary.hidden = false;
+        document.getElementById('promotion-discount').textContent = '0 ₫';
+        document.getElementById('voucher-discount').textContent = '0 ₫';
+        document.getElementById('voucher-discount-label').textContent = 'Voucher';
+        document.getElementById('applied-promotions').replaceChildren();
+        status.textContent = 'Đang kiểm tra khuyến mãi và voucher…';
+        status.className = 'hint';
+        document.getElementById('cart-total').textContent =
+            money([...cart.values()].reduce((sum, item) => sum + item.price * item.quantity, 0));
+        updateCheckoutButton();
+        previewTimer = setTimeout(async () => {
+            const headers = {'Content-Type':'application/json', Accept:'application/json'};
+            if (csrf && csrfHeader) headers[csrfHeader] = csrf;
+            try {
+                const response = await fetch('/cashier/api/discount-preview', {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify({
+                        customerId: selectedCustomer?.id || null,
+                        voucherKhId: selectedVoucherKhId,
+                        items: [...cart.values()].map(item => ({productId:item.id, quantity:item.quantity}))
+                    })
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.message || 'Không thể tính ưu đãi.');
+                if (sequence !== previewSequence) return;
+                discountPreview = result;
+                previewLoading = false;
+                if (!addingItemsToPendingInvoice) syncCashAmount(Number(result.total));
+                updateDiscountSummary();
+                document.getElementById('cart-subtotal').textContent = money(Number(result.subtotal));
+                document.getElementById('cart-total').textContent = money(Number(result.total));
+                updateChange();
+                updateCheckoutButton();
+            } catch (error) {
+                if (sequence !== previewSequence) return;
+                discountPreview = null;
+                previewLoading = false;
+                status.textContent = error.message;
+                status.className = 'hint error';
+                updateCheckoutButton();
+            }
+        }, 120);
+    }
+
+    function updateDiscountSummary() {
+        const summary = document.getElementById('discount-summary');
+        if (addingItemsToPendingInvoice || cart.size === 0 || !discountPreview) {
+            summary.hidden = true;
+            return;
+        }
+        summary.hidden = false;
+        document.getElementById('promotion-discount').textContent =
+            '−' + money(Number(discountPreview.promotionDiscount));
+        document.getElementById('voucher-discount').textContent =
+            '−' + money(Number(discountPreview.voucherDiscount));
+        document.getElementById('voucher-discount-label').textContent =
+            discountPreview.voucherName ? `Voucher · ${discountPreview.voucherName}` : 'Voucher';
+        const list = document.getElementById('applied-promotions');
+        list.replaceChildren();
+        (discountPreview.promotions || []).forEach(promotion => {
+            const item = document.createElement('li');
+            item.textContent = `${promotion.name} (${promotion.code}) · −${money(Number(promotion.amount))}`;
+            list.append(item);
+        });
+        const status = document.getElementById('discount-preview-status');
+        status.textContent = discountPreview.promotions?.length || discountPreview.voucherName
+            ? 'Ưu đãi được tính tự động từ chương trình còn hiệu lực và voucher của khách.'
+            : 'Chưa có khuyến mãi hoặc voucher phù hợp với hóa đơn.';
+        status.className = 'hint';
+    }
+
+    document.getElementById('customer-search').addEventListener('click', searchCustomers);
+    document.getElementById('customer-keyword').addEventListener('keydown', event=>{if(event.key==='Enter'){event.preventDefault();searchCustomers()}});
+    async function searchCustomers(){const q=document.getElementById('customer-keyword').value.trim();if(!q)return;const host=document.getElementById('customer-results');host.textContent='Đang tìm…';const response=await fetch(`/cashier/api/customers/search?keyword=${encodeURIComponent(q)}`);const customers=await response.json();host.replaceChildren();if(!response.ok){host.textContent=customers.message||'Không tìm được khách hàng.';return}if(!customers.length){host.textContent='Không tìm thấy khách hàng.';return}customers.forEach(customer=>{const button=document.createElement('button');button.className='customer-option';button.type='button';button.innerHTML=`<strong>${safe(customer.name)}</strong><small class="d-block text-secondary">${safe(customer.phone)} · ${safe(customer.code||'Thành viên')} · ${Number(customer.points).toLocaleString('vi-VN')} điểm</small>`;button.onclick=()=>selectCustomer(customer);host.append(button)})}
+    function selectCustomer(customer){selectedCustomer=customer;selectedVoucherKhId=null;const chip=document.getElementById('selected-customer');chip.hidden=false;chip.innerHTML=`<span><strong>${safe(customer.name)}</strong> · ${safe(customer.phone)}</span><button type="button" class="remove">Bỏ chọn</button>`;chip.querySelector('button').onclick=clearSelectedCustomer;document.getElementById('customer-results').replaceChildren();loadCustomerVouchers(customer.id);requestDiscountPreview()}
+    function clearSelectedCustomer(){voucherLoadSequence++;selectedCustomer=null;selectedVoucherKhId=null;document.getElementById('selected-customer').hidden=true;document.getElementById('customer-voucher').replaceChildren(new Option('Chọn khách hàng để xem voucher',''));document.getElementById('customer-voucher').disabled=true;document.getElementById('voucher-help').textContent='Chỉ dùng được voucher chưa sử dụng, còn hạn và thuộc khách hàng đã chọn.';requestDiscountPreview()}
+    async function loadCustomerVouchers(customerId){const sequence=++voucherLoadSequence;const select=document.getElementById('customer-voucher');select.disabled=true;select.replaceChildren(new Option('Đang tải voucher…',''));document.getElementById('voucher-help').textContent='Đang kiểm tra voucher còn hiệu lực…';try{const response=await fetch(`/cashier/api/customers/${encodeURIComponent(customerId)}/vouchers`);const vouchers=await response.json();if(!response.ok)throw new Error(vouchers.message||'Không tải được voucher.');if(sequence!==voucherLoadSequence)return;select.replaceChildren(new Option(vouchers.length?'Không áp dụng voucher':'Khách hàng chưa có voucher hợp lệ',''));vouchers.forEach(voucher=>{const discount=voucher.discountType==='PHAN_TRAM'?`${Number(voucher.discountValue)}%`:money(Number(voucher.discountValue));const option=new Option(`${voucher.name} (${voucher.code}) · giảm ${discount} · đơn tối thiểu ${money(Number(voucher.minOrder))}`,String(voucher.voucherKhId));select.append(option)});select.disabled=vouchers.length===0;document.getElementById('voucher-help').textContent=vouchers.length?'Chọn một voucher của khách; hệ thống tự kiểm tra hạn và mức tối thiểu.':'Voucher chưa dùng, còn hạn sẽ xuất hiện tại đây.'}catch(error){if(sequence!==voucherLoadSequence)return;select.replaceChildren(new Option('Không tải được voucher',''));document.getElementById('voucher-help').textContent=error.message}requestDiscountPreview()}
+    document.getElementById('customer-voucher').addEventListener('change',event=>{selectedVoucherKhId=event.target.value?Number(event.target.value):null;requestDiscountPreview()});
+
+    document.getElementById('payment-method').addEventListener('change',()=>{const cash=document.getElementById('payment-method').value==='TIEN_MAT';document.getElementById('cash-fields').hidden=!cash;document.getElementById('qr-fields').hidden=cash;updateChange();updateCheckoutButton()});
+    document.getElementById('amount-received').addEventListener('input',()=>{cashAmountEdited=true;updateAmountValidation();updateChange();updateCheckoutButton()});
+    function updateAmountValidation(){const input=document.getElementById('amount-received');const invalid=input.value.trim()!==''&&Number(input.value)<0;input.setCustomValidity(invalid?'Tiền khách đưa không được âm.':'');const error=document.getElementById('amount-error');error.hidden=!invalid;input.setAttribute('aria-invalid',String(invalid));return !invalid}
+    function updateChange(){const hint=document.getElementById('change-due');const cash=document.getElementById('payment-method').value==='TIEN_MAT';const amount=Number(document.getElementById('amount-received').value||0);const rawTotal=[...cart.values()].reduce((s,p)=>s+p.price*p.quantity,0);const total=discountPreview?.total??rawTotal;if(!cash||!total){hint.textContent='';hint.className='hint';return}if(amount>=total){hint.textContent='Tiền thối lại: '+money(amount-total);hint.className='hint success';return}hint.textContent=amount>0?'Còn thiếu '+money(total-amount)+' để hoàn tất hóa đơn.':'Cần nhận ít nhất '+money(total)+' để hoàn tất hóa đơn.';hint.className='hint error'}
+    function updateCheckoutButton(){const button=document.getElementById('checkout-button');const rawTotal=[...cart.values()].reduce((s,p)=>s+p.price*p.quantity,0);const total=addingItemsToPendingInvoice?rawTotal:(discountPreview?.total??rawTotal);const method=document.getElementById('payment-method').value;const cash=method==='TIEN_MAT';const amount=Number(document.getElementById('amount-received').value||0);const valid=cash?updateAmountValidation():true;const enough=!cash||amount>=total;const priceReady=addingItemsToPendingInvoice||(discountPreview!==null&&!previewLoading);if(!addingItemsToPendingInvoice)button.textContent=cash?'Hoàn tất hóa đơn tiền mặt':'Tạo QR thanh toán';button.disabled=!shiftOpen||cart.size===0||!priceReady||!valid||!enough||(method==='QR_NGAN_HANG'&&!vietQrAvailable)}
+    document.getElementById('checkout-button').addEventListener('click', async () => {
+        if (addingItemsToPendingInvoice) {
+            await updatePendingQrInvoice();
+            return;
+        }
+        const button = document.getElementById('checkout-button');
+        button.disabled = true;
+        const method = document.getElementById('payment-method').value;
+        setStatus('checkout-status', method === 'TIEN_MAT'
+            ? 'Đang hoàn tất hóa đơn tiền mặt…'
+            : 'Đang tạo hóa đơn và mã QR…');
+        const headers = {'Content-Type':'application/json', Accept:'application/json'};
+        if (csrf && csrfHeader) headers[csrfHeader] = csrf;
+        try {
+            const response = await fetch('/cashier/api/checkout', {
+                method: 'POST',
+                headers,
+                body: JSON.stringify({
+                    customerId: selectedCustomer?.id || null,
+                    voucherKhId: selectedVoucherKhId,
+                    paymentMethod: method,
+                    amountReceived: Number(document.getElementById('amount-received').value || 0),
+                    bankReference: null,
+                    items: [...cart.values()].map(p => ({productId:p.id, quantity:p.quantity}))
+                })
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.message || 'Không thể tạo hóa đơn.');
+            cart.clear();
+            clearSelectedCustomer();
+            document.getElementById('customer-keyword').value = '';
+            document.getElementById('amount-received').value = '';
+            cashAmountEdited = false;
+            renderCart();
+            await loadInvoices();
+            if (method === 'QR_NGAN_HANG') {
+                showVietQr(result);
+            } else {
+                document.getElementById('bank-qr-panel').hidden = true;
+                setStatus('checkout-status', `Hóa đơn ${result.invoiceCode}: Đã thanh toán. Tổng ${money(Number(result.total))}${Number(result.change) > 0 ? ' · Thối lại ' + money(Number(result.change)) : ''}`);
+            }
+        } catch (error) {
+            setStatus('checkout-status', error.message, true);
+        } finally {
+            updateCheckoutButton();
+        }
+    });
+
+    async function updatePendingQrInvoice() {
+        const button = document.getElementById('checkout-button');
+        button.disabled = true;
+        setStatus('checkout-status', 'Đang cập nhật hóa đơn và tạo QR mới…');
+        const headers = {'Content-Type':'application/json', Accept:'application/json'};
+        if (csrf && csrfHeader) headers[csrfHeader] = csrf;
+        try {
+            const response = await fetch(
+                `/cashier/api/invoices/${encodeURIComponent(pendingQrInvoiceCode)}/add-items`,
+                {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify({
+                        paymentId: pendingQrPaymentId,
+                        items: [...cart.values()].map(p => ({productId:p.id, quantity:p.quantity}))
+                    })
+                }
+            );
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.message || 'Không thể cập nhật hóa đơn.');
+            cart.clear();
+            addingItemsToPendingInvoice = false;
+            resetAddItemsMode();
+            renderCart();
+            await loadInvoices();
+            showVietQr(result);
+        } catch (error) {
+            setStatus('checkout-status', error.message, true);
+        } finally {
+            updateCheckoutButton();
+        }
+    }
+
+    function showVietQr(result) {
+        const panel = document.getElementById('bank-qr-panel');
+        pendingQrInvoiceCode = result.invoiceCode;
+        pendingQrPaymentId = result.paymentId;
+        pendingQrTotal = Number(result.total);
+        pendingQrIsDemo = Boolean(result.demoMode);
+        panel.hidden = false;
+        const image = document.getElementById('bank-qr-image');
+        image.hidden = false;
+        image.src = result.qrCodeUrl;
+        image.alt = pendingQrIsDemo ? 'Mã QR demo, không dùng để chuyển khoản' : 'Mã VietQR chuyển khoản';
+        document.getElementById('bank-invoice-code').textContent = result.invoiceCode;
+        document.getElementById('bank-qr-amount').textContent = money(pendingQrTotal);
+        document.getElementById('bank-qr-title').textContent = pendingQrIsDemo ? 'Mã QR mô phỏng' : 'Quét bằng ứng dụng ngân hàng';
+        const accountDetails = document.getElementById('bank-account-details');
+        accountDetails.hidden = pendingQrIsDemo;
+        accountDetails.textContent = pendingQrIsDemo ? '' : `${result.accountName} · ${result.accountNumber} · Mã ngân hàng ${result.bankId}`;
+        document.getElementById('bank-payment-state').textContent = pendingQrIsDemo
+            ? 'Kết quả thanh toán đang chờ thu ngân mô phỏng xác nhận. Không có tiền thật được chuyển.'
+            : 'Chờ khách chuyển khoản. Thu ngân cần kiểm tra giao dịch trước khi xác nhận.';
+        document.getElementById('bank-reference-fields').hidden = pendingQrIsDemo;
+        document.getElementById('bank-reference').value = '';
+        document.getElementById('confirm-bank-transfer').textContent =
+            pendingQrIsDemo ? 'Mô phỏng thanh toán thành công' : 'Xác nhận đã nhận tiền';
+        document.getElementById('bank-confirm-hint').textContent = pendingQrIsDemo
+            ? 'Nút này chỉ cập nhật trạng thái demo trong hệ thống; không xác nhận giao dịch ngân hàng.'
+            : 'Chỉ xác nhận sau khi đã kiểm tra tài khoản ngân hàng nhận đủ số tiền.';
+        document.getElementById('confirm-bank-transfer').disabled = false;
+        document.getElementById('add-items-to-invoice').disabled = false;
+        document.getElementById('switch-to-cash').disabled = false;
+        document.getElementById('cash-fallback-amount').value = '';
+        document.getElementById('cash-fallback-amount').disabled = false;
+        document.getElementById('switch-to-cash').textContent = pendingQrIsDemo
+            ? 'Mô phỏng QR thất bại → chuyển sang tiền mặt'
+            : 'QR thất bại — xác nhận nhận tiền mặt';
+        document.getElementById('cash-fallback-label').textContent = pendingQrIsDemo
+            ? 'Số tiền mặt mô phỏng'
+            : 'Tiền mặt khách đưa nếu QR thất bại';
+        document.getElementById('cash-fallback-hint').textContent = pendingQrIsDemo
+            ? 'Chế độ DEMO chỉ ghi nhận trạng thái trong hệ thống; không phát sinh giao dịch tiền thật.'
+            : 'Chỉ chọn sau khi đã xác nhận khách chưa chuyển khoản và đã nhận tiền mặt.';
+        setStatus('checkout-status', pendingQrIsDemo
+            ? `Đã tạo hóa đơn demo ${result.invoiceCode} với số tiền ${money(pendingQrTotal)}.`
+            : `Đã tạo hóa đơn ${result.invoiceCode}. Khách quét VietQR chuyển ${money(pendingQrTotal)}.`);
+    }
+
+    document.getElementById('add-items-to-invoice').addEventListener('click', () => {
+        if (!pendingQrInvoiceCode) return;
+        const confirmation = pendingQrIsDemo
+            ? 'QR mô phỏng hiện tại sẽ hết hiệu lực khi cập nhật món. Tiếp tục?'
+            : 'Hãy chắc chắn khách chưa chuyển tiền. Mã QR hiện tại sẽ bị đánh dấu thất bại và thay bằng QR mới. Tiếp tục?';
+        if (!confirm(confirmation)) return;
+        addingItemsToPendingInvoice = true;
+        cart.clear();
+        document.getElementById('bank-qr-panel').hidden = true;
+        document.getElementById('payment-method').value = 'QR_NGAN_HANG';
+        document.getElementById('payment-method').disabled = true;
+        document.getElementById('customer-discount-fields').hidden = true;
+        document.getElementById('cash-fields').hidden = true;
+        document.getElementById('qr-fields').hidden = true;
+        document.getElementById('add-items-notice-text').textContent =
+            `Đang thêm món vào hóa đơn ${pendingQrInvoiceCode}. QR cũ chỉ bị thay thế sau khi bạn cập nhật thành công.`;
+        document.getElementById('add-items-notice').hidden = false;
+        document.getElementById('cancel-add-items').hidden = false;
+        document.getElementById('checkout-button').textContent = 'Cập nhật hóa đơn và tạo QR mới';
+        renderCart();
+        document.getElementById('product-keyword').focus();
+    });
+
+    function resetAddItemsMode() {
+        addingItemsToPendingInvoice = false;
+        document.getElementById('payment-method').disabled = false;
+        document.getElementById('customer-discount-fields').hidden = false;
+        document.getElementById('add-items-notice').hidden = true;
+        document.getElementById('cancel-add-items').hidden = true;
+        document.getElementById('checkout-button').textContent = 'Hoàn tất thanh toán';
+        requestDiscountPreview();
+    }
+
+    document.getElementById('cancel-add-items').addEventListener('click', () => {
+        cart.clear();
+        resetAddItemsMode();
+        document.getElementById('bank-qr-panel').hidden = false;
+        renderCart();
+    });
+
+    document.getElementById('confirm-bank-transfer').addEventListener('click', async () => {
+        const invoiceCode = pendingQrInvoiceCode;
+        const amount = document.getElementById('bank-qr-amount').textContent;
+        const question = pendingQrIsDemo
+            ? `Xác nhận mô phỏng thanh toán ${amount} cho hóa đơn ${invoiceCode}? Không có tiền thật được chuyển.`
+            : `Bạn đã kiểm tra tài khoản ngân hàng và xác nhận đã nhận đủ ${amount} cho hóa đơn ${invoiceCode}?`;
+        if (!invoiceCode || !confirm(question)) return;
+        const button = document.getElementById('confirm-bank-transfer');
+        button.disabled = true;
+        const headers = {'Content-Type':'application/json', Accept:'application/json'};
+        if (csrf && csrfHeader) headers[csrfHeader] = csrf;
+        try {
+            const response = await fetch(
+                `/cashier/api/invoices/${encodeURIComponent(invoiceCode)}/confirm-bank-transfer`,
+                {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify({
+                        paymentId: pendingQrPaymentId,
+                        bankReference: document.getElementById('bank-reference').value.trim() || null
+                    })
+                }
+            );
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.message || 'Không thể xác nhận giao dịch.');
+            finishPendingPayment(result.message);
+            await loadInvoices();
+        } catch (error) {
+            setStatus('checkout-status', error.message, true);
+            button.disabled = false;
+        }
+    });
+
+    document.getElementById('switch-to-cash').addEventListener('click', async () => {
+        const invoiceCode = pendingQrInvoiceCode;
+        const amountReceived = Number(document.getElementById('cash-fallback-amount').value || 0);
+        if (!invoiceCode) return;
+        if (amountReceived < pendingQrTotal) {
+            setStatus('checkout-status', 'Tiền mặt khách đưa chưa đủ thanh toán hóa đơn.', true);
+            return;
+        }
+        const question = pendingQrIsDemo
+            ? `Mô phỏng QR thất bại và thanh toán tiền mặt ${money(amountReceived)} cho hóa đơn ${invoiceCode}? Không có tiền thật được giao dịch.`
+            : `Xác nhận QR thất bại và đã nhận ${money(amountReceived)} tiền mặt cho hóa đơn ${invoiceCode}?`;
+        if (!confirm(question)) return;
+        const button = document.getElementById('switch-to-cash');
+        button.disabled = true;
+        const headers = {'Content-Type':'application/json', Accept:'application/json'};
+        if (csrf && csrfHeader) headers[csrfHeader] = csrf;
+        try {
+            const response = await fetch(
+                `/cashier/api/invoices/${encodeURIComponent(invoiceCode)}/switch-to-cash`,
+                {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify({paymentId:pendingQrPaymentId, amountReceived})
+                }
+            );
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.message || 'Không thể chuyển sang thanh toán tiền mặt.');
+            const change = Number(result.change) > 0 ? ` Tiền thối lại: ${money(Number(result.change))}.` : '';
+            finishPendingPayment(result.message + change);
+            await loadInvoices();
+        } catch (error) {
+            setStatus('checkout-status', error.message, true);
+            button.disabled = false;
+        }
+    });
+
+    function finishPendingPayment(message) {
+        document.getElementById('bank-qr-image').hidden = true;
+        document.getElementById('bank-account-details').hidden = true;
+        document.getElementById('bank-reference-fields').hidden = true;
+        document.getElementById('bank-qr-title').textContent = 'Thanh toán hoàn tất';
+        document.getElementById('bank-payment-state').textContent = message;
+        document.getElementById('confirm-bank-transfer').disabled = true;
+        document.getElementById('add-items-to-invoice').disabled = true;
+        document.getElementById('switch-to-cash').disabled = true;
+        document.getElementById('cash-fallback-amount').disabled = true;
+        pendingQrInvoiceCode = null;
+        pendingQrPaymentId = null;
+        setStatus('checkout-status', message);
+    }
+    function setStatus(id,message,isError=false){const element=document.getElementById(id);element.textContent=message;element.className='status '+(isError?'error':'success')}
+    async function loadInvoices(){const host=document.getElementById('recent-invoices');try{const response=await fetch('/cashier/api/invoices/recent');const invoices=await response.json();if(!response.ok)throw new Error(invoices.message||'Không tải được hóa đơn.');if(!invoices.length){host.innerHTML='<p class="hint mb-0">Chưa có hóa đơn trong ca này.</p>';return}host.innerHTML=`<div class="table-responsive"><table class="cart-table"><thead><tr><th>Mã hóa đơn</th><th>Thời gian</th><th>Tổng tiền</th><th>Trạng thái</th></tr></thead><tbody>${invoices.map(i=>`<tr><td>${safe(i.invoiceCode)}</td><td>${safe(i.createdAt)}</td><td>${money(Number(i.total))}</td><td>${safe(i.status)}</td></tr>`).join('')}</tbody></table></div>`}catch(error){host.textContent=error.message}}
+    document.getElementById('refresh-invoices').addEventListener('click',loadInvoices);
+    loadSession();loadInvoices();document.getElementById('product-keyword').focus();
+</script>
+</body>
+</html>

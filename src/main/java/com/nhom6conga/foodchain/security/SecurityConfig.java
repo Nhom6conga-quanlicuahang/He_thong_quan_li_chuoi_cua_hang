@@ -22,6 +22,8 @@ public class SecurityConfig {
                 .requestMatchers("/admin/**").hasRole(VaiTroConstant.SUPER_ADMIN)
                 .requestMatchers("/director/**").hasRole(VaiTroConstant.DIRECTOR)
                 .requestMatchers("/chain/**").hasRole(VaiTroConstant.CHAIN_MANAGER)
+                .requestMatchers("/store/my-shifts/page", "/store/shifts/my-assignments", "/store/shifts/my-assignments/**")
+                .hasRole(VaiTroConstant.CASHIER)
                 .requestMatchers("/store/**").hasRole(VaiTroConstant.STORE_MANAGER)
                 .requestMatchers("/warehouse/**").hasRole(VaiTroConstant.WAREHOUSE_MANAGER)
                 .requestMatchers("/warehouse-staff/**").hasRole(VaiTroConstant.WAREHOUSE_STAFF)

@@ -18,5 +18,6 @@ public record CaLamThucTeResponse(
         BigDecimal chenhLech,
         LocalDateTime batDauLuc,
         LocalDateTime ketThucLuc,
-        String trangThai
+        String trangThai,
+        boolean choPhepChamBu
 ) {}

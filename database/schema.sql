@@ -466,6 +466,7 @@ CREATE TABLE IF NOT EXISTS `ca_lam_thuc_te` (
   `ma_xac_nhan` BIGINT DEFAULT NULL,
   `bat_dau_luc` DATETIME DEFAULT NULL,
   `ket_thuc_luc` DATETIME DEFAULT NULL,
+  `cho_phep_cham_bu` TINYINT(1) NOT NULL DEFAULT 0,
   `trang_thai` ENUM('DANG_MO', 'CHO_XAC_NHAN', 'DA_DONG') NOT NULL DEFAULT 'DANG_MO',
   PRIMARY KEY (`ma_ca_lam`),
   KEY `ma_ca` (`ma_ca`),
@@ -474,6 +475,39 @@ CREATE TABLE IF NOT EXISTS `ca_lam_thuc_te` (
   CONSTRAINT `ca_lam_thuc_te_ibfk_1` FOREIGN KEY (`ma_ca`) REFERENCES `ca_lam_viec` (`ma_ca`),
   CONSTRAINT `ca_lam_thuc_te_ibfk_2` FOREIGN KEY (`ma_nhan_vien`) REFERENCES `nhan_vien` (`ma_nhan_vien`),
   CONSTRAINT `ca_lam_thuc_te_ibfk_3` FOREIGN KEY (`ma_xac_nhan`) REFERENCES `tai_khoan` (`ma_tai_khoan`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS `lich_su_chinh_sua_cong` (
+  `ma_lich_su` BIGINT NOT NULL AUTO_INCREMENT,
+  `ma_ca_lam` BIGINT NOT NULL,
+  `truong_duoc_sua` ENUM('BAT_DAU', 'KET_THUC') NOT NULL,
+  `gio_cu` DATETIME DEFAULT NULL,
+  `gio_moi` DATETIME NOT NULL,
+  `ly_do` VARCHAR(500) NOT NULL,
+  `ma_nguoi_sua` BIGINT NOT NULL,
+  `trang_thai_yeu_cau` ENUM('CHO_DUYET', 'DA_DUYET', 'TU_CHOI') NOT NULL DEFAULT 'DA_DUYET',
+  `ma_nguoi_duyet` BIGINT DEFAULT NULL,
+  `xu_ly_luc` DATETIME DEFAULT NULL,
+  `ghi_chu_duyet` VARCHAR(500) DEFAULT NULL,
+  `sua_luc` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`ma_lich_su`),
+  KEY `idx_lich_su_cong_ca` (`ma_ca_lam`),
+  CONSTRAINT `fk_lich_su_cong_ca` FOREIGN KEY (`ma_ca_lam`) REFERENCES `ca_lam_thuc_te` (`ma_ca_lam`),
+  CONSTRAINT `fk_lich_su_cong_tai_khoan` FOREIGN KEY (`ma_nguoi_sua`) REFERENCES `tai_khoan` (`ma_tai_khoan`)
+  ,CONSTRAINT `fk_lich_su_cong_nguoi_duyet` FOREIGN KEY (`ma_nguoi_duyet`) REFERENCES `tai_khoan` (`ma_tai_khoan`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS `lich_su_mo_cham_bu` (
+  `ma_lich_su` BIGINT NOT NULL AUTO_INCREMENT,
+  `ma_ca_lam` BIGINT NOT NULL,
+  `cho_phep` TINYINT(1) NOT NULL,
+  `ly_do` VARCHAR(500) NOT NULL,
+  `ma_admin` BIGINT NOT NULL,
+  `thuc_hien_luc` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`ma_lich_su`),
+  KEY `idx_lich_su_mo_cham_bu_ca` (`ma_ca_lam`),
+  CONSTRAINT `fk_lich_su_mo_cham_bu_ca` FOREIGN KEY (`ma_ca_lam`) REFERENCES `ca_lam_thuc_te` (`ma_ca_lam`),
+  CONSTRAINT `fk_lich_su_mo_cham_bu_admin` FOREIGN KEY (`ma_admin`) REFERENCES `tai_khoan` (`ma_tai_khoan`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- 29. cau_hinh_he_thong
@@ -595,6 +629,18 @@ CREATE TABLE IF NOT EXISTS `de_xuat_phe_duyet` (
   KEY `ma_nguoi_phe_duyet` (`ma_nguoi_phe_duyet`),
   CONSTRAINT `de_xuat_phe_duyet_ibfk_1` FOREIGN KEY (`ma_nguoi_de_xuat`) REFERENCES `tai_khoan` (`ma_tai_khoan`),
   CONSTRAINT `de_xuat_phe_duyet_ibfk_2` FOREIGN KEY (`ma_nguoi_phe_duyet`) REFERENCES `tai_khoan` (`ma_tai_khoan`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS `lich_su_tu_choi_de_xuat` (
+  `ma_lich_su` BIGINT NOT NULL AUTO_INCREMENT,
+  `loai_de_xuat` VARCHAR(40) NOT NULL,
+  `ma_ban_ghi` BIGINT NOT NULL,
+  `ma_nguoi_tu_choi` BIGINT NOT NULL,
+  `ly_do` VARCHAR(1000) NOT NULL,
+  `tu_choi_luc` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`ma_lich_su`),
+  KEY `idx_tu_choi_de_xuat` (`loai_de_xuat`, `ma_ban_ghi`, `tu_choi_luc`),
+  CONSTRAINT `lich_su_tu_choi_de_xuat_ibfk_1` FOREIGN KEY (`ma_nguoi_tu_choi`) REFERENCES `tai_khoan` (`ma_tai_khoan`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- 35. hang_thanh_vien
