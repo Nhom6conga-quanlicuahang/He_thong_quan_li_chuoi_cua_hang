@@ -9,7 +9,7 @@
     <link rel="stylesheet" th:href="@{/css/chain.css}">
     <link rel="stylesheet" th:href="@{/css/foodchain.css}">
 
-    <style>
+    <style th:inline="none">
         /* Bảng màu dùng riêng cho trang này */
         .purchase-page {
             --p-card: #ffffff;
@@ -337,7 +337,7 @@
         .purchase-page .modal-backdrop {
             position: fixed;
             inset: 0;
-            z-index: 99999;
+            z-index: 200000;
             background: rgba(21, 28, 40, 0.5);
             display: flex;
             align-items: center;
@@ -345,7 +345,11 @@
             padding: 20px;
         }
 
-        .purchase-page .modal {
+        .purchase-page .request-detail-dialog {
+            display: block !important;
+            position: relative !important;
+            inset: auto !important;
+            margin: 0 !important;
             background: var(--p-card);
             border-radius: 12px;
             width: min(850px, 100%);
@@ -353,6 +357,8 @@
             overflow: auto;
             padding: 24px;
             box-shadow: 0 12px 40px rgba(21, 28, 40, 0.18);
+            color: var(--p-text);
+            opacity: 1;
         }
 
         .purchase-page .modal-head {
@@ -473,16 +479,17 @@
             }
         }
     </style>
+    <link rel="stylesheet" th:href="@{/css/unified.css}">
 </head>
 
 <body>
 <div class="app-container">
 
-    <aside th:replace="~{chain/layout/chain-layout :: chainSidebar}"></aside>
+    <aside th:replace="~{layout/sidebar :: sidebar}"></aside>
 
     <div class="main-wrapper">
 
-        <header th:replace="~{chain/layout/chain-layout :: chainHeader}"></header>
+        <header th:replace="~{layout/header :: header}"></header>
 
         <main class="content-body">
             <div class="purchase-page">
@@ -604,7 +611,7 @@
 
     <!-- Hộp thoại chi tiết -->
     <div class="modal-backdrop" id="detailRequestModal" th:if="${purchaseRequestDetail != null}">
-        <section class="modal">
+        <section class="request-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="requestDetailTitle">
 
             <div class="modal-head">
                 <div>

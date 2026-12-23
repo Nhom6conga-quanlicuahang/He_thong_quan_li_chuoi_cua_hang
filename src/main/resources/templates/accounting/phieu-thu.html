@@ -1,27 +1,16 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Quản lý phiếu thu</title>
-    <link rel="stylesheet" th:href="@{/css/accounting.css}">
-</head>
-<body>
-<div class="container">
-    <h1>Quản lý phiếu thu</h1>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout('Quản lý phiếu thu', 'Quản lý chứng từ và kế hoạch tài chính', 'accounting', ~{::section})}">
+<section class="accounting-page">
 
-    <nav>
-        <a th:href="@{/accounting/phieu-thu}">Phiếu thu</a>
-        <a th:href="@{/accounting/phieu-chi}">Phiếu chi</a>
-        <a th:href="@{/accounting/de-nghi-chi-phi}">Đề nghị chi phí</a>
-        <a th:href="@{/accounting/cong-no-ncc}">Công nợ</a>
-        <a th:href="@{/accounting/thanh-toan-ncc}">Thanh toán NCC</a>
-        <a th:href="@{/accounting/ke-hoach-doanh-thu}">Kế hoạch doanh thu</a>
-    </nav>
+
+
+
 
     <div class="card">
         <p class="success" th:if="${thongBao}" th:text="${thongBao}"></p>
+        <p class="error" th:if="${loi}" th:text="${loi}"></p>
 
-        <a class="btn" th:href="@{/accounting/phieu-thu/them}">+ Thêm phiếu thu</a>
+        <a class="btn" th:if="${isAccountant}" th:href="@{/accounting/phieu-thu/them}">+ Thêm phiếu thu</a>
 
         <table>
             <thead>
@@ -34,6 +23,7 @@
                 <th>Số tiền</th>
                 <th>Ngày thu</th>
                 <th>Nội dung</th>
+                <th th:if="${isAccountant}">Thao tác</th>
             </tr>
             </thead>
             <tbody>
@@ -46,13 +36,48 @@
                 <td th:text="${p.soTien}"></td>
                 <td th:text="${p.ngayThu}"></td>
                 <td th:text="${p.noiDung}"></td>
+                <td th:if="${isAccountant}"><a class="btn btn-sm btn-outline-success" th:href="@{/accounting/phieu-thu/{id}/sua(id=${p.maPhieuThu})}"><i class="bi bi-pencil-square me-1"></i>Sửa</a></td>
             </tr>
             <tr th:if="${#lists.isEmpty(danhSachPhieuThu)}">
-                <td colspan="8">Chưa có phiếu thu.</td>
+                <td th:attr="colspan=${isAccountant ? 9 : 8}">Chưa có phiếu thu.</td>
             </tr>
             </tbody>
         </table>
     </div>
-</div>
-</body>
+
+    <div class="card mt-4">
+        <h2>Lịch sử QR và đối soát chuyển khoản</h2>
+        <p>Đối chiếu mã giao dịch và số tiền với sao kê ngân hàng. Mã DEMO: là mô phỏng; mã QR:REPLACED hoặc QR:FAILED:CASH là dấu nội bộ cho lần QR đã bị thay thế/thất bại, không phải mã ngân hàng.</p>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                <tr>
+                    <th>Hóa đơn</th>
+                    <th>Cửa hàng</th>
+                    <th>Số tiền</th>
+                    <th>Mã giao dịch / mã demo</th>
+                    <th>Trạng thái</th>
+                    <th>Người xác nhận</th>
+                    <th>Thời điểm xác nhận</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="payment : ${lichSuChuyenKhoan}">
+                    <td th:text="${payment.invoiceCode}"></td>
+                    <td th:text="${payment.storeName}"></td>
+                    <td th:text="${#numbers.formatDecimal(payment.amount, 1, 'POINT', 0, 'COMMA') + ' ₫'}"></td>
+                    <td th:text="${payment.bankReference ?: 'Chưa ghi mã giao dịch'}"></td>
+                    <td th:text="${payment.paymentStatus == 'DA_THANH_TOAN' ? 'Đã xác nhận' : (payment.paymentStatus == 'THAT_BAI' ? 'Thất bại / đã thay QR' : 'Chờ xác nhận')}"></td>
+                    <td th:text="${payment.confirmedBy ?: '—'}"></td>
+                    <td th:text="${payment.confirmedAt ?: '—'}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(lichSuChuyenKhoan)}">
+                    <td colspan="7">Chưa có giao dịch VietQR.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
 </html>

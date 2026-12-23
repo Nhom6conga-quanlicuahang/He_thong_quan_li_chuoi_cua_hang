@@ -54,16 +54,15 @@ public class ChainPromotionService {
             );
         }
 
-        // Giám đốc chuỗi: quản lý toàn hệ thống
         boolean all = scopes.stream().anyMatch(scope ->
-                "CHAIN_MANAGER".equals(scope.getMaVaiTroCode())
-                        && "TOAN_CHUOI".equals(scope.getPhamViLoai())
+                ("CHAIN_MANAGER".equals(scope.getMaVaiTroCode())
+                        && ("TOAN_CHUOI".equals(scope.getPhamViLoai()) || "TOAN_HE_THONG".equals(scope.getPhamViLoai())))
+                || "DIRECTOR".equals(scope.getMaVaiTroCode())
         );
 
-        // Quản lý chuỗi khu vực: quản lý khu vực được phân công
         List<Long> areas = scopes.stream()
                 .filter(scope ->
-                        "AREA_MANAGER".equals(scope.getMaVaiTroCode())
+                        "CHAIN_MANAGER".equals(scope.getMaVaiTroCode())
                                 && "KHU_VUC".equals(scope.getPhamViLoai())
                 )
                 .map(ChainUserScopeDTO::getMaPhamVi)

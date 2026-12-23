@@ -1,105 +1,66 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout/base :: layout('Trang chủ hệ thống', 'Không gian làm việc chung theo giao diện Mazer Bootstrap 5', 'home', ~{::section})}">
-<section>
-    <!-- 4 Stat Cards kiểu Mazer -->
-    <div class="row g-3 mb-4">
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="card h-100">
-                <div class="card-body d-flex align-items-center gap-3">
-                    <div class="stats-icon purple">
-                        <i class="bi bi-person-badge-fill"></i>
-                    </div>
-                    <div>
-                        <div class="text-muted small fw-semibold">Tài khoản đang đăng nhập</div>
-                        <div class="fs-5 fw-bold" th:text="${username != null ? username : 'Khách'}">user</div>
-                    </div>
-                </div>
-            </div>
+      th:replace="~{layout/base :: layout('Không gian làm việc', 'FoodChain · Danang Fresh', 'home', ~{::section})}">
+<section class="foodchain-demo">
+    <style>
+        .foodchain-demo { --demo-ink:#17352d; --demo-green:#176b52; --demo-mint:#e8f4ee; }
+        .demo-welcome { position:relative; overflow:hidden; min-height:340px; display:flex; align-items:center; padding:clamp(24px,4vw,48px); border-radius:24px; color:#fff; background:linear-gradient(100deg,#123d32 0%,#176b48 40%,rgb(23 107 72 / 48%) 67%,rgb(23 107 72 / 5%) 100%),url('https://images.unsplash.com/photo-1771659753573-e8498a262168?auto=format&fit=crop&w=1800&q=85') right center/auto 130% no-repeat,#176b48; box-shadow:0 18px 40px rgb(24 75 48 / 12%); }
+        .demo-welcome::after { content:""; position:absolute; width:310px; height:310px; border:1px solid rgb(255 255 255 / 18%); border-radius:50%; right:-75px; top:-140px; box-shadow:0 0 0 34px rgb(255 255 255 / 6%),0 0 0 72px rgb(255 255 255 / 4%); pointer-events:none }
+        .demo-welcome-content { position:relative; z-index:1; max-width:610px; text-shadow:0 1px 8px rgb(0 0 0 / 10%); }
+        .demo-eyebrow { color:#c4e5d3; font-size:.78rem; font-weight:750; letter-spacing:.13em; text-transform:uppercase; }
+        .demo-welcome h2 { max-width:620px; margin:12px 0; font-size:clamp(1.8rem,4vw,3.1rem); font-weight:800; letter-spacing:-.04em; }
+        .demo-welcome p { max-width:590px; color:rgb(255 255 255 / 79%); font-size:1rem; }
+        .demo-welcome .btn { padding:.72rem 1.1rem; border-radius:10px; font-weight:700; }
+        .demo-section-title { margin:30px 0 14px; color:var(--demo-ink); font-size:1.14rem; font-weight:800; }
+        .demo-role-card { position:relative; overflow:hidden; height:100%; padding:20px; border:1px solid #e7ece8; border-radius:17px; background:linear-gradient(145deg,#fff 72%,#f5f8ee); transition:transform .18s ease,box-shadow .18s ease; }
+        .demo-role-card:hover { transform:translateY(-3px); box-shadow:0 14px 32px rgb(22 58 43 / 9%); }
+        .demo-role-icon { display:grid; width:44px; height:44px; margin-bottom:16px; place-items:center; border-radius:13px; background:var(--demo-mint); color:var(--demo-green); font-size:1.2rem; }
+        .demo-role-card h3 { color:var(--demo-ink); font-size:1rem; font-weight:800; }
+        .demo-role-card p { min-height:42px; color:#718078; font-size:.88rem; }
+        .demo-role-card a { color:var(--demo-green); font-size:.88rem; font-weight:750; text-decoration:none; }
+        .demo-role-card a:hover { text-decoration:underline; }
+        .demo-info { display:flex; align-items:center; gap:12px; padding:15px 18px; border:1px solid #e7ece8; border-radius:15px; background:#fbfdfb; color:#56675e; }
+        .demo-info i { color:var(--demo-green); font-size:1.25rem; }
+        .demo-feature-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:22px 0 30px}.demo-feature{position:relative;display:flex;min-height:118px;align-items:flex-end;overflow:hidden;padding:17px;border:1px solid #e6eadf;border-radius:17px;background:#244a31;color:#fff;box-shadow:0 8px 22px #23482c13}.demo-feature:before{position:absolute;inset:0;background:linear-gradient(0deg,#112b20db,transparent 85%),var(--feature-image) center/cover;content:"";transition:transform .35s}.demo-feature:hover:before{transform:scale(1.05)}.demo-feature span{position:relative;z-index:1;font-weight:750}.demo-feature i{margin-right:8px;color:#d5efb6}.demo-role-card:after{position:absolute;right:-14px;top:-15px;width:86px;height:86px;border-radius:50%;background:url('https://images.unsplash.com/photo-1751200365135-9e9eb01a2919?auto=format&fit=crop&w=360&q=78') center/cover;opacity:.2;content:""}.demo-role-icon{position:relative;z-index:1}.demo-role-card h3,.demo-role-card p,.demo-role-card>a{position:relative;z-index:1}
+        @media(max-width:575px) { .demo-welcome{min-height:260px;background-position:center,right center;background-size:auto,auto 100%,auto}.demo-welcome-content{max-width:100%;padding-right:24px}.demo-role-card p { min-height:auto; }.demo-feature-strip{grid-template-columns:1fr}.demo-feature{min-height:90px} }
+    </style>
+
+    <section class="demo-welcome mb-4">
+        <div class="demo-welcome-content">
+            <div class="demo-eyebrow">Danang Fresh · Quản lý chuỗi cửa hàng</div>
+            <h2>Chào mừng trở lại, <span th:text="${username}">nhân viên</span></h2>
+            <p>Không gian làm việc dành cho <strong th:text="${roleLabel}">nhân viên FoodChain</strong>. Chọn đúng nghiệp vụ để bắt đầu công việc hôm nay.</p>
+            <a class="btn btn-light" th:if="${!#lists.isEmpty(quickLinks)}" th:href="${quickLinks[0].href()}">Mở công việc <i class="bi bi-arrow-right ms-1"></i></a>
         </div>
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="card h-100">
-                <div class="card-body d-flex align-items-center gap-3">
-                    <div class="stats-icon blue">
-                        <i class="bi bi-shop-window"></i>
-                    </div>
-                    <div>
-                        <div class="text-muted small fw-semibold">Chuỗi cửa hàng</div>
-                        <div class="fs-5 fw-bold">Danang Fresh</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="card h-100">
-                <div class="card-body d-flex align-items-center gap-3">
-                    <div class="stats-icon green">
-                        <i class="bi bi-shield-check"></i>
-                    </div>
-                    <div>
-                        <div class="text-muted small fw-semibold">Phân hệ hỗ trợ</div>
-                        <div class="fs-5 fw-bold">9 vai trò chuẩn</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="card h-100">
-                <div class="card-body d-flex align-items-center gap-3">
-                    <div class="stats-icon red">
-                        <i class="bi bi-check2-circle"></i>
-                    </div>
-                    <div>
-                        <div class="text-muted small fw-semibold">Trạng thái phiên</div>
-                        <div class="fs-5 fw-bold">Đã xác thực</div>
-                    </div>
-                </div>
-            </div>
-        </div>
+    </section>
+
+    <section class="demo-feature-strip" aria-label="Danh mục thực phẩm">
+        <div class="demo-feature" style="--feature-image:url('https://images.unsplash.com/photo-1771659753573-e8498a262168?auto=format&fit=crop&w=700&q=78')"><span><i class="bi bi-flower1"></i>Rau củ tươi mỗi ngày</span></div>
+        <div class="demo-feature" style="--feature-image:url('https://images.unsplash.com/photo-1751200365135-9e9eb01a2919?auto=format&fit=crop&w=700&q=78')"><span><i class="bi bi-basket2"></i>Nông sản chọn lọc</span></div>
+        <div class="demo-feature" style="--feature-image:url('https://images.unsplash.com/photo-1768734837803-54eb8c83e080?auto=format&fit=crop&w=700&q=78')"><span><i class="bi bi-truck"></i>Vận hành chuỗi đồng bộ</span></div>
+    </section>
+
+    <div class="demo-info mb-4">
+        <i class="bi bi-shield-check"></i>
+        <span>Quyền truy cập và menu được giới hạn theo vai trò tài khoản.</span>
     </div>
 
-    <!-- Truy cập nhanh các phân hệ -->
-    <div class="card">
-        <div class="card-header d-flex align-items-center justify-content-between">
-            <span>Lối tắt phân hệ nghiệp vụ</span>
-            <span class="badge text-bg-primary">FoodChain UI</span>
+    <h2 class="demo-section-title">Lối tắt công việc</h2>
+    <div class="row g-3" th:if="${!#lists.isEmpty(quickLinks)}">
+        <div class="col-12 col-md-6 col-xl-4" th:each="link : ${quickLinks}">
+            <article class="demo-role-card">
+                <div class="demo-role-icon"><i class="bi" th:classappend="' ' + ${link.icon()}"></i></div>
+                <h3 th:text="${link.title()}">Nghiệp vụ</h3>
+                <p th:text="${link.description()}">Mô tả nghiệp vụ</p>
+                <a th:href="${link.href()}">Mở phân hệ <i class="bi bi-arrow-up-right ms-1"></i></a>
+            </article>
         </div>
-        <div class="card-body">
-            <div class="row g-3">
-                <div class="col-12 col-md-6 col-lg-4">
-                    <div class="fc-card h-100">
-                        <h3><i class="bi bi-speedometer2 me-2 text-primary"></i>Quản trị &amp; Giám đốc</h3>
-                        <p class="text-muted small">Quản lý tài khoản, phân quyền, báo cáo doanh thu, lợi nhuận và phê duyệt.</p>
-                        <div class="d-flex flex-wrap gap-2">
-                            <a class="btn btn-sm btn-primary" th:href="@{/admin}">Admin</a>
-                            <a class="btn btn-sm btn-outline-primary" th:href="@{/director/reports/revenue}">Giám đốc</a>
-                            <a class="btn btn-sm btn-outline-primary" th:href="@{/chain/revenue}">Quản lý chuỗi</a>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-12 col-md-6 col-lg-4">
-                    <div class="fc-card h-100">
-                        <h3><i class="bi bi-box-seam me-2 text-info"></i>Kho &amp; Cửa hàng</h3>
-                        <p class="text-muted small">Giám sát tồn kho, nhập xuất lô hàng, kiểm kê và vận hành cửa hàng.</p>
-                        <div class="d-flex flex-wrap gap-2">
-                            <a class="btn btn-sm btn-primary" th:href="@{/warehouse}">Quản lý kho</a>
-                            <a class="btn btn-sm btn-outline-primary" th:href="@{/warehouse-staff}">NV kho</a>
-                            <a class="btn btn-sm btn-outline-primary" th:href="@{/store/revenue}">Cửa hàng</a>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-12 col-md-6 col-lg-4">
-                    <div class="fc-card h-100">
-                        <h3><i class="bi bi-cash-coin me-2 text-success"></i>Bán hàng &amp; Kế toán</h3>
-                        <p class="text-muted small">Bán hàng POS, khách hàng thành viên, phiếu thu chi và công nợ NCC.</p>
-                        <div class="d-flex flex-wrap gap-2">
-                            <a class="btn btn-sm btn-primary" th:href="@{/cashier}">Thu ngân</a>
-                            <a class="btn btn-sm btn-outline-primary" th:href="@{/customer}">Khách hàng</a>
-                            <a class="btn btn-sm btn-outline-primary" th:href="@{/accounting/phieu-thu}">Kế toán</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
+    </div>
+    <div class="card border-0" th:if="${#lists.isEmpty(quickLinks)}">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-person-check fs-1 text-success"></i>
+            <h2 class="h5 mt-3">Tài khoản đã đăng nhập</h2>
+            <p class="text-muted mb-0">Các chức năng được cấp sẽ xuất hiện trong menu điều hướng.</p>
         </div>
     </div>
 </section>

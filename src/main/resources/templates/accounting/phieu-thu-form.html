@@ -1,36 +1,33 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Thêm phiếu thu</title>
-    <link rel="stylesheet" th:href="@{/css/accounting.css}">
-</head>
-<body>
-<div class="container">
-    <h1>Thêm phiếu thu</h1>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout('Phiếu thu', 'Quản lý chứng từ và kế hoạch tài chính', 'accounting', ~{::section})}">
+<section class="accounting-page">
+
+
 
     <div class="card">
-        <form th:action="@{/accounting/phieu-thu/them}"
+        <h2 class="h5 mb-3" th:text="${isEditing ? 'Sửa phiếu thu' : 'Thêm phiếu thu'}">Thêm phiếu thu</h2>
+        <p class="error" th:if="${loi}" th:text="${loi}"></p>
+        <form th:action="@{${formAction}}"
               th:object="${phieuThu}" method="post">
 
             <div class="form-group">
                 <label>Số phiếu thu</label>
-                <input type="text" th:field="*{soPhieuThu}" required>
+                <input type="text" maxlength="50" th:field="*{soPhieuThu}" placeholder="Ví dụ: PT-2026-001" required>
             </div>
 
             <div class="form-group">
                 <label>Mã cửa hàng</label>
-                <input type="number" th:field="*{maCuaHang}" required>
+                <input type="number" min="1" step="1" th:field="*{maCuaHang}" placeholder="Nhập mã cửa hàng" required>
             </div>
 
             <div class="form-group">
                 <label>Mã hóa đơn (có thể bỏ trống)</label>
-                <input type="number" th:field="*{maHoaDon}">
+                <input type="number" min="1" step="1" th:field="*{maHoaDon}" placeholder="Để trống nếu không gắn hóa đơn">
             </div>
 
             <div class="form-group">
                 <label>Mã người lập</label>
-                <input type="number" th:field="*{maNguoiLap}" required>
+                <input type="number" min="1" step="1" th:field="*{maNguoiLap}" placeholder="Mã tài khoản kế toán" th:readonly="${isEditing}" required>
             </div>
 
             <div class="form-group">
@@ -44,12 +41,13 @@
                 <textarea th:field="*{noiDung}"></textarea>
             </div>
 
+            <p class="text-muted small" th:if="${isEditing}">Người lập và ngày thu được giữ nguyên để bảo toàn thông tin chứng từ gốc.</p>
             <div class="actions">
-                <button class="btn" type="submit">Lưu phiếu thu</button>
+                <button class="btn btn-primary" type="submit" th:text="${isEditing ? 'Lưu thay đổi' : 'Lưu phiếu thu'}">Lưu phiếu thu</button>
                 <a class="btn btn-secondary" th:href="@{/accounting/phieu-thu}">Quay lại</a>
             </div>
         </form>
     </div>
-</div>
-</body>
+
+</section>
 </html>

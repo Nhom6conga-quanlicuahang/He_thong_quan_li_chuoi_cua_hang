@@ -5,6 +5,7 @@ import com.nhom6conga.foodchain.modules.director.dto.RevenueByStoreDTO;
 import com.nhom6conga.foodchain.modules.director.dto.KhuVucOptionDTO;
 
 import com.nhom6conga.foodchain.modules.director.dto.RevenueChartDTO;
+import com.nhom6conga.foodchain.modules.director.dto.PaymentMethodSummaryDTO;
 import com.nhom6conga.foodchain.modules.director.repository.DirectorReportRepository.ExpiryLotDetailProjection;
 
 import java.time.temporal.ChronoUnit;
@@ -68,6 +69,14 @@ public class DirectorReportService {
         public List<KhuVucOptionDTO> getAllKhuVuc() {
         return reportRepository.getAllKhuVuc();
         }
+    public List<PaymentMethodSummaryDTO> getPaymentMethodSummary(
+            LocalDate tuNgay, LocalDate denNgay, Long maKhuVuc) {
+        if (tuNgay == null || denNgay == null || tuNgay.isAfter(denNgay)) {
+            throw new IllegalArgumentException("Khoảng ngày báo cáo thanh toán không hợp lệ.");
+        }
+        return reportRepository.getPaymentMethodSummary(
+                tuNgay.atStartOfDay(), denNgay.plusDays(1).atStartOfDay(), maKhuVuc);
+    }
         public List<RevenueByStoreDTO> getRevenueByStore(
                 LocalDate tuNgay,
                 LocalDate denNgay,

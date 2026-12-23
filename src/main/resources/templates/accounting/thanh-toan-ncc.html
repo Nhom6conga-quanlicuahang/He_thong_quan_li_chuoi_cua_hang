@@ -1,22 +1,10 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Thanh toán nhà cung cấp</title>
-    <link rel="stylesheet" th:href="@{/css/accounting.css}">
-</head>
-<body>
-<div class="container">
-    <h1>Quản lý thanh toán nhà cung cấp</h1>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout('Quản lý thanh toán nhà cung cấp', 'Quản lý chứng từ và kế hoạch tài chính', 'accounting', ~{::section})}">
+<section class="accounting-page">
 
-    <nav>
-        <a th:href="@{/accounting/phieu-thu}">Phiếu thu</a>
-        <a th:href="@{/accounting/phieu-chi}">Phiếu chi</a>
-        <a th:href="@{/accounting/de-nghi-chi-phi}">Đề nghị chi phí</a>
-        <a th:href="@{/accounting/cong-no-ncc}">Công nợ</a>
-        <a th:href="@{/accounting/thanh-toan-ncc}">Thanh toán NCC</a>
-        <a th:href="@{/accounting/ke-hoach-doanh-thu}">Kế hoạch doanh thu</a>
-    </nav>
+
+
+
 
     <div class="card">
 
@@ -28,7 +16,7 @@
            th:if="${loi}"
            th:text="${loi}"></p>
 
-        <a class="btn" th:href="@{/accounting/thanh-toan-ncc/them}">
+        <a class="btn" th:if="${isAccountant}" th:href="@{/accounting/thanh-toan-ncc/them}">
             + Thêm thanh toán
         </a>
 
@@ -42,7 +30,7 @@
                 <th>Số tiền</th>
                 <th>Ngày thanh toán</th>
                 <th>Trạng thái</th>
-                <th>Thao tác</th>
+                <th th:if="${isAccountant}">Thao tác</th>
             </tr>
             </thead>
 
@@ -63,7 +51,7 @@
 
                 <td th:text="${p.trangThai}"></td>
 
-                <td>
+                <td th:if="${isAccountant}">
 
                     <div th:if="${p.trangThai == 'CHO_XAC_NHAN'}"
                          class="actions">
@@ -91,17 +79,16 @@
                     <span th:if="${p.trangThai != 'CHO_XAC_NHAN'}">
                         —
                     </span>
-
                 </td>
             </tr>
 
             <tr th:if="${#lists.isEmpty(danhSachThanhToan)}">
-                <td colspan="8">Chưa có thanh toán.</td>
+                <td th:attr="colspan=${isAccountant ? 8 : 7}">Chưa có thanh toán.</td>
             </tr>
 
             </tbody>
         </table>
     </div>
-</div>
-</body>
+
+</section>
 </html>

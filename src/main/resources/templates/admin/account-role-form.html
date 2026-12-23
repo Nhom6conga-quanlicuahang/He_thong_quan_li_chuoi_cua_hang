@@ -1,72 +1,46 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Vai trò tài khoản | FoodChain</title>
-</head>
-<body>
-    <h1>Vai trò của tài khoản</h1>
-    <p>Tài khoản: <strong th:text="${account.tenDangNhap}"></strong>
-       (<span th:text="${account.trangThai}"></span>)</p>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Vai trò tài khoản', 'Gán quyền theo phạm vi cửa hàng, khu vực hoặc kho', 'admin-accounts', ~{::section})}">
+<section>
+    <style>
+        .account-role-page{max-width:1120px;margin:0 auto}.role-account-summary{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:22px 26px;margin-bottom:20px;background:linear-gradient(120deg,#eaf6ec,#fff);border:1px solid #dcebdc;border-radius:16px}.role-account-summary h2{margin:0 0 6px;font-size:22px;color:#173f2a}.role-account-summary p{margin:0;color:#68796e}.role-account-state{padding:7px 12px;border-radius:999px;background:#e4f4e7;color:#14763c;font-weight:700;font-size:13px}.role-panel{padding:22px 24px;margin-bottom:18px;background:#fff;border:1px solid #e0e9df;border-radius:16px;box-shadow:0 8px 24px #18351b0b}.role-panel h3{margin:0 0 16px;color:#224b32;font-size:17px}.role-table-wrap{overflow:auto}.role-table{width:100%;border-collapse:collapse;min-width:620px}.role-table th,.role-table td{padding:13px 14px;border-bottom:1px solid #e9eee8;text-align:left}.role-table th{background:#f5f9f3;color:#52665a;font-size:12px;text-transform:uppercase;letter-spacing:.04em}.role-code{font-weight:700;color:#176b3c}.scope-chip{display:inline-flex;padding:5px 10px;border-radius:999px;background:#eef5ee;color:#365c42;font-size:12px;font-weight:700}.role-form-grid{display:grid;grid-template-columns:1.2fr 1fr .8fr;gap:16px;align-items:end}.role-form-grid label{display:block;margin-bottom:7px;color:#405948;font-size:13px;font-weight:700}.role-form-grid input,.role-form-grid select{width:100%;min-height:44px;padding:9px 12px;border:1px solid #d7e4d7;border-radius:9px;background:#fff;color:#22372a}.role-form-hint{grid-column:1/-1;margin:0;color:#738176;font-size:13px}.role-form-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px}.role-button{border:0;border-radius:9px;padding:11px 16px;background:#168044;color:#fff;font-weight:700;cursor:pointer}.role-button:hover{background:#116c38}.role-button-danger{padding:8px 12px;background:#fff1ee;color:#a43b2d;border:1px solid #f0d1cb}.role-button-danger:hover{background:#ffe4df}.role-alert{padding:12px 15px;border-radius:10px;margin-bottom:16px}.role-alert-success{background:#e9f7ed;color:#146534;border:1px solid #c9e8d1}.role-alert-error{background:#fff0ee;color:#a33427;border:1px solid #f0d0cc}.role-back{color:#168044;font-weight:700;text-decoration:none}.role-back:hover{text-decoration:underline}@media(max-width:760px){.role-form-grid{grid-template-columns:1fr}.role-form-hint{grid-column:auto}.role-panel{padding:18px}}
+    </style>
+    <div class="account-role-page">
+        <div class="role-alert role-alert-success" th:if="${successMessage}" th:text="${successMessage}"></div>
+        <div class="role-alert role-alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
 
-    <p th:if="${successMessage}" th:text="${successMessage}"></p>
-    <p th:if="${errorMessage}" th:text="${errorMessage}" style="color: red;"></p>
+        <section class="role-account-summary">
+            <div><h2 th:text="${account.tenDangNhap}">Tài khoản</h2><p>Quản lý các vai trò và phạm vi được gán cho tài khoản này.</p></div>
+            <span class="role-account-state" th:text="${account.trangThai}">HOAT_DONG</span>
+        </section>
 
-    <h2>Vai trò đang có</h2>
-    <table border="1" th:unless="${#lists.isEmpty(vaiTroDaGan)}">
-        <thead>
-            <tr>
-                <th>Mã vai trò</th>
-                <th>Phạm vi</th>
-                <th>Mã phạm vi</th>
-                <th>Thao tác</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr th:each="gan : ${vaiTroDaGan}">
-                <td th:text="${gan.maVaiTro}"></td>
-                <td th:text="${gan.phamViLoai}"></td>
-                <td th:text="${gan.maPhamVi}"></td>
-                <td>
-                    <form th:action="@{/admin/accounts/{id}/role/{gid}/delete(id=${account.maTaiKhoan}, gid=${gan.maGanVaiTro})}"
-                          method="post" style="display:inline;">
-                        <button type="submit">Gỡ</button>
-                    </form>
-                </td>
-            </tr>
-        </tbody>
-    </table>
-    <p th:if="${#lists.isEmpty(vaiTroDaGan)}">Tài khoản chưa có vai trò nào.</p>
+        <section class="role-panel">
+            <h3>Vai trò đang có</h3>
+            <div class="role-table-wrap" th:unless="${#lists.isEmpty(vaiTroDaGan)}">
+                <table class="role-table"><thead><tr><th>Vai trò</th><th>Phạm vi</th><th>Mã phạm vi</th><th></th></tr></thead>
+                    <tbody><tr th:each="gan : ${vaiTroDaGan}">
+                        <td><span class="role-code" th:text="${gan.maVaiTro}"></span></td>
+                        <td><span class="scope-chip" th:text="${gan.phamViLoai}"></span></td>
+                        <td th:text="${gan.maPhamVi}"></td>
+                        <td><form th:action="@{/admin/accounts/{id}/role/{gid}/delete(id=${account.maTaiKhoan}, gid=${gan.maGanVaiTro})}" method="post" onsubmit="return confirm('Gỡ vai trò này khỏi tài khoản?')"><button class="role-button role-button-danger" type="submit">Gỡ vai trò</button></form></td>
+                    </tr></tbody>
+                </table>
+            </div>
+            <p class="text-muted mb-0" th:if="${#lists.isEmpty(vaiTroDaGan)}">Tài khoản chưa được gán vai trò nào.</p>
+        </section>
 
-    <h2>Thêm vai trò</h2>
-    <form th:action="@{/admin/accounts/{id}/role(id=${account.maTaiKhoan})}"
-          method="post">
-        <label for="maVaiTro">Vai trò</label>
-        <select id="maVaiTro" name="maVaiTro" required>
-            <option value="">-- Chọn vai trò --</option>
-            <option th:each="role : ${roles}"
-                    th:value="${role.maVaiTro}"
-                    th:text="${role.tenVaiTro}">
-            </option>
-        </select>
-
-        <label for="phamViLoai">Phạm vi</label>
-        <select id="phamViLoai" name="phamViLoai" required>
-            <option value="TOAN_HE_THONG">Toàn hệ thống</option>
-            <option value="TOAN_CHUOI">Toàn chuỗi</option>
-            <option value="KHU_VUC">Khu vực</option>
-            <option value="CUA_HANG">Cửa hàng</option>
-            <option value="KHO">Kho</option>
-        </select>
-
-        <label for="maPhamVi">Mã phạm vi</label>
-        <input id="maPhamVi" name="maPhamVi" type="number"
-               min="0" step="1" value="0" required>
-        <p>Toàn hệ thống dùng mã 0; toàn chuỗi, khu vực, cửa hàng và kho dùng mã tương ứng.</p>
-
-        <button type="submit">Thêm vai trò</button>
-    </form>
-
-    <p><a th:href="@{/admin/accounts}">Quay lại danh sách</a></p>
-</body>
+        <section class="role-panel">
+            <h3>Thêm vai trò</h3>
+            <form th:action="@{/admin/accounts/{id}/role(id=${account.maTaiKhoan})}" method="post">
+                <div class="role-form-grid">
+                    <div><label for="maVaiTro">Vai trò</label><select id="maVaiTro" name="maVaiTro" required><option value="">Chọn vai trò</option><option th:each="role : ${roles}" th:value="${role.maVaiTro}" th:text="${role.tenVaiTro}"></option></select></div>
+                    <div><label for="phamViLoai">Phạm vi</label><select id="phamViLoai" name="phamViLoai" required><option value="TOAN_HE_THONG">Toàn hệ thống</option><option value="TOAN_CHUOI">Toàn chuỗi</option><option value="KHU_VUC">Khu vực</option><option value="CUA_HANG">Cửa hàng</option><option value="KHO">Kho</option></select></div>
+                    <div><label for="maPhamVi">Mã phạm vi</label><input id="maPhamVi" name="maPhamVi" type="number" min="0" step="1" value="0" required></div>
+                    <p class="role-form-hint">Toàn hệ thống dùng mã 0. Với kho, cửa hàng hoặc khu vực, nhập mã tương ứng.</p>
+                </div>
+                <div class="role-form-actions"><a class="role-back" th:href="@{/admin/accounts}">← Quay lại danh sách tài khoản</a><button class="role-button" type="submit">Gán vai trò</button></div>
+            </form>
+        </section>
+    </div>
+</section>
 </html>

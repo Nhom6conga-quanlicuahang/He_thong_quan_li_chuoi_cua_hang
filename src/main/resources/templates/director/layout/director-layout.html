@@ -17,6 +17,11 @@
 
     <ul class="nav-list">
         <li>
+            <a class="nav-item" th:classappend="${currentPage == 'monitoring'} ? ' active'" th:href="@{/director/monitoring}">
+                <span class="nav-code">00</span><span>Tổng quan chuỗi</span>
+            </a>
+        </li>
+        <li>
             <a class="nav-item"
                th:classappend="${currentPage == 'revenue'} ? ' active'"
                th:href="@{/director/reports/revenue}">
@@ -84,18 +89,22 @@
 <!-- HEADER GIÁM ĐỐC -->
 <header class="topbar" th:fragment="directorHeader">
 
-    <div class="page-heading">
-        <h1 th:text="${pageTitle ?: 'Giám đốc chuỗi cửa hàng'}">
-            Giám đốc chuỗi cửa hàng
-        </h1>
-
-        <p>Hệ thống quản lý chuỗi cửa hàng thực phẩm Đà Nẵng</p>
+    <div class="d-flex align-items-center gap-3 page-heading mb-0">
+        <button class="fc-menu-toggle" type="button" aria-label="Mở menu" aria-expanded="false">
+            <i class="bi bi-list"></i>
+        </button>
+        <div>
+            <h1 th:text="${pageTitle ?: 'Giám đốc chuỗi cửa hàng'}">
+                Giám đốc chuỗi cửa hàng
+            </h1>
+            <p class="mb-0">Hệ thống quản lý chuỗi cửa hàng thực phẩm Đà Nẵng</p>
+        </div>
     </div>
 
     <div class="topbar-controls">
 
         <div class="user-chip">
-            Giám đốc chuỗi
+            <i class="bi bi-person-circle me-1"></i><span th:text="${currentUsername ?: 'Giám đốc'}">Giám đốc</span>
         </div>
 
         <form th:action="@{/logout}" method="post">

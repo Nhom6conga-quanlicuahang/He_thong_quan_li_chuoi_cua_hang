@@ -3,6 +3,7 @@ package com.nhom6conga.foodchain.security;
 import com.nhom6conga.foodchain.common.constant.VaiTroConstant;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -21,6 +22,8 @@ public class SecurityConfig {
                     .permitAll()
                 .requestMatchers("/admin/**").hasRole(VaiTroConstant.SUPER_ADMIN)
                 .requestMatchers("/director/**").hasRole(VaiTroConstant.DIRECTOR)
+                .requestMatchers("/chain/profit/**", "/chain/revenue/**", "/chain/prices/**")
+                    .denyAll()
                 .requestMatchers("/chain/**").hasRole(VaiTroConstant.CHAIN_MANAGER)
                 .requestMatchers("/store/my-shifts/page", "/store/shifts/my-assignments", "/store/shifts/my-assignments/**")
                 .hasRole(VaiTroConstant.CASHIER)
@@ -29,10 +32,24 @@ public class SecurityConfig {
                 .requestMatchers("/warehouse-staff/**").hasRole(VaiTroConstant.WAREHOUSE_STAFF)
                 .requestMatchers("/cashier/**").hasRole(VaiTroConstant.CASHIER)
                 .requestMatchers("/customer/**").hasRole(VaiTroConstant.CUSTOMER)
-                .requestMatchers("/accounting/**").hasRole(VaiTroConstant.ACCOUNTANT)
+                .requestMatchers("/accounting/*/them", "/accounting/*/*/sua")
+                    .hasRole(VaiTroConstant.ACCOUNTANT)
+                .requestMatchers(HttpMethod.POST, "/accounting/**")
+                    .hasRole(VaiTroConstant.ACCOUNTANT)
+                .requestMatchers(HttpMethod.PUT, "/accounting/**")
+                    .hasRole(VaiTroConstant.ACCOUNTANT)
+                .requestMatchers(HttpMethod.PATCH, "/accounting/**")
+                    .hasRole(VaiTroConstant.ACCOUNTANT)
+                .requestMatchers(HttpMethod.DELETE, "/accounting/**")
+                    .hasRole(VaiTroConstant.ACCOUNTANT)
+                .requestMatchers("/accounting/**")
+                    .hasAnyRole(VaiTroConstant.DIRECTOR, VaiTroConstant.ACCOUNTANT)
                 .anyRequest().authenticated()
             )
-            .formLogin(form -> form.defaultSuccessUrl("/", true))
+            .formLogin(form -> form
+                .loginPage("/login")
+                .defaultSuccessUrl("/", true)
+                .permitAll())
             .logout(logout -> logout.logoutSuccessUrl("/"))
             .exceptionHandling(ex -> ex.accessDeniedPage("/403"));
 

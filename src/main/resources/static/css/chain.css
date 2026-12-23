@@ -39,7 +39,7 @@
     left: 0;
     bottom: 0;
 
-    width: 260px;
+    width: var(--fc-sidebar-width, 260px);
     height: 100vh;
 
     overflow-y: auto;
@@ -50,8 +50,8 @@
 
 /* Nội dung bên phải Sidebar */
 .main-wrapper {
-    margin-left: 260px;
-    width: calc(100% - 260px);
+    margin-left: var(--fc-sidebar-width, 260px) !important;
+    width: calc(100% - var(--fc-sidebar-width, 260px));
     min-width: 0;
     display: flex;
     flex-direction: column;
@@ -62,6 +62,10 @@
 .content-body {
     padding: 24px 30px;
     flex: 1;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    min-width: 0;
 }
 
 /* Footer sidebar */
@@ -75,21 +79,14 @@
 }
 
 /* Responsive */
-@media (max-width: 900px) {
-    .chain-sidebar {
-        width: 100%;
-        height: auto;
-        max-height: 320px;
-        position: relative;
-    }
-
+@media (max-width: 1199.98px) {
     .main-wrapper {
-        margin-left: 0;
-        width: 100%;
+        margin-left: 0 !important;
+        width: 100% !important;
     }
 
     .content-body {
-        padding: 16px;
+        padding: 18px;
     }
 }
 

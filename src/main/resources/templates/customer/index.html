@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Khu vực thành viên', 'Tra cứu thực phẩm và quyền lợi thành viên tại cửa hàng FoodChain', 'customer', ~{::section})}">
+<section>
+    <style>
+        .customer-welcome{position:relative;overflow:hidden;padding:clamp(22px,4vw,34px);border:1px solid #dcebe0;border-radius:18px;background:linear-gradient(120deg,#e9f7ed,#fff 76%)}
+        .customer-welcome:after{content:"";position:absolute;width:220px;height:220px;right:-65px;top:-120px;border:1px solid #16a34a30;border-radius:50%;box-shadow:0 0 0 30px #16a34a08,0 0 0 62px #16a34a06}
+        .customer-welcome h2{margin:0 0 8px;color:#17352d;font-size:clamp(1.5rem,3vw,2rem);font-weight:800}.customer-welcome p{max-width:650px;margin:0;color:#5f7166;line-height:1.7}
+        .member-stat{height:100%;padding:18px;border:1px solid #e5ece7;border-radius:14px;background:#fff}.member-stat-head{display:flex;align-items:center;gap:10px;color:#66766c;font-size:.88rem;font-weight:600}.member-stat-icon{display:grid;width:38px;height:38px;place-items:center;border-radius:11px;background:#e9f7ed;color:#12823d;font-size:1.05rem}.member-stat-value{margin:11px 0 2px;color:#17352d;font-size:1.25rem;font-weight:800}.member-stat small{color:#77837a}
+        .catalog-panel{padding:20px;border:1px solid #e5ece7;border-radius:15px;background:#fff}.catalog-toolbar{display:grid;grid-template-columns:minmax(180px,1fr) minmax(150px,.7fr) minmax(140px,.7fr) auto;gap:10px;align-items:end}.catalog-toolbar label{display:grid;gap:6px;color:#59675e;font-size:.8rem;font-weight:650}.catalog-toolbar .form-control,.catalog-toolbar .form-select{min-height:42px}.product-tile{height:100%;overflow:hidden;padding:0;border:1px solid #e7ece8;border-radius:16px;background:#fff;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}.product-tile:hover{transform:translateY(-3px);border-color:#b9dfc2;box-shadow:0 12px 28px #17352d18}.product-photo{position:relative;height:158px;overflow:hidden;background:linear-gradient(135deg,#e6f4e4,#fff5df)}.product-photo img{width:100%;height:100%;object-fit:cover;transition:transform .3s ease}.product-tile:hover .product-photo img{transform:scale(1.045)}.product-symbol{position:absolute;z-index:1;left:13px;bottom:12px;display:grid;width:38px;height:38px;place-items:center;border:1px solid #ffffffad;border-radius:12px;background:#fffefaed;color:#16803d;font-size:1.05rem;box-shadow:0 4px 12px #17352d18}.product-details{padding:14px 16px 16px}.product-tile h3{margin:1px 0 4px;font-size:.98rem;font-weight:750}.product-code{color:#849087;font-size:.75rem}.product-price{margin-top:13px;color:#176b43;font-size:1.05rem;font-weight:800}.product-stock{display:inline-flex;align-items:center;gap:6px;margin-top:9px;padding:5px 9px;border-radius:99px;background:#eaf7ed;color:#17753b;font-size:.76rem;font-weight:700}.product-stock.out{background:#fff1ef;color:#ba3a32}.product-stock.low{background:#fff6e8;color:#a35c0c}.section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.section-title h2{margin:0;font-size:1.08rem;font-weight:750}.member-note{padding:14px 16px;border:1px solid #dcebe0;border-radius:12px;background:#f5fbf6;color:#53665a}
+        @media(max-width:760px){.catalog-toolbar{grid-template-columns:1fr 1fr}.catalog-toolbar label:first-child{grid-column:1/-1}.catalog-toolbar .catalog-submit{grid-column:1/-1}.catalog-toolbar .catalog-submit button{width:100%}}
+        @media(max-width:460px){.catalog-toolbar{grid-template-columns:1fr}.catalog-toolbar label:first-child,.catalog-toolbar .catalog-submit{grid-column:auto}.catalog-panel{padding:14px}}
+    </style>
+
+    <div class="customer-welcome mb-4">
+        <div class="position-relative" style="z-index:1">
+            <div class="small fw-bold text-uppercase mb-2" style="letter-spacing:.1em;color:#16803d">Thành viên FoodChain · Đà Nẵng</div>
+            <h2>Xin chào, <span th:text="${khachHang != null ? khachHang.hoTen : username}">khách hàng</span></h2>
+            <p>Tra cứu sản phẩm và ưu đãi tại chi nhánh bạn chọn. Việc mua hàng, thanh toán và nhận hóa đơn được thực hiện trực tiếp tại quầy thu ngân.</p>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-md-4"><article class="member-stat"><div class="member-stat-head"><span class="member-stat-icon"><i class="bi bi-person-vcard"></i></span>Thẻ thành viên</div><div class="member-stat-value" th:text="${khachHang != null ? khachHang.maKhachHangCode : 'Chưa liên kết'}">KH000</div><small th:text="${khachHang != null ? (khachHang.soDienThoai ?: 'Chưa cập nhật số điện thoại') : 'Liên hệ nhân viên tại quầy để liên kết'}">Thông tin thành viên</small></article></div>
+        <div class="col-12 col-md-4"><article class="member-stat"><div class="member-stat-head"><span class="member-stat-icon"><i class="bi bi-stars"></i></span>Điểm hiện có</div><div class="member-stat-value" th:text="${#numbers.formatDecimal(diemHienCo, 1, 'POINT', 0, 'COMMA')}">0</div><small>Điểm được tích lũy từ hóa đơn tại quầy</small></article></div>
+        <div class="col-12 col-md-4"><article class="member-stat"><div class="member-stat-head"><span class="member-stat-icon"><i class="bi bi-ticket-perforated"></i></span>Voucher chưa dùng</div><div class="member-stat-value" th:text="${voucherChuaDung}">0</div><small>Xuất trình voucher cho thu ngân khi thanh toán</small></article></div>
+    </div>
+
+    <div class="member-note mb-4" th:if="${khachHang == null}"><i class="bi bi-info-circle me-2"></i>Tài khoản chưa liên kết hồ sơ khách hàng. Nhân viên cửa hàng có thể liên kết thẻ thành viên để lưu điểm và hóa đơn mua tại quầy.</div>
+
+    <section class="catalog-panel mb-4" aria-labelledby="catalog-title">
+        <div class="section-title"><h2 id="catalog-title"><i class="bi bi-search text-success me-2"></i>Tra cứu sản phẩm tại cửa hàng</h2><span class="text-muted small">Dữ liệu tồn kho được cập nhật từ hệ thống</span></div>
+        <form class="catalog-toolbar" method="get" th:action="@{/customer}">
+            <label>Tìm tên hoặc mã sản phẩm<input class="form-control" type="search" name="keyword" th:value="${keyword}" placeholder="Ví dụ: rau sạch, SP001"></label>
+            <label>Chi nhánh<select class="form-select" name="storeId"><option th:each="store : ${stores}" th:value="${store.id}" th:selected="${store.id == selectedStoreId}" th:text="${store.name}">FoodChain Hải Châu</option></select></label>
+            <label>Danh mục<select class="form-select" name="categoryId"><option value="">Tất cả danh mục</option><option th:each="category : ${categories}" th:value="${category.id}" th:selected="${category.id == selectedCategoryId}" th:text="${category.name}">Rau củ</option></select></label>
+            <div class="catalog-submit"><button class="btn btn-success px-4" type="submit"><i class="bi bi-search me-1"></i>Tra cứu</button></div>
+        </form>
+    </section>
+
+    <section class="mb-4">
+        <div class="section-title"><h2>Sản phẩm đang kinh doanh</h2><span class="text-muted small" th:text="${#lists.size(products) + ' sản phẩm'}">0 sản phẩm</span></div>
+        <div class="row g-3" th:if="${!#lists.isEmpty(products)}">
+            <div class="col-12 col-sm-6 col-xl-4" th:each="product : ${products}">
+                <article class="product-tile">
+                    <div class="product-photo">
+                        <img loading="lazy" th:alt="${product.name}" th:src="${product.imageUrl}"
+                             onerror="this.onerror=null;this.remove()">
+                        <div class="product-symbol"><i class="bi bi-basket2"></i></div>
+                    </div>
+                    <div class="product-details">
+                    <div class="product-code" th:text="${product.code + ' · ' + product.categoryName}">SP001 · Rau củ</div>
+                    <h3 th:text="${product.name}">Sản phẩm</h3>
+                    <p class="text-muted small mb-0" th:text="${product.description ?: 'Sản phẩm thực phẩm tại cửa hàng'}">Thông tin sản phẩm</p>
+                    <div class="product-price"><span th:text="${#numbers.formatDecimal(product.price, 1, 'POINT', 0, 'COMMA')}">0</span> ₫ <small class="text-muted fw-normal" th:text="${'/' + product.unit}">/kg</small></div>
+                    <span class="product-stock out" th:if="${product.stock == null or product.stock <= 0}"><i class="bi bi-x-circle"></i>Hết tại chi nhánh này</span>
+                    <span class="product-stock low" th:if="${product.stock != null and product.stock > 0 and product.minStock != null and product.stock <= product.minStock}"><i class="bi bi-exclamation-circle"></i><span th:text="${'Sắp hết · còn ' + product.stock + ' ' + product.unit}">Sắp hết</span></span>
+                    <span class="product-stock" th:if="${product.stock != null and (product.minStock == null or product.stock > product.minStock)}"><i class="bi bi-check-circle"></i><span th:text="${'Còn ' + product.stock + ' ' + product.unit}">Còn hàng</span></span>
+                    <p class="small text-muted mt-2 mb-0">Mua trực tiếp tại quầy thu ngân</p>
+                    </div>
+                </article>
+            </div>
+        </div>
+        <div class="member-note" th:if="${#lists.isEmpty(products)}">Không tìm thấy sản phẩm phù hợp tại chi nhánh đã chọn.</div>
+    </section>
+
+    <section class="row g-3">
+        <div class="col-12 col-xl-7"><article class="member-stat h-100"><div class="section-title"><h2><i class="bi bi-receipt text-success me-2"></i>Hóa đơn mua tại cửa hàng</h2><a class="btn btn-sm btn-outline-success" th:href="@{/customer/orders}">Xem lịch sử</a></div><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Mã hóa đơn</th><th>Chi nhánh</th><th>Thời gian</th><th class="text-end">Tổng tiền</th></tr></thead><tbody><tr th:each="invoice : ${recentInvoices}"><td class="fw-semibold" th:text="${invoice.code}">HD-000</td><td th:text="${invoice.storeName}">Hải Châu</td><td th:text="${invoice.createdAtText}">20/12/2026</td><td class="text-end fw-semibold" th:text="${#numbers.formatDecimal(invoice.total, 1, 'POINT', 0, 'COMMA') + ' ₫'}">0 ₫</td></tr><tr th:if="${#lists.isEmpty(recentInvoices)}"><td colspan="4" class="text-center text-muted py-4">Chưa có hóa đơn mua tại quầy được liên kết với tài khoản này.</td></tr></tbody></table></div></article></div>
+        <div class="col-12 col-xl-5"><article class="member-stat h-100"><div class="section-title"><h2><i class="bi bi-ticket-perforated text-success me-2"></i>Voucher thành viên</h2><span class="badge text-bg-success" th:text="${voucherChuaDung + ' còn hiệu lực'}">0 còn hiệu lực</span></div><div th:each="voucher : ${danhSachVoucher}" class="d-flex justify-content-between align-items-center gap-3 py-2 border-bottom"><span><strong>Voucher #<span th:text="${voucher.maVoucher}">0</span></strong><small class="d-block text-muted" th:text="${#temporals.format(voucher.ngayNhan, 'dd/MM/yyyy')}">Ngày nhận</small></span><span class="badge" th:classappend="${voucher.trangThai.name() == 'CHUA_DUNG'} ? ' text-bg-success' : ' text-bg-secondary'" th:text="${voucher.trangThai}">CHUA_DUNG</span></div><p class="text-muted small mt-3 mb-0">Xuất trình voucher tại quầy; thanh toán do thu ngân xử lý.</p><p th:if="${#lists.isEmpty(danhSachVoucher)}" class="text-muted mb-0">Chưa có voucher được cấp.</p></article></div>
+    </section>
+</section>
+</html>

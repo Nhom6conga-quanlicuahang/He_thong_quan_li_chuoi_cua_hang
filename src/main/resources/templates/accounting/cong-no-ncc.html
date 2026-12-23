@@ -1,22 +1,10 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Công nợ nhà cung cấp</title>
-    <link rel="stylesheet" th:href="@{/css/accounting.css}">
-</head>
-<body>
-<div class="container">
-    <h1>Quản lý công nợ nhà cung cấp</h1>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout('Quản lý công nợ nhà cung cấp', 'Quản lý chứng từ và kế hoạch tài chính', 'accounting', ~{::section})}">
+<section class="accounting-page">
 
-    <nav>
-        <a th:href="@{/accounting/phieu-thu}">Phiếu thu</a>
-        <a th:href="@{/accounting/phieu-chi}">Phiếu chi</a>
-        <a th:href="@{/accounting/de-nghi-chi-phi}">Đề nghị chi phí</a>
-        <a th:href="@{/accounting/cong-no-ncc}">Công nợ</a>
-        <a th:href="@{/accounting/thanh-toan-ncc}">Thanh toán NCC</a>
-        <a th:href="@{/accounting/ke-hoach-doanh-thu}">Kế hoạch doanh thu</a>
-    </nav>
+
+
+
 
     <div class="card">
 
@@ -28,7 +16,7 @@
            th:if="${loi}"
            th:text="${loi}"></p>
 
-        <a class="btn" th:href="@{/accounting/cong-no-ncc/them}">
+        <a class="btn" th:if="${isAccountant}" th:href="@{/accounting/cong-no-ncc/them}">
             + Thêm công nợ
         </a>
 
@@ -62,6 +50,6 @@
             </tbody>
         </table>
     </div>
-</div>
-</body>
+
+</section>
 </html>

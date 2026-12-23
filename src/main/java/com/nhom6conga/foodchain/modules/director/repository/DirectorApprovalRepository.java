@@ -302,6 +302,31 @@ public class DirectorApprovalRepository {
 
         return jdbcTemplate.update(sql, status, maTaiKhoan, id);
     }
+
+    public void saveRejectionReason(
+            String type,
+            Long id,
+            Long maTaiKhoan,
+            String rejectionReason
+    ) {
+        jdbcTemplate.update("""
+                INSERT INTO lich_su_tu_choi_de_xuat
+                    (loai_de_xuat, ma_ban_ghi, ma_nguoi_tu_choi, ly_do)
+                VALUES (?, ?, ?, ?)
+                """, type, id, maTaiKhoan, rejectionReason);
+    }
+
+    public String findLatestRejectionReason(String type, Long id) {
+        List<String> reasons = jdbcTemplate.query("""
+                SELECT ly_do
+                FROM lich_su_tu_choi_de_xuat
+                WHERE loai_de_xuat = ? AND ma_ban_ghi = ?
+                ORDER BY tu_choi_luc DESC, ma_lich_su DESC
+                LIMIT 1
+                """, (rs, rowNum) -> rs.getString("ly_do"), type, id);
+        return reasons.isEmpty() ? null : reasons.get(0);
+    }
+
     public Map<String, Object> findDetail(String type, Long id) {
 
         String headerSql;

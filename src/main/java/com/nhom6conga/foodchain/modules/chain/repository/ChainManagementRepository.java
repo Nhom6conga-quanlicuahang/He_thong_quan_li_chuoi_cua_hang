@@ -121,6 +121,35 @@ public class ChainManagementRepository {
         return jdbc.queryForList(sql, scopeParams(all, areas));
     }
 
+    public List<Map<String, Object>> getOrders(boolean all, List<Long> areas) {
+        String sql = """
+            SELECT COUNT(DISTINCT hd.ma_hoa_don) AS soDonHang,
+                   COUNT(DISTINCT CASE WHEN hd.trang_thai='CHO_THANH_TOAN' THEN hd.ma_hoa_don END) AS choThanhToan,
+                   COUNT(DISTINCT CASE WHEN hd.trang_thai='DA_THANH_TOAN' THEN hd.ma_hoa_don END) AS daThanhToan,
+                   COUNT(DISTINCT CASE WHEN hd.trang_thai='DA_HUY' THEN hd.ma_hoa_don END) AS daHuy
+            FROM hoa_don hd
+            JOIN cua_hang ch ON hd.ma_cua_hang=ch.ma_cua_hang
+            WHERE (:xemToanChuoi = TRUE OR ch.ma_khu_vuc IN (:maKhuVucList))
+            """;
+        return jdbc.queryForList(sql, scopeParams(all, areas));
+    }
+
+    public List<Map<String, Object>> getTransfers(boolean all, List<Long> areas) {
+        String sql = """
+            SELECT COUNT(DISTINCT pd.ma_dieu_chuyen) AS soPhieu,
+                   COUNT(DISTINCT CASE WHEN pd.trang_thai='CHO_DUYET' THEN pd.ma_dieu_chuyen END) AS choDuyet,
+                   COUNT(DISTINCT CASE WHEN pd.trang_thai IN ('DA_DUYET','DANG_VAN_CHUYEN') THEN pd.ma_dieu_chuyen END) AS dangXuLy,
+                   COUNT(DISTINCT CASE WHEN pd.trang_thai='CHO_XU_LY_CHENH_LECH' THEN pd.ma_dieu_chuyen END) AS canXuLy
+            FROM phieu_dieu_chuyen pd
+            JOIN kho k ON pd.ma_kho_xuat=k.ma_kho
+            JOIN cua_hang ch ON k.ma_cua_hang=ch.ma_cua_hang
+            JOIN kho kd ON pd.ma_kho_nhan=kd.ma_kho
+            JOIN cua_hang chd ON kd.ma_cua_hang=chd.ma_cua_hang
+            WHERE (:xemToanChuoi = TRUE OR ch.ma_khu_vuc IN (:maKhuVucList) OR chd.ma_khu_vuc IN (:maKhuVucList))
+            """;
+        return jdbc.queryForList(sql, scopeParams(all, areas));
+    }
+
     public List<Map<String, Object>> getOperations(boolean all, List<Long> areas,
                                                     LocalDateTime from, LocalDateTime to) {
         String sql = """

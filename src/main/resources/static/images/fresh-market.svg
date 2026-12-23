@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 620" fill="none">
+<defs>
+  <linearGradient id="bg" x1="96" y1="54" x2="791" y2="596" gradientUnits="userSpaceOnUse"><stop stop-color="#F4F8E9"/><stop offset="1" stop-color="#D9EBCF"/></linearGradient>
+  <linearGradient id="basket" x1="393" y1="342" x2="643" y2="530" gradientUnits="userSpaceOnUse"><stop stop-color="#D99A56"/><stop offset="1" stop-color="#A96837"/></linearGradient>
+  <linearGradient id="leaf" x1="292" y1="99" x2="406" y2="269" gradientUnits="userSpaceOnUse"><stop stop-color="#9ACD62"/><stop offset="1" stop-color="#35834B"/></linearGradient>
+  <linearGradient id="tomato" x1="561" y1="131" x2="685" y2="277" gradientUnits="userSpaceOnUse"><stop stop-color="#FF9D50"/><stop offset="1" stop-color="#D83E31"/></linearGradient>
+  <filter id="shadow" x="156" y="156" width="611" height="418" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="19"/></filter>
+</defs>
+<rect width="900" height="620" rx="42" fill="url(#bg)"/>
+<circle cx="697" cy="145" r="94" fill="#FFF9E8" opacity=".68"/><circle cx="208" cy="452" r="123" fill="#BED9AE" opacity=".45"/>
+<path d="M61 99c67-63 120-53 157 29-81 30-135 20-157-29Z" fill="#8DBD70" opacity=".32"/><path d="M735 404c75-39 121-18 138 62-77 10-123-10-138-62Z" fill="#75AC67" opacity=".32"/>
+<ellipse cx="460" cy="509" rx="278" ry="41" fill="#456C43" opacity=".2" filter="url(#shadow)"/>
+<!-- leafy greens -->
+<path d="M386 350c-97-18-156-77-139-151 86 10 139 60 139 151Z" fill="url(#leaf)"/><path d="M399 351c-26-102 9-170 86-186 26 82-4 147-86 186Z" fill="#4C9854"/><path d="M405 345c30-91 92-124 158-89-29 74-80 105-158 89Z" fill="#82B85B"/><path d="M377 345c-67-66-70-132-9-177 60 56 65 113 9 177Z" fill="#70A94F"/>
+<path d="M352 328c-34-57-60-97-92-125M398 327c1-63 9-106 31-147M419 328c45-42 79-64 119-78" stroke="#E3F1D2" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+<!-- carrot -->
+<path d="M531 276c31 8 55 28 66 54l-52 116c-5 12-23 10-25-3l-20-123c9-25 17-38 31-44Z" fill="#ED862E"/><path d="M538 277c-3-30 7-51 28-63 9 20 6 39-9 59M550 278c12-30 31-42 57-37-4 23-20 38-47 43M525 279c-19-27-41-34-65-22 9 22 28 33 55 32" stroke="#43854B" stroke-width="10" stroke-linecap="round"/>
+<!-- tomato -->
+<circle cx="655" cy="235" r="67" fill="url(#tomato)"/><path d="M655 175c-15-25-31-29-48-20 10 15 23 24 42 27-3-22 4-36 21-43 8 19 6 34-6 47 20-9 37-7 49 8-18 11-35 12-53 3" fill="#39824A"/>
+<circle cx="606" cy="296" r="36" fill="#F07C35"/><path d="M605 266c-8-15-18-18-28-12 6 9 14 14 25 15-2-13 2-21 12-25 5 11 4 20-3 27 12-5 22-4 29 5-11 6-21 7-32 2" fill="#43854B"/>
+<!-- wooden produce crate -->
+<path d="M284 366c3-18 18-30 36-27l363 54c20 3 34 21 31 41l-20 97c-4 18-21 30-39 26l-338-68c-20-4-32-23-27-42l-6-81Z" fill="url(#basket)"/>
+<path d="m300 378 389 66M291 421l389 67M318 356l-28 138M389 367l-25 151M463 379l-22 153M537 390l-17 156M612 401l-12 154" stroke="#F0C080" stroke-width="12" opacity=".9"/>
+<!-- produce in crate -->
+<path d="M345 375c-12-53 15-88 67-93 23 41 5 82-46 102l-21-9Z" fill="#80B956"/><path d="M372 377c10-49 38-69 80-57 1 39-23 64-71 69l-9-12Z" fill="#4E914D"/>
+<circle cx="498" cy="372" r="32" fill="#F2C84A"/><path d="M497 341c-3-12 2-20 14-25 4 11 1 20-9 27" fill="#477D43"/><circle cx="560" cy="378" r="29" fill="#D9513E"/><path d="M559 351c-2-10 2-17 12-21 4 10 1 17-7 23" fill="#467D45"/>
+<path d="M622 370c-8-31 3-53 34-64 20 27 12 52-22 70l-12-6Z" fill="#A6CB5E"/>
+<!-- scattered herbs -->
+<path d="M171 252c33-38 62-37 86 3-39 17-68 16-86-3ZM714 324c37-32 66-26 82 18-42 9-69 3-82-18Z" fill="#579957" opacity=".78"/>
+<path d="M184 250c21-8 38-13 58-15M723 324c21 0 40 2 60 9" stroke="#DDECCF" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+</svg>

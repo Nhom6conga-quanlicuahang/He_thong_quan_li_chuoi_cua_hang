@@ -8,7 +8,7 @@
     <link rel="stylesheet" th:href="@{/css/chain.css}">
     <link rel="stylesheet" th:href="@{/css/foodchain.css}">
 
-    <style>
+    <style th:inline="none">
         * { box-sizing: border-box; }
 
         /* Bảng màu dùng riêng cho trang này */
@@ -415,7 +415,7 @@
         .chain-content .transfer-dialog section form button:hover { background: var(--t-primary-dark); }
         .chain-content .transfer-dialog section input { min-height: 40px; padding: 0 12px; border: 1px solid var(--t-line); border-radius: 8px; font: inherit; font-size: 13px; }
 
-        .chain-content .transfer-dialog { position: fixed; inset: 0; margin: auto; height: fit-content; width: min(760px, calc(100% - 32px)); max-height: 90vh; overflow-y: auto; padding: 24px; border: 1px solid var(--t-line); border-radius: 12px; color: var(--t-text); box-shadow: 0 12px 40px rgba(21,28,40,.18); }
+        .chain-content .transfer-dialog { position: fixed; inset: 0; margin: auto; height: fit-content; width: min(760px, calc(100% - 32px)); max-height: 90vh; overflow-y: auto; padding: 24px; border: 1px solid var(--t-line); border-radius: 12px; background: #fff !important; color: #17261d !important; opacity: 1 !important; box-shadow: 0 12px 40px rgba(21,28,40,.24); }
         .chain-content .transfer-dialog:not([open]) { display: none !important; }
         .chain-content .transfer-dialog.wide { width: min(980px, calc(100% - 32px)); }
         .chain-content .transfer-dialog::backdrop { background: rgba(21,28,40,.5); }
@@ -432,12 +432,13 @@
             .chain-content .table-title { flex-wrap: wrap; }
         }
     </style>
+    <link rel="stylesheet" th:href="@{/css/unified.css}">
 </head>
 <body>
 <div class="app-container">
-    <aside th:replace="~{chain/layout/chain-layout :: chainSidebar}"></aside>
+    <aside th:replace="~{layout/sidebar :: sidebar}"></aside>
     <div class="main-wrapper">
-        <header th:replace="~{chain/layout/chain-layout :: chainHeader}"></header>
+        <header th:replace="~{layout/header :: header}"></header>
         <main class="content-body">
             <div class="chain-content">
                 <section class="panel filter-panel">

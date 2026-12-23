@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quản lý kho - FoodChain</title>
 
-    <link rel="stylesheet" th:href="@{/css/shared.css}">
+    <link rel="stylesheet" th:href="@{/css/foodchain.css}">
 
     <style>
         .warehouse-content {
@@ -123,85 +123,20 @@
             }
         }
     </style>
+    <link rel="stylesheet" th:href="@{/css/unified.css}">
 </head>
 
 <body>
 
-<div class="app-container">
+<div class="fc-shell app-container warehouse-shell">
 
     <!-- SIDEBAR -->
-    <aside class="sidebar">
-
-        <div class="brand-box">
-            <div class="brand-badge">ĐN</div>
-            <div>
-                <div class="brand-title">DANANG FRESH CHAIN</div>
-                <div class="brand-sub">Nhóm 6 con gà • 24CNTT1</div>
-            </div>
-        </div>
-
-        <div class="nav-section-title">Phân hệ quản lý kho</div>
-
-        <nav>
-            <a class="warehouse-sidebar-link" th:href="@{/warehouse}">
-                Tổng quan kho
-            </a>
-
-            <a class="warehouse-sidebar-link" th:href="@{/warehouse/ton-kho}">
-                Quản lý tồn kho
-            </a>
-
-            <a class="warehouse-sidebar-link" th:href="@{/warehouse/lo-hang}">
-                Quản lý lô hàng
-            </a>
-
-            <a class="warehouse-sidebar-link" th:href="@{/warehouse/kiem-ke/danh-sach}">
-                Kiểm kê kho
-            </a>
-
-            <a class="warehouse-sidebar-link" th:href="@{/warehouse/phieu-nhap/cho-duyet}">
-                Duyệt phiếu nhập
-            </a>
-
-            <a class="warehouse-sidebar-link" th:href="@{/warehouse/phieu-xuat/cho-duyet}">
-                Duyệt phiếu xuất
-            </a>
-
-            <a class="warehouse-sidebar-link" th:href="@{/warehouse/bao-cao/nhap-xuat-ton}">
-                Báo cáo kho
-            </a>
-
-            <a class="warehouse-sidebar-link" th:href="@{/warehouse/lich-su-ton-kho}">
-                Lịch sử tồn kho
-            </a>
-        </nav>
-
-    </aside>
+    <aside th:replace="~{layout/sidebar :: sidebar}"></aside>
 
     <!-- MAIN CONTENT -->
     <div class="main-wrapper">
 
-        <header class="topbar">
-
-            <div class="page-heading">
-                <h1>Quản lý kho</h1>
-                <p>Phân hệ: Quản lý kho</p>
-            </div>
-
-            <div class="topbar-controls">
-                <div class="user-chip">
-                    <span th:if="${username != null}"
-                          th:text="${username}">
-                        Người dùng
-                    </span>
-
-                    <span th:unless="${username != null}">
-                        Quản lý kho
-                    </span>
-                </div>
-            </div>
-
-        </header>
+        <header th:replace="~{layout/header :: header}"></header>
 
         <main class="content-body">
 
@@ -250,6 +185,13 @@
                            class="warehouse-item">
                             <h3>Quản lý lô hàng</h3>
                             <p>Theo dõi và cập nhật thông tin các lô hàng.</p>
+                            <span class="item-arrow">→</span>
+                        </a>
+
+                        <a th:href="@{/warehouse/yeu-cau-bo-sung}"
+                           class="warehouse-item">
+                            <h3>Yêu cầu bổ sung cửa hàng</h3>
+                            <p>Kiểm tra tồn các kho khác, rồi lập điều chuyển hoặc báo hết nguồn hàng cho quản lý chuỗi và kế toán.</p>
                             <span class="item-arrow">→</span>
                         </a>
 
@@ -347,6 +289,7 @@
             </div>
 
         </main>
+        <footer th:replace="~{layout/footer :: footer}"></footer>
 
     </div>
 </div>

@@ -33,7 +33,7 @@ INSERT INTO chuong_trinh_khuyen_mai (
     5000000, 50000,
     '2026-12-01 00:00:00',
     '2027-01-31 23:59:59',
-    1, 2, 'DANG_AP_DUNG'
+    2, 3, 'DANG_AP_DUNG'
 ),
 (
     2, 'KM002-2026',
@@ -43,7 +43,7 @@ INSERT INTO chuong_trinh_khuyen_mai (
     3000000, 200000,
     '2026-12-01 00:00:00',
     '2026-12-31 23:59:59',
-    1, 2, 'DANG_AP_DUNG'
+    2, 3, 'DANG_AP_DUNG'
 ),
 (
     3, 'KM003-2026',
@@ -53,7 +53,7 @@ INSERT INTO chuong_trinh_khuyen_mai (
     4000000, 50000,
     '2026-12-01 00:00:00',
     '2027-02-28 23:59:59',
-    1, 2, 'DANG_AP_DUNG'
+    2, 3, 'DANG_AP_DUNG'
 ),
 (
     4, 'KM004-2026',
@@ -63,7 +63,7 @@ INSERT INTO chuong_trinh_khuyen_mai (
     6000000, 300000,
     '2026-12-01 00:00:00',
     '2027-03-31 23:59:59',
-    1, 2, 'DANG_AP_DUNG'
+    2, 3, 'DANG_AP_DUNG'
 ),
 (
     5, 'KM005-2026',
@@ -73,7 +73,7 @@ INSERT INTO chuong_trinh_khuyen_mai (
     2000000, 100000,
     '2026-11-01 00:00:00',
     '2026-11-30 23:59:59',
-    1, 2, 'KET_THUC'
+    2, 3, 'KET_THUC'
 );
 
 

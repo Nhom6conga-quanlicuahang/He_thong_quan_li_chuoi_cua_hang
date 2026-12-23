@@ -41,15 +41,14 @@
 }
 
 /* Responsive */
-@media (max-width: 900px) {
-    .sidebar {
-        width: 100%;
-        max-height: 320px;
-        overflow-y: auto;
+@media (max-width: 1199.98px) {
+    .main-wrapper {
+        margin-left: 0 !important;
+        width: 100% !important;
     }
 
     .content-body {
-        padding: 16px;
+        padding: 18px;
     }
 }
 
@@ -74,19 +73,19 @@
     left: 0;
     bottom: 0;
 
-    width: 260px;
+    width: var(--fc-sidebar-width, 274px);
     height: 100vh;
 
     overflow-y: auto;
     overflow-x: hidden;
 
-    z-index: 1000;
+    z-index: 1030;
 }
 
 /* Nội dung bên phải chừa chỗ cho sidebar */
 .main-wrapper {
-    margin-left: 260px;
-    width: calc(100% - 260px);
+    margin-left: var(--fc-sidebar-width, 274px);
+    width: calc(100% - var(--fc-sidebar-width, 274px));
     min-width: 0;
 }
 

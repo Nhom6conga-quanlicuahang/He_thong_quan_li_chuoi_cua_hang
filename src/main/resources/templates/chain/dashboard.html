@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tổng quan chuỗi | FoodChain</title>
+  <link rel="stylesheet" th:href="@{/css/shared.css}"><link rel="stylesheet" th:href="@{/css/chain.css}"><link rel="stylesheet" th:href="@{/css/foodchain.css}">
+  <style>
+    .chain-home{max-width:1500px;margin:auto;color:#17352d}.chain-home .welcome{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:22px;padding:24px 28px;border:1px solid #dcebe0;border-radius:16px;background:linear-gradient(120deg,#e8f5eb,#fff 72%)}
+    .chain-home h2{margin:0 0 5px;font-size:24px}.chain-home p{margin:0;color:#65766b}.chain-home .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}.chain-home .card{padding:19px;border:1px solid #e1eae3;border-radius:14px;background:#fff;box-shadow:0 8px 24px #17352d0b}.chain-home .label{color:#718077;font-size:13px}.chain-home .value{margin:8px 0;font-size:28px;font-weight:800;color:#176448}.chain-home .hint{font-size:12px;color:#7c8c82}.chain-home .grid{display:grid;grid-template-columns:1.25fr .75fr;gap:16px}.chain-home .panel{padding:20px;border:1px solid #e1eae3;border-radius:14px;background:#fff}.chain-home .panel h3{font-size:16px;margin:0 0 14px}.chain-home .links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.chain-home .links a{padding:14px;border-radius:10px;background:#f6faf6;color:#235342;text-decoration:none;font-weight:700}.chain-home .links a:hover{background:#eaf5ec;color:#146044}.chain-home .status{display:inline-block;padding:4px 9px;border-radius:999px;background:#fff1dc;color:#a65b12;font-size:12px;font-weight:700}.chain-home .alert{margin-bottom:16px;padding:12px 15px;border-radius:10px;background:#fff4e8;color:#9a5113;border:1px solid #f4d7b8}
+    @media(max-width:900px){.chain-home .cards{grid-template-columns:repeat(2,1fr)}.chain-home .grid{grid-template-columns:1fr}}@media(max-width:520px){.chain-home .cards,.chain-home .links{grid-template-columns:1fr}.chain-home .welcome{align-items:flex-start;flex-direction:column}.chain-home .card{padding:15px}}
+  </style>
+    <link rel="stylesheet" th:href="@{/css/unified.css}">
+</head>
+<body><div class="app-container">
+  <aside th:replace="~{layout/sidebar :: sidebar}"></aside>
+  <div class="main-wrapper"><header th:replace="~{layout/header :: header}"></header>
+    <main class="content-body chain-home">
+      <div class="alert" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+      <section class="welcome"><div><h2>Vận hành chuỗi cửa hàng</h2><p>Theo dõi hàng hóa, đề nghị nhập và tiến độ điều phối theo khu vực được phân công.</p></div><a class="btn btn-primary" th:href="@{/chain/inventory}">Mở quản lý tồn kho</a></section>
+      <section class="cards">
+        <article class="card"><div class="label">Dòng tồn kho đang theo dõi</div><div class="value" th:text="${inventoryCount}">0</div><div class="hint">Theo sản phẩm và kho trong phạm vi</div></article>
+        <article class="card"><div class="label">Sản phẩm tồn thấp</div><div class="value" th:text="${lowStockCount}">0</div><div class="hint">Cần xem xét điều phối hoặc đề nghị nhập</div></article>
+        <article class="card"><div class="label">Đề nghị nhập chờ duyệt</div><div class="value" th:text="${pendingRequestCount}">0</div><div class="hint">Tổng đề nghị: <span th:text="${requestCount}">0</span></div></article>
+        <article class="card"><div class="label">Phiếu điều phối chờ duyệt</div><div class="value" th:text="${pendingTransferCount}">0</div><div class="hint">Đang xử lý: <span th:text="${transferProcessingCount}">0</span></div></article>
+      </section>
+      <section class="grid"><article class="panel"><h3>Truy cập nhanh</h3><div class="links">
+        <a th:href="@{/chain/orders}">Theo dõi đơn hàng</a><a th:href="@{/chain/inventory}">Tồn kho toàn chuỗi</a><a th:href="@{/chain/transfers}">Điều phối hàng hóa</a><a th:href="@{/chain/purchase-requests}">Đề nghị nhập hàng</a><a th:href="@{/chain/operations}">Giám sát nhân sự &amp; vận hành</a>
+      </div></article><article class="panel"><h3>Cần chú ý</h3><p><span class="status" th:text="${expiredCount + transferIssueCount}">0</span> lô hết hạn còn tồn hoặc phiếu điều phối cần xử lý chênh lệch.</p><p><span class="status" th:text="${pendingOrderCount}">0</span> đơn đang chờ thanh toán.</p><p class="hint">Dashboard chỉ hiển thị số lượng và trạng thái vận hành theo README.</p></article></section>
+    </main>
+  </div>
+</div><script th:src="@{/js/app.js}"></script></body></html>

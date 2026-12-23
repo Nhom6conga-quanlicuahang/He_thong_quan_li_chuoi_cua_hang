@@ -32,7 +32,7 @@ public class ChainPriceService {
     /**
      * Quy đổi phân quyền thành phạm vi truy vấn.
      * CHAIN_MANAGER + TOAN_CHUOI: toàn chuỗi.
-     * AREA_MANAGER + KHU_VUC: các khu vực được giao.
+     * CHAIN_MANAGER + KHU_VUC: các khu vực được giao.
      */
     private PriceScope resolveScope(String username) {
         if (username == null || username.isBlank()) {
@@ -45,11 +45,12 @@ public class ChainPriceService {
         }
 
         boolean fullChain = scopes.stream().anyMatch(scope ->
-                "CHAIN_MANAGER".equals(scope.getMaVaiTroCode())
-                        && "TOAN_CHUOI".equals(scope.getPhamViLoai()));
+                ("CHAIN_MANAGER".equals(scope.getMaVaiTroCode())
+                        && ("TOAN_CHUOI".equals(scope.getPhamViLoai()) || "TOAN_HE_THONG".equals(scope.getPhamViLoai())))
+                );
 
         List<Long> areaIds = scopes.stream()
-                .filter(scope -> "AREA_MANAGER".equals(scope.getMaVaiTroCode()))
+                .filter(scope -> "CHAIN_MANAGER".equals(scope.getMaVaiTroCode()))
                 .filter(scope -> "KHU_VUC".equals(scope.getPhamViLoai()))
                 .map(ChainUserScopeDTO::getMaPhamVi)
                 .filter(Objects::nonNull)

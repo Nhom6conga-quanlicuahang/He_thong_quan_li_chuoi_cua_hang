@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Tổng quan cửa hàng', 'Phân hệ quản lý cửa hàng', 'store-home', ~{::section})}">
+<section>
+    <div class="row g-3">
+        <div class="col-12 col-md-6 col-xl-4"><a class="fc-card d-block h-100 text-decoration-none" th:href="@{/store/employees/page}"><h2 class="h5">Nhân viên</h2><p class="text-muted mb-0">Tra cứu và quản lý nhân viên tại cửa hàng.</p></a></div>
+        <div class="col-12 col-md-6 col-xl-4"><a class="fc-card d-block h-100 text-decoration-none" th:href="@{/store/shifts/page}"><h2 class="h5">Ca làm việc</h2><p class="text-muted mb-0">Quản lý ca và phân công nhân sự.</p></a></div>
+        <div class="col-12 col-md-6 col-xl-4"><a class="fc-card d-block h-100 text-decoration-none" th:href="@{/store/inventory/page}"><h2 class="h5">Tồn kho</h2><p class="text-muted mb-0">Theo dõi hàng tồn, cảnh báo và hạn dùng.</p></a></div>
+        <div class="col-12 col-md-6 col-xl-4"><a class="fc-card d-block h-100 text-decoration-none" th:href="@{/store/products/page}"><h2 class="h5">Phân tích sản phẩm</h2><p class="text-muted mb-0">Xem sản phẩm bán chạy và bán chậm.</p></a></div>
+        <div class="col-12 col-md-6 col-xl-4"><a class="fc-card d-block h-100 text-decoration-none" th:href="@{/store/proposals/page}"><h2 class="h5">Đề xuất vận hành</h2><p class="text-muted mb-0">Gửi và theo dõi đề xuất cửa hàng.</p></a></div>
+        <div class="col-12 col-md-6 col-xl-4"><a class="fc-card d-block h-100 text-decoration-none" th:href="@{/store/equipment-reports/page}"><h2 class="h5">Báo hỏng thiết bị</h2><p class="text-muted mb-0">Gửi yêu cầu sửa chữa thiết bị.</p></a></div>
+    </div>
+</section>
+</html>

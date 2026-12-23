@@ -42,7 +42,8 @@ public class ChainRevenueRepository {
               AND vt.trang_thai = 'HOAT_DONG'
               AND vt.ma_vai_tro_code IN (
                   'CHAIN_MANAGER',
-                  'AREA_MANAGER'
+                  'DIRECTOR',
+                  'ACCOUNTANT'
               )
             """;
 

@@ -45,7 +45,7 @@
 
     function initSidebar() {
         const shell = document.querySelector(".fc-shell") || document.querySelector(".app-container");
-        const sidebar = document.querySelector(".fc-sidebar") || document.querySelector(".sidebar-wrapper");
+        const sidebar = document.querySelector(".fc-sidebar") || document.querySelector(".sidebar-wrapper") || document.querySelector("aside.sidebar");
         let backdrop = document.getElementById("sidebarBackdrop");
         if (!backdrop && sidebar) {
             backdrop = document.createElement("div");
@@ -177,10 +177,33 @@
     };
     window.showToast = showToast;
 
+    function initNumericGuards() {
+        document.querySelectorAll('input[type="number"]').forEach((input) => {
+            const minAttr = input.getAttribute("min");
+              if (minAttr === null || minAttr === "") input.setAttribute("min", "0");
+            const minVal = minAttr !== null && minAttr !== "" ? parseFloat(minAttr) : 0;
+            if (!Number.isNaN(minVal) && minVal >= 0) {
+                input.addEventListener("keydown", (event) => {
+                    if (event.key === "-" || event.key === "e" || event.key === "E") {
+                        event.preventDefault();
+                    }
+                });
+                input.addEventListener("input", () => {
+                    if (input.value === "") return;
+                    const val = parseFloat(input.value);
+                    if (Number.isNaN(val) || val < minVal) {
+                        input.value = String(minVal);
+                    }
+                });
+            }
+        });
+    }
+
     function bootstrapUI() {
         initThemeControls();
         initSidebar();
         initSubmenusAndActiveLink();
+        initNumericGuards();
     }
 
     if (document.readyState === "loading") {

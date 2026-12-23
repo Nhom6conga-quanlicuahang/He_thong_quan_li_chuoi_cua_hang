@@ -92,7 +92,7 @@ public class ChainPurchaseRequestController {
             String code = service.createRequest(principal.getName(), maKho,
                     maSanPham, soLuong, ghiChuSanPham, lyDo);
             redirectAttributes.addFlashAttribute("successMessage",
-                    "Tạo đề nghị nhập hàng thành công. Phiếu " + code + " đã được gửi đến Giám đốc chờ phê duyệt.");
+                    "Tạo đề nghị nhập hàng thành công. Phiếu " + code + " đang chờ quản lý chuỗi xem xét. Nếu cần mua bổ sung, kế toán sẽ kiểm tra ngân sách và chứng từ trước khi duyệt mua.");
             redirectAttributes.addFlashAttribute("createdRequestCode", code);
         } catch (AccessDeniedException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());

@@ -11,7 +11,7 @@
     <link rel="stylesheet" th:href="@{/css/shared.css}">
     <link rel="stylesheet" th:href="@{/css/chain.css}">
 
-    <style>
+    <style th:inline="none">
         * {
             box-sizing: border-box;
         }
@@ -279,6 +279,7 @@
         }
 
     </style>
+    <link rel="stylesheet" th:href="@{/css/unified.css}">
 </head>
 
 <body>
@@ -286,13 +287,13 @@
 <div class="app-container">
 
     <!-- SIDEBAR -->
-    <aside th:replace="~{chain/layout/chain-layout :: chainSidebar}">
+    <aside th:replace="~{layout/sidebar :: sidebar}">
     </aside>
 
     <div class="main-wrapper">
 
         <!-- HEADER -->
-        <header th:replace="~{chain/layout/chain-layout :: chainHeader}">
+        <header th:replace="~{layout/header :: header}">
         </header>
 
         <!-- NỘI DUNG -->

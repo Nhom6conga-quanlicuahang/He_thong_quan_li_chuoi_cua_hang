@@ -395,6 +395,7 @@
     padding: 20px;
 }
     </style>
+    <link rel="stylesheet" th:href="@{/css/unified.css}">
 </head>
 
 
@@ -403,14 +404,14 @@
 <div class="app-container">
 
     <!-- SIDEBAR DÙNG CHUNG -->
-    <aside th:replace="~{director/layout/director-layout :: directorSidebar}">
+    <aside th:replace="~{layout/sidebar :: sidebar}">
     </aside>
 
     <!-- KHU VỰC LÀM VIỆC -->
     <div class="main-wrapper">
 
         <!-- HEADER DÙNG CHUNG -->
-        <header th:replace="~{director/layout/director-layout :: directorHeader}">
+        <header th:replace="~{layout/header :: header}">
         </header>
 
         <!-- NỘI DUNG TRANG DOANH THU -->
@@ -562,6 +563,34 @@
         </div>
     </div>
 
+    </section>
+
+    <section class="ranking">
+        <h2>Tổng hợp thanh toán theo phương thức</h2>
+        <p>Chỉ tính giao dịch đã được xác nhận trong khoảng thời gian và khu vực đã chọn.</p>
+        <table>
+            <thead>
+            <tr>
+                <th>Phương thức</th>
+                <th>Số giao dịch</th>
+                <th>Tổng tiền</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="payment : ${paymentSummary}">
+                <td th:text="${payment.phuongThuc == 'QR_NGAN_HANG' ? 'VietQR chuyển khoản' : 'Tiền mặt'}">VietQR chuyển khoản</td>
+                <td th:text="${payment.soGiaoDich}">0</td>
+                <td class="money">
+                    <span th:text="${#numbers.formatDecimal(
+                        payment.tongTien, 0, 'COMMA', 0, 'POINT'
+                    )}">0</span> đ
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(paymentSummary)}">
+                <td colspan="3" class="empty">Chưa có thanh toán được xác nhận trong khoảng thời gian này.</td>
+            </tr>
+            </tbody>
+        </table>
     </section>
 
     <!-- BIỂU ĐỒ VÀ CẢNH BÁO -->

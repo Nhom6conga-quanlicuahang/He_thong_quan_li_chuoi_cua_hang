@@ -46,10 +46,11 @@ public class ChainPurchaseRequestService {
         }
 
         boolean all = scopes.stream().anyMatch(s ->
-                "CHAIN_MANAGER".equals(s.getMaVaiTroCode())
-                        && "TOAN_CHUOI".equals(s.getPhamViLoai()));
+                ("CHAIN_MANAGER".equals(s.getMaVaiTroCode())
+                        && ("TOAN_CHUOI".equals(s.getPhamViLoai()) || "TOAN_HE_THONG".equals(s.getPhamViLoai())))
+                || "DIRECTOR".equals(s.getMaVaiTroCode()));
         List<Long> areas = scopes.stream()
-                .filter(s -> "AREA_MANAGER".equals(s.getMaVaiTroCode())
+                .filter(s -> "CHAIN_MANAGER".equals(s.getMaVaiTroCode())
                         && "KHU_VUC".equals(s.getPhamViLoai()))
                 .map(ChainUserScopeDTO::getMaPhamVi)
                 .filter(Objects::nonNull).distinct().toList();

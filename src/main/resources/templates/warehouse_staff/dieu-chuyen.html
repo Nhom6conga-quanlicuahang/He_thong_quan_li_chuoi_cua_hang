@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Điều chuyển đến kho</title><link rel="stylesheet" th:href="@{/css/foodchain.css}"><link rel="stylesheet" th:href="@{/css/unified.css}"></head>
+<body><div class="fc-shell app-container warehouse-shell"><aside th:replace="~{layout/sidebar :: sidebar}"></aside><div class="main-wrapper"><header th:replace="~{layout/header :: header}"></header><main class="content-body">
+<section class="card p-4"><h1 class="h4">Phiếu điều chuyển liên quan đến kho của bạn</h1><p class="text-muted">Phiếu mới sẽ hiện tại đây khi kho của bạn được chọn làm kho xuất hoặc kho nhận.</p>
+<div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Phiếu</th><th>Kho xuất</th><th>Kho nhận</th><th>Sản phẩm</th><th>Số lượng</th><th>Lô</th><th>Trạng thái</th><th>Ngày tạo</th></tr></thead><tbody>
+<tr th:each="t : ${transfers}"><td th:text="${t.soPhieu}"></td><td th:text="${t.khoXuat}"></td><td th:text="${t.khoNhan}"></td><td><b th:text="${t.maSanPham}"></b><br><span th:text="${t.sanPham}"></span></td><td th:text="|${t.soLuong} ${t.donVi}|"></td><td th:text="${t.maLo != null ? t.maLo : '—'}"></td><td th:text="${t.trangThai}"></td><td th:text="${t.taoLuc}"></td></tr>
+<tr th:if="${#lists.isEmpty(transfers)}"><td colspan="8" class="text-center text-muted py-4">Chưa có phiếu điều chuyển liên quan đến kho của bạn.</td></tr>
+</tbody></table></div></section>
+</main><footer th:replace="~{layout/footer :: footer}"></footer></div></div></body></html>

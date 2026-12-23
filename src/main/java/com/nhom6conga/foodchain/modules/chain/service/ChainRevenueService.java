@@ -44,22 +44,20 @@ public class ChainRevenueService {
             );
         }
 
-        // Quản lý chuỗi: xem toàn hệ thống
-        boolean isChainManager = scopes.stream().anyMatch(scope ->
-            "CHAIN_MANAGER".equals(scope.getMaVaiTroCode())
-            && "TOAN_CHUOI".equals(scope.getPhamViLoai())
+        boolean isFullScope = scopes.stream().anyMatch(scope ->
+            "DIRECTOR".equals(scope.getMaVaiTroCode())
+            || "ACCOUNTANT".equals(scope.getMaVaiTroCode())
         );
 
-        if (isChainManager) {
+        if (isFullScope) {
             return repository.getRevenueAllAreas(
                 fromDate, toDate
             );
         }
 
-        // Quản lý khu vực: chỉ xem khu vực được phân công
         List<Long> areaIds = scopes.stream()
             .filter(scope ->
-                "AREA_MANAGER".equals(scope.getMaVaiTroCode())
+                "CHAIN_MANAGER".equals(scope.getMaVaiTroCode())
                 && "KHU_VUC".equals(scope.getPhamViLoai())
             )
             .map(ChainUserScopeDTO::getMaPhamVi)

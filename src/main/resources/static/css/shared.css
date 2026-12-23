@@ -89,6 +89,103 @@
     --fc-info-text: #6edff6;
 }
 
+:root,
+[data-bs-theme="light"] {
+    --fc-primary: #197355;
+    --fc-primary-hover: #125b43;
+    --fc-primary-soft: #e8f4ee;
+    --fc-primary-shadow: 0 8px 22px rgb(25 115 85 / 18%);
+    --fc-bg-body: #f4f7f4;
+    --fc-bg-surface: #fff;
+    --fc-bg-subtle: #f8faf8;
+    --fc-bg-hover: #edf5ef;
+    --fc-text-heading: #17352d;
+    --fc-text-main: #40544a;
+    --fc-text-muted: #77877e;
+    --fc-border: #e4ebe5;
+    --fc-shadow: 0 8px 28px rgb(26 55 39 / 6%);
+    --fc-sidebar-width: 276px;
+    --fc-header-height: 76px;
+    --fc-radius: 14px;
+    --primary: var(--fc-primary);
+    --primary-dark: var(--fc-primary-hover);
+    --primary-light: var(--fc-primary-soft);
+    --bg-body: var(--fc-bg-body);
+    --bg-card: var(--fc-bg-surface);
+    --text-main: var(--fc-text-heading);
+    --text-muted: var(--fc-text-muted);
+    --border: var(--fc-border);
+    --sidebar-width: var(--fc-sidebar-width);
+    --header-height: var(--fc-header-height);
+    --radius: var(--fc-radius);
+    --shadow: var(--fc-shadow);
+}
+
+html, body { font-family: "Inter", "Segoe UI", Arial, sans-serif; letter-spacing: -.01em; }
+body { background: var(--fc-bg-body); }
+h1, h2, h3, h4, h5, h6 { color: var(--fc-text-heading); letter-spacing: -.025em; }
+
+.fc-sidebar, .sidebar-wrapper, aside.sidebar, .chain-sidebar {
+    background: #fff;
+    border-right: 1px solid var(--fc-border);
+    box-shadow: 8px 0 30px rgb(26 55 39 / 3%);
+}
+.sidebar-header, .brand-box { padding: 22px 20px; border-bottom: 1px solid #eef2ee; }
+.sidebar-brand, .brand-title { color: var(--fc-text-heading); font-weight: 800; }
+.sidebar-brand-icon, .brand-badge { background: linear-gradient(145deg,#20835f,#145a43); color: #fff; border-radius: 13px; box-shadow: 0 6px 16px rgb(25 115 85 / 20%); }
+.sidebar-brand-sub, .brand-sub { color: #87958c; }
+.sidebar-title, .sidebar-menu .sidebar-title, .nav-section-title { color: #94a198; font-size: .68rem; font-weight: 800; letter-spacing: .12em; }
+.sidebar-link, .nav-item { min-height: 42px; margin: 3px 10px; padding: 10px 12px; border-radius: 10px; color: #53655b; font-size: .88rem; font-weight: 650; transition: background .16s ease,color .16s ease; }
+.sidebar-link:hover, .nav-item:hover { background: #f1f6f2; color: var(--fc-primary); }
+.sidebar-item.active > .sidebar-link, .sidebar-item .sidebar-link.active, .nav-item.active { background: var(--fc-primary-soft); color: var(--fc-primary); font-weight: 800; }
+.sidebar-link i { color: inherit; }
+.submenu { padding-left: 13px; }
+.submenu-item a { border-radius: 8px; color: #66766d; font-size: .83rem; }
+.submenu-item a:hover, .submenu-item.active a { background: #f1f6f2; color: var(--fc-primary); }
+
+.fc-header, .topbar { min-height: var(--fc-header-height); padding: 12px clamp(18px,3vw,38px); background: rgb(255 255 255 / 94%); border-bottom: 1px solid var(--fc-border); box-shadow: 0 4px 18px rgb(26 55 39 / 3%); backdrop-filter: blur(12px); }
+.fc-brand { color: var(--fc-text-heading); font-weight: 850; }
+.fc-user-chip, .user-chip { border: 1px solid var(--fc-border); border-radius: 999px; background: #fff; color: #40544a; }
+.fc-content, .content-body { width: min(100%, 1600px); padding: clamp(20px,3vw,36px); margin-inline: auto; }
+.page-heading { margin-bottom: 24px; }
+.page-heading h1, .page-heading h2 { margin: 0; font-size: clamp(1.45rem,2.4vw,2rem); font-weight: 850; }
+.page-subtitle { margin: 6px 0 0; color: var(--fc-text-muted); }
+.fc-footer { padding: 18px clamp(20px,3vw,38px); color: #849188; font-size: .78rem; }
+
+.card, .fc-card, .demo-role-card { border: 1px solid var(--fc-border); border-radius: var(--fc-radius); background: var(--fc-bg-surface); box-shadow: var(--fc-shadow); }
+.card-header { padding: 16px 20px; border-bottom: 1px solid #edf1ed; background: #fff; color: var(--fc-text-heading); font-weight: 800; }
+.card-body { padding: 20px; }
+.table { --bs-table-bg: transparent; --bs-table-color: var(--fc-text-main); }
+.table thead th { padding: 13px 15px; background: #f7faf7; color: #7d8b82; font-size: .72rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
+.table tbody td, .table tbody th { padding: 13px 15px; border-color: #edf1ed; vertical-align: middle; }
+.form-control, .form-select { min-height: 42px; border-color: #dfe7e0; border-radius: 10px; color: var(--fc-text-heading); }
+.form-control:focus, .form-select:focus { border-color: #63a989; box-shadow: 0 0 0 .22rem rgb(25 115 85 / 12%); }
+.btn { border-radius: 9px; font-weight: 700; }
+.btn-primary { --bs-btn-bg: var(--fc-primary); --bs-btn-border-color: var(--fc-primary); --bs-btn-hover-bg: var(--fc-primary-hover); --bs-btn-hover-border-color: var(--fc-primary-hover); --bs-btn-active-bg: var(--fc-primary-hover); }
+.badge { border-radius: 999px; }
+.fc-menu-toggle, .sidebar-toggler-close { border-radius: 10px; }
+
+.app-container { background: var(--fc-bg-body); }
+.app-container > .sidebar, .sidebar.chain-sidebar { position: fixed; inset: 0 auto 0 0; z-index: 1030; width: var(--fc-sidebar-width); overflow-y: auto; }
+.app-container .main-wrapper { margin-left: var(--fc-sidebar-width); min-width: 0; }
+.chain-sidebar .nav-list { padding: 14px 10px; }
+.chain-sidebar .nav-item { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.chain-sidebar .nav-code { display: grid; width: 27px; height: 27px; flex: 0 0 auto; place-items: center; border-radius: 8px; background: #f0f4f0; color: #738078; font-size: .7rem; font-weight: 800; }
+.chain-sidebar .nav-item.active .nav-code { background: #d8eee1; color: var(--fc-primary); }
+.chain-topbar, .director-topbar { position: sticky; top: 0; z-index: 1020; }
+
+@media (max-width: 1199.98px) {
+    .fc-main-column, .main-wrapper, #main { margin-left: 0; }
+    .app-container > .sidebar, .sidebar.chain-sidebar { transform: translateX(-102%); transition: transform .22s ease; }
+    .app-container .sidebar.active, .sidebar.chain-sidebar.active { transform: translateX(0); }
+}
+@media (max-width: 767.98px) {
+    .fc-content, .content-body { padding: 18px 14px 28px; }
+    .fc-header, .topbar { padding-inline: 14px; }
+    .card-body { padding: 16px; }
+    .table { min-width: 620px; }
+}
+
 * {
     box-sizing: border-box;
 }
@@ -808,4 +905,160 @@ aside.sidebar {
     .fc-user-chip span.fc-username-text {
         display: none;
     }
+}
+/* ==========================================================================
+   ENTERPRISE FRESH FOOD UTILITIES (CARDS, BADGES, TABLES, SIDEBAR COMPAT)
+   ========================================================================== */
+.fc-role-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--fc-primary-soft);
+    color: var(--fc-primary);
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.fc-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.fc-kpi-card {
+    background: var(--fc-bg-surface);
+    border: 1px solid var(--fc-border);
+    border-radius: var(--fc-radius);
+    padding: 20px;
+    box-shadow: var(--fc-shadow);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.fc-kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(22, 51, 42, 0.08);
+}
+
+.fc-kpi-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--fc-text-muted);
+    margin-bottom: 6px;
+}
+
+.fc-kpi-value {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--fc-text-heading);
+    line-height: 1.15;
+}
+
+.fc-kpi-sub {
+    margin-top: 6px;
+    font-size: 0.78rem;
+    color: var(--fc-text-muted);
+}
+
+.fc-kpi-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+    background: var(--fc-primary-soft);
+    color: var(--fc-primary);
+}
+
+.fc-kpi-icon.orange {
+    background: var(--fc-warning-bg);
+    color: var(--fc-warning-text);
+}
+
+.fc-kpi-icon.blue {
+    background: var(--fc-info-bg);
+    color: var(--fc-info-text);
+}
+
+.fc-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.fc-badge-success { background: var(--fc-success-bg); color: var(--fc-success-text); }
+.fc-badge-warning { background: var(--fc-warning-bg); color: var(--fc-warning-text); }
+.fc-badge-danger  { background: var(--fc-danger-bg); color: var(--fc-danger-text); }
+.fc-badge-info    { background: var(--fc-info-bg); color: var(--fc-info-text); }
+.fc-badge-neutral { background: var(--fc-bg-subtle); color: var(--fc-text-muted); border: 1px solid var(--fc-border); }
+
+.fc-panel {
+    background: var(--fc-bg-surface);
+    border: 1px solid var(--fc-border);
+    border-radius: var(--fc-radius);
+    padding: 20px 22px;
+    box-shadow: var(--fc-shadow);
+}
+
+.fc-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+
+.fc-panel-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--fc-text-heading);
+}
+
+.fc-footer {
+    margin-top: auto;
+    padding: 16px 28px;
+    border-top: 1px solid var(--fc-border);
+    color: var(--fc-text-muted);
+    font-size: 0.82rem;
+    text-align: center;
+}
+
+.btn-primary,
+.fc-button {
+    background-color: var(--fc-primary);
+    border-color: var(--fc-primary);
+    color: #fff;
+}
+
+.btn-primary:hover,
+.fc-button:hover {
+    background-color: var(--fc-primary-hover);
+    border-color: var(--fc-primary-hover);
+}
+
+.fc-button-light {
+    background-color: var(--fc-bg-subtle);
+    border: 1px solid var(--fc-border);
+    color: var(--fc-text-heading);
+}
+
+.fc-button-light:hover {
+    background-color: var(--fc-primary-soft);
+    border-color: var(--fc-primary);
+    color: var(--fc-primary);
 }

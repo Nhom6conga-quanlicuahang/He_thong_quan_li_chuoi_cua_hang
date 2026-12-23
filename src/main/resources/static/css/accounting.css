@@ -118,3 +118,83 @@ textarea {
         overflow-x: auto;
     }
 }
+
+body { padding: 0; font-family: "Segoe UI", Arial, sans-serif; background: #f4f7f4; color: #40544a; }
+.container { width: min(100% - 40px, 1500px); max-width: 1500px; margin: 0 auto; padding: 34px 0; }
+h1 { margin: 0 0 24px; color: #17352d; font-size: clamp(1.5rem, 2.5vw, 2.1rem); font-weight: 800; letter-spacing: -.035em; }
+nav { gap: 8px; padding: 10px; border: 1px solid #e4ebe5; border-radius: 14px; background: #fff; box-shadow: 0 8px 28px rgb(26 55 39 / 5%); }
+nav a, .btn { padding: 10px 14px; border: 1px solid #e5ece6; border-radius: 9px; background: #f7faf7; color: #416050; font-weight: 700; }
+nav a:hover, .btn:hover { background: #197355; color: #fff; }
+.card { padding: 22px; border: 1px solid #e4ebe5; border-radius: 14px; box-shadow: 0 8px 28px rgb(26 55 39 / 5%); }
+table { overflow: hidden; border: 1px solid #e8eee8; border-radius: 10px; }
+th { background: #f4f8f4; color: #74837a; font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; }
+th, td { padding: 13px; border-color: #e8eee8; }
+input, select, textarea { min-height: 42px; border-color: #dfe7e0; border-radius: 9px; font: inherit; }
+input:focus, select:focus, textarea:focus { border-color: #328160; outline: 3px solid #32816020; }
+button, input[type="submit"] { border-radius: 9px; background: #197355; font-weight: 700; }
+@media(max-width:640px) { .container { width: min(100% - 24px,1500px); padding: 20px 0; } nav a { flex: 1 1 auto; text-align: center; } .card { overflow-x: auto; padding: 15px; } }
+/* Accounting pages inside the shared FoodChain application shell. */
+.accounting-page { color: #40544a; }
+.accounting-page nav { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 20px; padding:10px; border:1px solid #e4ebe5; border-radius:14px; background:#fff; }
+.accounting-page nav a, .accounting-page .btn { display:inline-flex; align-items:center; padding:9px 13px; border:1px solid #e5ece6; border-radius:9px; background:#f7faf7; color:#416050; font-weight:700; text-decoration:none; }
+.accounting-page nav a:hover, .accounting-page .btn:hover { background:#197355; color:#fff; }
+.accounting-page .card { overflow-x:auto; padding:20px; border:1px solid #e4ebe5; border-radius:15px; background:#fff; box-shadow:0 8px 28px rgb(26 55 39 / 5%); }
+.accounting-page table { width:100%; border-collapse:collapse; background:#fff; }
+.accounting-page th,.accounting-page td { padding:12px; border:1px solid #e8eee8; text-align:left; }
+.accounting-page th { background:#f4f8f4; color:#74837a; font-size:.75rem; letter-spacing:.04em; text-transform:uppercase; }
+.accounting-page tr:hover { background:#f7faf7; }
+.accounting-page .form-group { margin-bottom:16px; }
+.accounting-page label { display:block; margin-bottom:6px; font-weight:700; }
+.accounting-page input,.accounting-page select,.accounting-page textarea { width:100%; min-height:42px; padding:9px 11px; border:1px solid #dfe7e0; border-radius:9px; font:inherit; }
+.accounting-page textarea { min-height:90px; }
+.accounting-page input:focus,.accounting-page select:focus,.accounting-page textarea:focus { border-color:#328160; outline:3px solid #32816020; }
+.accounting-page .success { padding:12px; margin-bottom:15px; border-radius:8px; color:#176b37; background:#e1f4e7; }
+.accounting-page .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+.accounting-page button,.accounting-page input[type="submit"] { width:auto; padding:10px 15px; border:0; border-radius:9px; background:#197355; color:#fff; font-weight:700; cursor:pointer; }
+@media(max-width:640px){.accounting-page nav a{flex:1 1 auto;justify-content:center}.accounting-page .card{padding:14px}}
+
+.accounting-page .plan-notice { margin-bottom: 18px; }
+.accounting-page .plan-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+.accounting-page .plan-summary-card { display: flex; align-items: center; gap: 15px; min-height: 112px; padding: 20px; border: 1px solid #e4ebe5; border-radius: 15px; background: #fff; box-shadow: 0 8px 28px rgb(26 55 39 / 5%); }
+.accounting-page .plan-summary-icon { display: grid; width: 48px; height: 48px; flex: 0 0 48px; place-items: center; border-radius: 14px; background: #eaf5ee; color: #197355; font-size: 1.25rem; }
+.accounting-page .plan-summary-card--pending .plan-summary-icon { background: #fff4df; color: #a76a00; }
+.accounting-page .plan-summary-card--approved .plan-summary-icon { background: #e5f5ec; color: #16804a; }
+.accounting-page .plan-summary-card p { margin: 0 0 3px; color: #68796e; font-size: .82rem; font-weight: 700; }
+.accounting-page .plan-summary-card strong { display: inline-block; margin-right: 6px; color: #193b2e; font-size: 1.65rem; line-height: 1.15; }
+.accounting-page .plan-summary-card div > span { color: #89958d; font-size: .77rem; }
+.accounting-page .plan-list-card { overflow: visible; padding: 0; }
+.accounting-page .plan-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 24px; }
+.accounting-page .plan-eyebrow { color: #21805d; font-size: .68rem; font-weight: 800; letter-spacing: .12em; }
+.accounting-page .plan-toolbar h2 { margin: 5px 0 4px; color: #193b2e; font-size: 1.2rem; font-weight: 800; }
+.accounting-page .plan-toolbar p { margin: 0; color: #7a8980; font-size: .86rem; }
+.accounting-page .plan-add-button { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 8px; padding: 11px 15px; border: 0; background: #197355; color: #fff; box-shadow: 0 5px 12px rgb(25 115 85 / 16%); }
+.accounting-page .plan-add-button:hover { background: #145c45; color: #fff; }
+.accounting-page .plan-table-wrap { overflow-x: auto; border-top: 1px solid #edf1ed; }
+.accounting-page .plan-table { min-width: 760px; border: 0; border-radius: 0 0 15px 15px; }
+.accounting-page .plan-table th { padding: 13px 18px; border: 0; border-bottom: 1px solid #e9eee9; background: #f7faf7; color: #78877e; font-size: .69rem; letter-spacing: .07em; white-space: nowrap; }
+.accounting-page .plan-table td { padding: 15px 18px; border: 0; border-bottom: 1px solid #edf1ed; color: #41564a; vertical-align: middle; }
+.accounting-page .plan-table tbody tr:last-child td { border-bottom: 0; }
+.accounting-page .plan-table tbody tr:hover { background: #f8fbf8; }
+.accounting-page .plan-amount-heading, .accounting-page .plan-amount { text-align: right !important; }
+.accounting-page .plan-id { color: #75867b; font-size: .8rem; font-weight: 750; letter-spacing: .02em; }
+.accounting-page .plan-scope { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.accounting-page .plan-level { display: inline-flex; align-items: center; padding: 5px 9px; border-radius: 999px; background: #eaf5ee; color: #197355; font-size: .73rem; font-weight: 750; white-space: nowrap; }
+.accounting-page .plan-level--region { background: #edf2ff; color: #4b62a3; }
+.accounting-page .plan-level--store { background: #fff4df; color: #986100; }
+.accounting-page .plan-scope small { color: #87948b; font-size: .73rem; }
+.accounting-page .plan-period { color: #40594a; font-size: .83rem; font-weight: 650; white-space: nowrap; }
+.accounting-page .plan-amount { color: #183c2e !important; font-size: .9rem; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.accounting-page .plan-status { display: inline-flex; align-items: center; padding: 6px 10px; border-radius: 999px; background: #f0f2f1; color: #66736b; font-size: .72rem; font-weight: 750; white-space: nowrap; }
+.accounting-page .plan-status--pending { background: #fff4df; color: #986100; }
+.accounting-page .plan-status--approved { background: #e5f5ec; color: #16804a; }
+.accounting-page .plan-status--rejected { background: #fdeceb; color: #b5473b; }
+.accounting-page .plan-status--other { background: #edf2ff; color: #4b62a3; }
+.accounting-page .plan-empty-state { display: flex; min-height: 190px; flex-direction: column; align-items: center; justify-content: center; gap: 7px; color: #87948b; text-align: center; }
+.accounting-page .plan-empty-state i { margin-bottom: 3px; color: #6fa88b; font-size: 1.8rem; }
+.accounting-page .plan-empty-state strong { color: #40594a; font-size: .95rem; }
+.accounting-page .plan-empty-state span { font-size: .82rem; }
+@media(max-width:760px) {
+    .accounting-page .plan-summary { grid-template-columns: 1fr; gap: 10px; }
+    .accounting-page .plan-summary-card { min-height: 92px; padding: 15px; }
+    .accounting-page .plan-toolbar { align-items: flex-start; flex-direction: column; padding: 18px; }
+}

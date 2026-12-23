@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chi tiết phiếu nhập</title>
 
-    <link rel="stylesheet" th:href="@{/css/shared.css}">
+    <link rel="stylesheet" th:href="@{/css/foodchain.css}">
 
     <style>
         .warehouse-page {
@@ -105,52 +105,20 @@
             }
         }
     </style>
+    <link rel="stylesheet" th:href="@{/css/unified.css}">
 </head>
 
 <body>
 
 <div class="role-bar" id="roleBar"></div>
 
-<div class="app-container">
+<div class="fc-shell app-container warehouse-shell">
 
-    <aside class="sidebar">
-        <div class="brand-box">
-            <h2>FoodChain</h2>
-            <span>Quản lý kho</span>
-        </div>
-
-        <div class="nav-section-title">QUẢN LÝ KHO</div>
-
-        <ul class="nav-list">
-            <li><a th:href="@{/warehouse}">Tổng quan kho</a></li>
-            <li><a th:href="@{/warehouse/ton-kho}">Quản lý tồn kho</a></li>
-            <li><a th:href="@{/warehouse/ton-kho/canh-bao}">Cảnh báo tồn kho</a></li>
-            <li><a th:href="@{/warehouse/ton-kho/sap-het-han}">Cảnh báo lô hàng sắp hết hạn</a></li>
-            <li><a th:href="@{/warehouse/lo-hang}">Quản lý lô hàng</a></li>
-            <li><a th:href="@{/warehouse/kiem-ke/ke-hoach}">Lập kế hoạch kiểm kê</a></li>
-            <li><a th:href="@{/warehouse/kiem-ke/danh-sach}">Danh sách kiểm kê</a></li>
-            <li><a th:href="@{/warehouse/kiem-ke/cho-duyet}">Kiểm kê chờ duyệt</a></li>
-            <li><a th:href="@{/warehouse/phieu-nhap/cho-duyet}" class="active">Phiếu nhập chờ duyệt</a></li>
-            <li><a th:href="@{/warehouse/phieu-xuat/cho-duyet}">Phiếu xuất chờ duyệt</a></li>
-            <li><a th:href="@{/warehouse/bao-cao/nhap-xuat-ton}">Báo cáo nhập - xuất - tồn</a></li>
-            <li><a th:href="@{/warehouse/lich-su-ton-kho}">Lịch sử tồn kho</a></li>
-        </ul>
-    </aside>
+    <aside th:replace="~{layout/sidebar :: sidebar}"></aside>
 
     <div class="main-wrapper">
 
-        <header class="topbar">
-            <div>
-                <h2>Chi tiết phiếu nhập</h2>
-                <p class="page-description">
-                    Thông tin sản phẩm thuộc phiếu nhập kho.
-                </p>
-            </div>
-
-            <div class="user-chip">
-                Nhân viên quản lý kho
-            </div>
-        </header>
+        <header th:replace="~{layout/header :: header}"></header>
 
         <main class="content-body">
 
@@ -214,6 +182,7 @@
             </div>
 
         </main>
+        <footer th:replace="~{layout/footer :: footer}"></footer>
     </div>
 </div>
 

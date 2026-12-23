@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout('Đề nghị mua bổ sung', 'Kiểm tra ngân sách và chứng từ cho nhu cầu hàng đã hết toàn chuỗi', 'accounting', ~{::section})}">
+<section>
+    <div class="alert alert-info">Các dòng dưới đây được quản lý kho chuyển lên sau khi xác nhận không còn nguồn hàng trong toàn chuỗi. Kế toán kiểm tra ngân sách, báo giá và chứng từ trước khi quản lý chuỗi duyệt mua.</div>
+    <div class="card"><div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Đề nghị</th><th>Cửa hàng / kho nhận</th><th>Sản phẩm</th><th>Số lượng</th><th>Người gửi</th><th>Lý do</th><th>Ngày</th></tr></thead><tbody>
+        <tr th:each="r : ${requests}"><td th:text="${r.soDeNghi}"></td><td><span th:text="${r.cuaHang}"></span><br><small th:text="${r.khoNhan}"></small></td><td><b th:text="${r.maSanPham}"></b><br><span th:text="${r.sanPham}"></span></td><td th:text="|${r.soLuong} ${r.donVi}|"></td><td th:text="${r.nguoiGui}"></td><td th:text="${r.lyDo}"></td><td th:text="${r.ngayDeNghi}"></td></tr>
+        <tr th:if="${#lists.isEmpty(requests)}"><td colspan="7" class="text-center text-muted py-4">Chưa có yêu cầu mua bổ sung cần kiểm tra.</td></tr>
+    </tbody></table></div></div>
+</section></html>

@@ -30,6 +30,9 @@ database/
 │   ├── 09_he_thong.sql
 │   └── 10_khach_hang.sql
 │
+├── migrations/
+│   └── Các script cập nhật database đã được khởi tạo
+│
 ├── ERD/
 │   └── ERD.mwb
 │
@@ -55,6 +58,7 @@ database/
 | `09_he_thong.sql` | Dữ liệu nhật ký, cấu hình và lịch sử sao lưu |
 | `10_khach_hang.sql` | Dữ liệu phiên đăng nhập, voucher và đánh giá sản phẩm |
 | `ERD.mwb` | Mô hình thực thể - liên kết của cơ sở dữ liệu |
+| `migrations/` | Các script cập nhật cho database đã được khởi tạo |
 
 ## 4. Các nhóm chức năng dữ liệu
 
@@ -148,6 +152,7 @@ Có thể sử dụng thêm các câu truy vấn trong quá trình kiểm thử 
 - Không tự ý đổi tên hoặc di chuyển các file SQL trong thư mục `data`, vì file `data.sql` đang gọi chúng theo đường dẫn tương đối.
 - Khi chỉnh sửa dữ liệu của một nhóm, nên cập nhật trực tiếp file SQL tương ứng trong thư mục `data`.
 - File `data.sql` chỉ đóng vai trò điều phối việc chạy các file dữ liệu, không thay thế các file SQL thành phần.
+- Với database đã có dữ liệu, không chạy lại `data.sql`; hãy sao lưu trước và chỉ chạy migration cần thiết trong thư mục `migrations/`. Migration sửa người tạo khuyến mãi cập nhật các mã mẫu `KM001-2026` đến `KM005-2026` sang tài khoản `quanlychuoi`, và người duyệt sang tài khoản `giamdoc`.
 - File `ERD.mwb` được sử dụng để xem và chỉnh sửa mô hình cơ sở dữ liệu bằng MySQL Workbench.
 
 ## 7. Mục đích sử dụng

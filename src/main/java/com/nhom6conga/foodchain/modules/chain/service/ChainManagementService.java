@@ -33,10 +33,11 @@ public class ChainManagementService {
             throw new AccessDeniedException("Tài khoản chưa được phân quyền quản lý chuỗi.");
         }
         boolean all = scopes.stream().anyMatch(s ->
-                "CHAIN_MANAGER".equals(s.getMaVaiTroCode())
-                && "TOAN_CHUOI".equals(s.getPhamViLoai()));
+                ("CHAIN_MANAGER".equals(s.getMaVaiTroCode())
+                        && ("TOAN_CHUOI".equals(s.getPhamViLoai()) || "TOAN_HE_THONG".equals(s.getPhamViLoai())))
+                || "DIRECTOR".equals(s.getMaVaiTroCode()));
         List<Long> areas = scopes.stream()
-                .filter(s -> "AREA_MANAGER".equals(s.getMaVaiTroCode())
+                .filter(s -> "CHAIN_MANAGER".equals(s.getMaVaiTroCode())
                         && "KHU_VUC".equals(s.getPhamViLoai()))
                 .map(ChainUserScopeDTO::getMaPhamVi)
                 .filter(Objects::nonNull).distinct().toList();
@@ -65,6 +66,10 @@ public class ChainManagementService {
     public List<Map<String, Object>> promotions(String u) { Scope s=resolveScope(u); return repository.getPromotions(s.all,s.areas); }
     @Transactional(readOnly = true)
     public List<Map<String, Object>> purchaseRequests(String u) { Scope s=resolveScope(u); return repository.getPurchaseRequests(s.all,s.areas); }
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> orders(String u) { Scope s=resolveScope(u); return repository.getOrders(s.all,s.areas); }
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> transfers(String u) { Scope s=resolveScope(u); return repository.getTransfers(s.all,s.areas); }
     @Transactional(readOnly = true)
     public List<Map<String, Object>> operations(String u, LocalDateTime from, LocalDateTime to) {
         if (from == null || to == null || !from.isBefore(to)) throw new IllegalArgumentException("Khoảng thời gian không hợp lệ.");

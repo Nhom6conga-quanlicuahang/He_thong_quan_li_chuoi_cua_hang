@@ -3,6 +3,7 @@ package com.nhom6conga.foodchain.modules.director.repository;
 
 import com.nhom6conga.foodchain.modules.director.dto.RevenueByStoreDTO;
 import com.nhom6conga.foodchain.modules.director.dto.RevenueChartDTO;
+import com.nhom6conga.foodchain.modules.director.dto.PaymentMethodSummaryDTO;
 
 import com.nhom6conga.foodchain.modules.director.dto.KhuVucOptionDTO;
 
@@ -19,6 +20,27 @@ import java.util.List;
 
 public interface DirectorReportRepository
         extends JpaRepository<HoaDon, Long> {
+
+    @Query(value = """
+        SELECT tt.phuong_thuc AS phuongThuc,
+               COUNT(tt.ma_thanh_toan) AS soGiaoDich,
+               COALESCE(SUM(tt.so_tien), 0) AS tongTien
+        FROM thanh_toan tt
+        JOIN hoa_don hd ON hd.ma_hoa_don = tt.ma_hoa_don
+        JOIN cua_hang ch ON ch.ma_cua_hang = hd.ma_cua_hang
+        JOIN khu_vuc kv ON kv.ma_khu_vuc = ch.ma_khu_vuc
+        WHERE tt.trang_thai = 'DA_THANH_TOAN'
+          AND hd.ngay_lap >= :tuNgay
+          AND hd.ngay_lap < :denNgay
+          AND (:maKhuVuc IS NULL OR kv.ma_khu_vuc = :maKhuVuc)
+        GROUP BY tt.phuong_thuc
+        ORDER BY tt.phuong_thuc
+        """, nativeQuery = true)
+    List<PaymentMethodSummaryDTO> getPaymentMethodSummary(
+            @Param("tuNgay") LocalDateTime tuNgay,
+            @Param("denNgay") LocalDateTime denNgay,
+            @Param("maKhuVuc") Long maKhuVuc
+    );
 
     /**
      * Báo cáo doanh thu thực tế theo từng cửa hàng.

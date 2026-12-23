@@ -11,8 +11,10 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.math.BigDecimal;
 
 @Service
+@org.springframework.stereotype.Component("storeTonKhoService")
 public class TonKhoService {
 
     private final TonKhoRepository tonKhoRepository;
@@ -116,5 +118,24 @@ public class TonKhoService {
 
                 danhSach
         );
+    }
+
+    public String taoDeNghiNhap(String tenDangNhap, Long maSanPham, BigDecimal soLuong, String lyDo) {
+        if (maSanPham == null || maSanPham <= 0 || soLuong == null || soLuong.signum() <= 0
+                || soLuong.scale() > 3 || soLuong.precision() > 18) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Sản phẩm hoặc số lượng đề nghị không hợp lệ.");
+        }
+        String reason = lyDo == null ? "" : lyDo.trim();
+        if (reason.isBlank() || reason.length() > 500) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Lý do phải có từ 1 đến 500 ký tự.");
+        }
+        List<KhoScope> scopes = tonKhoRepository.layKhoTheoTaiKhoan(tenDangNhap);
+        if (scopes.size() != 1) throw new ResponseStatusException(HttpStatus.CONFLICT, "Tài khoản cần được gán đúng một kho cửa hàng.");
+        KhoScope scope = scopes.get(0);
+        return tonKhoRepository.taoDeNghiNhap(scope, layMaTaiKhoan(tenDangNhap), maSanPham, soLuong, reason);
+    }
+
+    private Long layMaTaiKhoan(String tenDangNhap) {
+        return tonKhoRepository.layMaTaiKhoan(tenDangNhap);
     }
 }

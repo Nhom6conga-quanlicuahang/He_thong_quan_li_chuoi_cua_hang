@@ -9,8 +9,14 @@ import java.sql.Date;
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.util.List;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.UUID;
+import org.springframework.transaction.annotation.Transactional;
 
 @Repository
+@org.springframework.stereotype.Component("storeTonKhoRepository")
 public class TonKhoRepository {
 
     private final NamedParameterJdbcTemplate jdbc;
@@ -70,6 +76,30 @@ public class TonKhoRepository {
                         rs.getString("ten_cua_hang")
                 )
         );
+    }
+
+    @Transactional
+    public String taoDeNghiNhap(KhoScope kho, Long maTaiKhoan, Long maSanPham,
+                                BigDecimal soLuong, String lyDo) {
+        String code = "DN" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"))
+                + UUID.randomUUID().toString().replace("-", "").substring(0, 6).toUpperCase();
+        jdbc.update("""
+                INSERT INTO de_nghi_nhap_hang(ma_kho,ma_nguoi_de_nghi,so_de_nghi,ngay_de_nghi,trang_thai,ly_do)
+                VALUES(:warehouse,:account,:code,NOW(),'CHO_DUYET',:reason)
+                """, new MapSqlParameterSource().addValue("warehouse", kho.maKho())
+                .addValue("account", maTaiKhoan).addValue("code", code).addValue("reason", lyDo));
+        Long requestId = jdbc.queryForObject("SELECT LAST_INSERT_ID()", new MapSqlParameterSource(), Long.class);
+        jdbc.update("""
+                INSERT INTO ct_de_nghi_nhap(ma_de_nghi,ma_san_pham,so_luong_de_nghi,ghi_chu)
+                VALUES(:request,:product,:quantity,:note)
+                """, new MapSqlParameterSource().addValue("request", requestId)
+                .addValue("product", maSanPham).addValue("quantity", soLuong).addValue("note", "Đề xuất từ màn hình tồn kho"));
+        return code;
+    }
+
+    public Long layMaTaiKhoan(String tenDangNhap) {
+        return jdbc.queryForObject("SELECT ma_tai_khoan FROM tai_khoan WHERE ten_dang_nhap=:username",
+                new MapSqlParameterSource("username", tenDangNhap), Long.class);
     }
 
     // Lấy số lượng tồn và thông tin hạn sử dụng của từng sản phẩm.

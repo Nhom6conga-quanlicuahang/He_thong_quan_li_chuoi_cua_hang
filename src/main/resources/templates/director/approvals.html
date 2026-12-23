@@ -609,6 +609,34 @@
     border-color: var(--a-bad);
 }
 
+.modal-footer form[action*="/reject"] {
+    display: grid;
+    flex: 1 1 100%;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 10px;
+}
+
+.modal-footer .reject-reason {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--a-text);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.modal-footer .reject-reason textarea {
+    width: 100%;
+    min-height: 76px;
+    padding: 10px 12px;
+    border: 1px solid var(--a-line);
+    border-radius: 10px;
+    font: inherit;
+    font-weight: 400;
+    resize: vertical;
+}
+
 body.modal-open {
     overflow: hidden;
 }
@@ -668,16 +696,17 @@ body.modal-open {
 }
 
     </style>
+    <link rel="stylesheet" th:href="@{/css/unified.css}">
 </head>
 
 <body>
 <div class="app-container">
 
-    <aside th:replace="~{director/layout/director-layout :: directorSidebar}"></aside>
+    <aside th:replace="~{layout/sidebar :: sidebar}"></aside>
 
     <div class="main-wrapper">
 
-        <header th:replace="~{director/layout/director-layout :: directorHeader}"></header>
+        <header th:replace="~{layout/header :: header}"></header>
 
         <main class="content-body">
 
@@ -931,11 +960,13 @@ body.modal-open {
                             data-url=@{/director/approvals/detail}">
                     Xem chi tiết
                 </button>
+                <span class="muted" th:if="${a.loaiDeXuat == 'NHAP_HANG'}">Quản lý chuỗi xử lý</span>
 
                 <!-- Form duyệt, dùng lại bên trong hộp thoại -->
                 <form class="hidden-action-form"
                     method="post"
-                    th:action="@{/director/approvals/approve}">
+                    th:action="@{/director/approvals/approve}"
+                    th:if="${a.loaiDeXuat != 'NHAP_HANG'}">
                     <input type="hidden" name="type" th:value="${a.loaiDeXuat}">
                     <input type="hidden" name="id" th:value="${a.id}">
                 </form>
@@ -943,9 +974,15 @@ body.modal-open {
                 <!-- Form từ chối, dùng lại bên trong hộp thoại -->
                 <form class="hidden-action-form"
                     method="post"
-                    th:action="@{/director/approvals/reject}">
+                    th:action="@{/director/approvals/reject}"
+                    th:if="${a.loaiDeXuat != 'NHAP_HANG'}">
                     <input type="hidden" name="type" th:value="${a.loaiDeXuat}">
                     <input type="hidden" name="id" th:value="${a.id}">
+                    <label class="reject-reason">
+                        Lý do từ chối
+                        <textarea name="lyDo" rows="3" maxlength="1000" required
+                                  placeholder="Nhập lý do để người đề xuất biết cần điều chỉnh gì."></textarea>
+                    </label>
                 </form>
             </td>
             </tr>

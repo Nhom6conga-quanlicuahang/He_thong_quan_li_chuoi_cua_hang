@@ -54,11 +54,11 @@ Giám sát hoạt động cửa hàng, kho và nhân sự.
 Phê duyệt các đề xuất quan trọng theo quyền được cấp.
 Phân hệ Quản lý chuỗi cửa hàng:
 
-Theo dõi doanh thu, lợi nhuận, đơn hàng và tình trạng tồn kho toàn chuỗi.
-Điều phối hàng hóa giữa các chi nhánh.
-Thiết lập và duyệt chính sách giá bán.
-Quản lý chương trình khuyến mãi trên toàn hệ thống.
-Theo dõi các đề nghị nhập hàng và hoạt động vận hành chuỗi.
+Theo dõi đơn hàng theo số lượng và trạng thái, không hiển thị giá trị tiền.
+Theo dõi tồn kho và hạn sử dụng ở các chi nhánh; điều phối hàng hóa và cơ sở vật chất giữa các cửa hàng.
+Theo dõi đề nghị nhập hàng theo sản phẩm, số lượng và trạng thái.
+Giám sát nhân sự và hoạt động vận hành toàn chuỗi.
+Không được xem doanh thu, lợi nhuận, chi phí, giá bán hoặc giá trị tiền tệ; các nghiệp vụ tài chính thuộc Kế toán và Giám đốc.
 Thư mục phụ trách: modules/director/, modules/chain/.
 
 3.3. Huỳnh Cát Thanh Trúc – Quản lý kho và Nhân viên kho
@@ -80,15 +80,14 @@ Hỗ trợ kiểm kê hàng hóa.
 Thư mục phụ trách: modules/warehouse/, modules/warehouse_staff/.
 
 3.4. Huỳnh Anh Tài – Quản lý cửa hàng
-Chức năng phụ trách:
+Chức năng phụ trách vật chất và nhân sự tại cửa hàng:
 
-Theo dõi doanh thu chi nhánh.
-Phân tích sản phẩm bán chạy và bán chậm.
-Quản lý nhân viên cửa hàng.
-Phân ca làm việc và chấm công.
-Giám sát tồn kho tại cửa hàng.
+Quản lý nhân viên cửa hàng, phân ca làm việc và chấm công.
+Theo dõi số lượng tồn kho, hàng sắp hết và hạn sử dụng; không xem giá trị tiền tệ.
+Theo dõi sản phẩm bán chạy và bán chậm theo số lượng.
 Gửi đề xuất vận hành lên cấp trên.
 Báo hỏng và gửi yêu cầu sửa chữa thiết bị.
+Thông tin doanh thu, lợi nhuận, chi phí và giá trị tiền tệ chỉ dành cho Giám đốc và Kế toán.
 Công việc phối hợp:
 
 Hỗ trợ Huyền kiểm tra cấu trúc và mối quan hệ dữ liệu khi tích hợp.
@@ -104,6 +103,8 @@ Tra cứu thông tin sản phẩm.
 Xem chương trình khuyến mãi.
 Theo dõi điểm thưởng.
 Xem lịch sử hóa đơn.
+
+Khách hàng chỉ tra cứu sản phẩm/ưu đãi và xem hóa đơn đã mua trực tiếp tại cửa hàng. Việc chọn hàng, thanh toán và ghi nhận hóa đơn do thu ngân thực hiện tại POS; không có giỏ hàng hoặc checkout trực tuyến.
 Phân hệ Thu ngân:
 
 Thực hiện nghiệp vụ bán hàng tại quầy.
@@ -441,6 +442,14 @@ Tạo file .env ở thư mục gốc của dự án (cùng cấp pom.xml), dựa
 DB_USER=root
 DB_PASS=<mật khẩu MySQL của bạn>
 Không sửa application.properties để điền mật khẩu. File application.properties đọc DB_USER và DB_PASS từ .env.
+
+Mặc định `VIETQR_MODE=DEMO`: ứng dụng tạo QR mô phỏng tại máy, chứa mã hóa đơn và số tiền; QR này không dùng để chuyển khoản và không gọi dịch vụ tạo QR bên ngoài. Thu ngân bấm **Mô phỏng thanh toán thành công** để lưu kết quả vào database và cập nhật hóa đơn.
+
+Khi hóa đơn QR còn chờ, thu ngân có thể thêm món vào chính hóa đơn đó: QR cũ được đánh dấu thất bại và hệ thống tạo QR mới theo tổng tiền đã cập nhật. Nếu QR thất bại và khách trả tiền mặt, thu ngân nhập số tiền nhận; hệ thống lưu lần QR thất bại, ghi thanh toán tiền mặt và giữ nguyên hóa đơn/tồn kho đã trừ. Nếu hóa đơn đã thanh toán xong, món mua thêm được tạo thành hóa đơn mới.
+
+Tại quầy, khuyến mãi còn hiệu lực được tự tính cho sản phẩm thuộc chương trình; nếu một sản phẩm có nhiều ưu đãi, áp dụng mức giảm tốt nhất. Sau khi chọn khách hàng, thu ngân có thể chọn một voucher chưa dùng của khách. Voucher được tính sau khuyến mãi và điều kiện đơn tối thiểu được kiểm tra trên số tiền còn lại. Màn hình hiển thị tạm tính, từng khoản giảm và tổng phải trả trước khi tạo hóa đơn; khi thêm món vào hóa đơn QR đang chờ, hệ thống tính lại ưu đãi và tạo QR mới.
+
+Chỉ khi cần nhận tiền thật mới đặt `VIETQR_MODE=BANK_TRANSFER` và điền `VIETQR_BANK_ID`, `VIETQR_ACCOUNT_NUMBER`, `VIETQR_ACCOUNT_NAME` theo tài khoản nhận tiền của cửa hàng. Khách chuyển khoản bằng ứng dụng ngân hàng; thu ngân tự kiểm tra và xác nhận. Không có webhook hoặc xác minh tự động. Không commit thông tin tài khoản ngân hàng lên GitHub.
 
 Không sử dụng mật khẩu cá nhân của một thành viên để commit công khai lên GitHub.
 

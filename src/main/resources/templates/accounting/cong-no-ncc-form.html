@@ -1,13 +1,8 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Thêm công nợ</title>
-    <link rel="stylesheet" th:href="@{/css/accounting.css}">
-</head>
-<body>
-<div class="container">
-    <h1>Thêm công nợ nhà cung cấp</h1>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout('Thêm công nợ nhà cung cấp', 'Quản lý chứng từ và kế hoạch tài chính', 'accounting', ~{::section})}">
+<section class="accounting-page">
+
+
 
     <div class="card">
 
@@ -69,6 +64,6 @@
 
         </form>
     </div>
-</div>
-</body>
+
+</section>
 </html>

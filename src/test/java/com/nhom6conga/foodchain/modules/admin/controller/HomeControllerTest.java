@@ -6,6 +6,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.ui.ExtendedModelMap;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -14,28 +15,42 @@ class HomeControllerTest {
     private final HomeController homeController = new HomeController();
 
     @Test
-    void homeRedirectsSystemAdministratorToDashboard() {
-        var authentication = new UsernamePasswordAuthenticationToken(
-                "admin",
-                "password",
-                List.of(new SimpleGrantedAuthority("ROLE_SUPER_ADMIN")));
+    void homeRedirectsEachOfNineStandardRolesToItsDashboard() {
+        Map<String, String> roleRedirects = Map.of(
+                "SUPER_ADMIN", "redirect:/admin",
+                "DIRECTOR", "redirect:/director/reports/revenue",
+                "CHAIN_MANAGER", "redirect:/chain/inventory",
+                "STORE_MANAGER", "redirect:/store",
+                "WAREHOUSE_MANAGER", "redirect:/warehouse",
+                "WAREHOUSE_STAFF", "redirect:/warehouse-staff",
+                "CASHIER", "redirect:/cashier",
+                "ACCOUNTANT", "redirect:/accounting",
+                "CUSTOMER", "redirect:/customer"
+        );
 
-        String view = homeController.home(authentication, new ExtendedModelMap());
+        for (var entry : roleRedirects.entrySet()) {
+            var authentication = new UsernamePasswordAuthenticationToken(
+                    "user_" + entry.getKey().toLowerCase(),
+                    "password",
+                    List.of(new SimpleGrantedAuthority("ROLE_" + entry.getKey())));
 
-        assertEquals("redirect:/admin", view);
+            String view = homeController.home(authentication, new ExtendedModelMap());
+
+            assertEquals(entry.getValue(), view);
+        }
     }
 
     @Test
-    void homeKeepsOtherRolesOnGenericHomePage() {
+    void homeKeepsUnknownRoleOnGenericHomePage() {
         var authentication = new UsernamePasswordAuthenticationToken(
-                "staff",
+                "guest",
                 "password",
-                List.of(new SimpleGrantedAuthority("ROLE_CASHIER")));
+                List.of(new SimpleGrantedAuthority("ROLE_CUSTOM")));
         var model = new ExtendedModelMap();
 
         String view = homeController.home(authentication, model);
 
         assertEquals("home", view);
-        assertEquals("staff", model.get("username"));
+        assertEquals("guest", model.get("username"));
     }
 }

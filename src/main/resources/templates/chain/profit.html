@@ -10,7 +10,7 @@
     <link rel="stylesheet" th:href="@{/css/chain.css}">
     <link rel="stylesheet" th:href="@{/css/foodchain.css}">
 
-    <style>
+    <style th:inline="none">
         /* Bảng màu dùng riêng cho trang này */
         .profit-dashboard {
             --p-card: #ffffff;
@@ -353,6 +353,7 @@
         }
 
     </style>
+    <link rel="stylesheet" th:href="@{/css/unified.css}">
 </head>
 
 <body>
@@ -360,12 +361,12 @@
 <div class="app-container">
 
     <!-- Sidebar phân hệ quản lý chuỗi -->
-    <aside th:replace="~{chain/layout/chain-layout :: chainSidebar}"></aside>
+    <aside th:replace="~{layout/sidebar :: sidebar}"></aside>
 
     <div class="main-wrapper">
 
         <!-- Header dùng chung -->
-        <header th:replace="~{chain/layout/chain-layout :: chainHeader}"></header>
+        <header th:replace="~{layout/header :: header}"></header>
 
         <main class="content-body">
 
@@ -443,15 +444,6 @@
                 <!-- 4. Các chỉ số lợi nhuận -->
                 <section class="stats-grid">
 
-                    <div class="stat-card revenue">
-                        <div class="stat-label">Tổng doanh thu</div>
-                        <div class="stat-value"
-                             th:text="${#numbers.formatDecimal(tongDoanhThu, 0, 'COMMA', 0, 'POINT')} + ' đ'">
-                            0 đ
-                        </div>
-                        <div class="stat-unit">Doanh thu trong kỳ</div>
-                    </div>
-
                     <div class="stat-card cost">
                         <div class="stat-label">Tổng giá vốn</div>
                         <div class="stat-value"
@@ -475,7 +467,7 @@
                             Chưa xác định
                         </div>
 
-                        <div class="stat-unit">Doanh thu - Giá vốn</div>
+                        <div class="stat-unit">Lợi nhuận gộp theo kỳ</div>
                     </div>
 
                     <div class="stat-card expense">
@@ -527,7 +519,6 @@
                                 <th>STT</th>
                                 <th>Khu vực</th>
                                 <th>Cửa hàng</th>
-                                <th class="money">Doanh thu</th>
                                 <th class="money">Giá vốn</th>
                                 <th class="money">Lợi nhuận gộp</th>
                                 <th class="money">Chi phí hoạt động</th>
@@ -548,11 +539,6 @@
 
                                 <td th:text="${item.tenCuaHang}">
                                     Cửa hàng
-                                </td>
-
-                                <td class="money"
-                                    th:text="${#numbers.formatDecimal(item.doanhThu, 0, 'COMMA', 0, 'POINT')} + ' đ'">
-                                    0 đ
                                 </td>
 
                                 <td class="money"
@@ -623,7 +609,7 @@
 
                 <!-- 6. Ghi chú -->
                 <div class="footer-note">
-                    * Lợi nhuận tạm tính = Doanh thu - Giá vốn - Chi phí hoạt động.
+                    * Lợi nhuận tạm tính = Lợi nhuận gộp - Chi phí hoạt động.
                     Giá vốn được ước tính dựa trên giá nhập bình quân của sản phẩm.
                     Kết quả có thể chưa phản ánh chính xác giá vốn thực tế của từng lô hàng.
                 </div>

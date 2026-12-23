@@ -75,7 +75,29 @@ public class ChainOrderService {
         result.put("sanPham", orderRepository.findOrderItems(maHoaDon));
         result.put("thanhToan", orderRepository.findOrderPayments(maHoaDon));
         result.put("traHangHoanTien", orderRepository.findOrderRefunds(maHoaDon));
+        if (scopesAllowMoney(username)) {
+            return result;
+        }
+        result.put("hoaDon", java.util.Optional.of(detail).map(order -> {
+            Map<String, Object> safe = new LinkedHashMap<>();
+            safe.put("maHoaDon", order.getMaHoaDon()); safe.put("maHoaDonCode", order.getMaHoaDonCode());
+            safe.put("ngayLap", order.getNgayLap()); safe.put("trangThai", order.getTrangThai());
+            safe.put("tenKhuVuc", order.getTenKhuVuc()); safe.put("tenCuaHang", order.getTenCuaHang());
+            safe.put("diaChiCuaHang", order.getDiaChiCuaHang()); safe.put("tenNhanVien", order.getTenNhanVien());
+            safe.put("tenKhachHang", order.getTenKhachHang()); safe.put("soDienThoaiKhachHang", order.getSoDienThoaiKhachHang());
+            safe.put("ghiChu", order.getGhiChu());
+            return safe;
+        }).orElse(Map.of()));
+        result.put("sanPham", orderRepository.findOrderItems(maHoaDon).stream().map(item -> Map.of(
+                "tenSanPham", item.getTenSanPham(), "donVi", item.getDonVi(), "soLuong", item.getSoLuong()
+        )).toList());
+        result.remove("thanhToan"); result.remove("traHangHoanTien");
         return result;
+    }
+
+    private boolean scopesAllowMoney(String username) {
+        return revenueRepository.getUserScopes(username).stream().anyMatch(scope ->
+                "DIRECTOR".equals(scope.getMaVaiTroCode()) || "ACCOUNTANT".equals(scope.getMaVaiTroCode()));
     }
 
     private UserScope getUserScope(String username) {
@@ -90,19 +112,25 @@ public class ChainOrderService {
 
         boolean xemToanChuoi = scopes.stream().anyMatch(scope ->
                 "CHAIN_MANAGER".equals(scope.getMaVaiTroCode())
-                        && "TOAN_CHUOI".equals(scope.getPhamViLoai())
+                        && ("TOAN_CHUOI".equals(scope.getPhamViLoai()) || "TOAN_HE_THONG".equals(scope.getPhamViLoai()))
         );
 
         List<Long> maKhuVucList = scopes.stream()
-                .filter(scope -> "AREA_MANAGER".equals(scope.getMaVaiTroCode())
+                .filter(scope -> "CHAIN_MANAGER".equals(scope.getMaVaiTroCode())
                         && "KHU_VUC".equals(scope.getPhamViLoai()))
                 .map(ChainUserScopeDTO::getMaPhamVi)
                 .filter(Objects::nonNull)
                 .distinct()
                 .toList();
 
-        if (!xemToanChuoi && maKhuVucList.isEmpty()) {
+        if (!xemToanChuoi && maKhuVucList.isEmpty()
+                && scopes.stream().noneMatch(scope -> "DIRECTOR".equals(scope.getMaVaiTroCode())
+                        || "ACCOUNTANT".equals(scope.getMaVaiTroCode()))) {
             throw new AccessDeniedException("Tài khoản chưa được phân công khu vực hợp lệ.");
+        }
+
+        if (!xemToanChuoi && maKhuVucList.isEmpty()) {
+            xemToanChuoi = true;
         }
 
         // Danh sách IN luôn có phần tử; điều kiện xemToanChuoi sẽ bỏ qua phạm vi này.

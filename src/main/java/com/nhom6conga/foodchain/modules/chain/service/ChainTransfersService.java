@@ -23,8 +23,8 @@ public class ChainTransfersService {
         if(username==null||username.isBlank()) throw new AccessDeniedException("Không xác định được tài khoản đăng nhập.");
         List<ChainUserScopeDTO> rows=scopeRepository.getUserScopes(username);
         if(rows==null||rows.isEmpty()) throw new AccessDeniedException("Tài khoản chưa được phân quyền quản lý chuỗi.");
-        boolean all=rows.stream().anyMatch(x->"CHAIN_MANAGER".equals(x.getMaVaiTroCode())&&"TOAN_CHUOI".equals(x.getPhamViLoai()));
-        List<Long> areas=rows.stream().filter(x->"AREA_MANAGER".equals(x.getMaVaiTroCode())&&"KHU_VUC".equals(x.getPhamViLoai())).map(ChainUserScopeDTO::getMaPhamVi).filter(Objects::nonNull).distinct().toList();
+        boolean all=rows.stream().anyMatch(x->("CHAIN_MANAGER".equals(x.getMaVaiTroCode())&&("TOAN_CHUOI".equals(x.getPhamViLoai())||"TOAN_HE_THONG".equals(x.getPhamViLoai())))||"DIRECTOR".equals(x.getMaVaiTroCode()));
+        List<Long> areas=rows.stream().filter(x->"CHAIN_MANAGER".equals(x.getMaVaiTroCode())&&"KHU_VUC".equals(x.getPhamViLoai())).map(ChainUserScopeDTO::getMaPhamVi).filter(Objects::nonNull).distinct().toList();
         if(!all&&areas.isEmpty()) throw new AccessDeniedException("Tài khoản chưa được phân công khu vực hợp lệ.");
         return new Scope(all,all?List.of(-1L):areas,rows.get(0).getMaTaiKhoan());
     }
@@ -80,6 +80,22 @@ public class ChainTransfersService {
     }
     @Transactional
     public void resolveDifference(String username,long id){Scope s=scope(username);lockAccessible(id,s);Map<String,Object> h=repository.lockHeader(id);requireStatus(h,"CHO_XU_LY_CHENH_LECH");repository.resolveDifference(id);}
+
+    @Transactional
+    public boolean receiveAtWarehouse(String username,long id,Map<Long,BigDecimal> received,Map<Long,String> reasons){
+        Map<String,Object> h=repository.lockHeader(id);
+        if(h==null) throw new IllegalArgumentException("KhÃ´ng tÃ¬m tháº¥y phiáº¿u Ä‘iá»u chuyá»ƒn.");
+        long target=((Number)h.get("ma_kho_nhan")).longValue();
+        List<Long> assigned=repository.assignedWarehouseIds(username,"WAREHOUSE_STAFF");
+        if(assigned.isEmpty()) assigned=repository.assignedWarehouseIds(username,"WAREHOUSE_MANAGER");
+        if(!assigned.contains(target)) throw new AccessDeniedException("TÃ i khoáº£n khÃ´ng Ä‘Æ°á»£c phÃ¢n cÃ´ng táº¡i kho nháº­n cÃ»a phiáº¿u nÃ y.");
+        requireStatus(h,"DANG_VAN_CHUYEN");
+        List<Map<String,Object>> items=repository.lockItems(id);
+        if(received==null||received.size()!=items.size()) throw new IllegalArgumentException("Vui lÃ²ng nháº­p sá»‘ lÆ°á»£ng thá»±c nháº­n cho táº¥t cáº£ máº·t hÃ ng.");
+        boolean mismatch=false; String voucher=String.valueOf(h.get("so_phieu")); long account=repository.accountId(username);
+        for(Map<String,Object> item:items){long itemId=((Number)item.get("ma_ct_dieu_chuyen")).longValue();BigDecimal qty=received.get(itemId);BigDecimal sent=(BigDecimal)item.get("so_luong_xuat");if(qty==null||qty.compareTo(BigDecimal.ZERO)<0)throw new IllegalArgumentException("Sá»‘ lÆ°á»£ng thá»±c nháº­n khÃ´ng há»£p lá»‡.");String reason=reasons==null?"":reasons.getOrDefault(itemId,"").trim();if(qty.compareTo(sent)!=0){mismatch=true;if(reason.isBlank())throw new IllegalArgumentException("Nháº­n lá»‡ch sá»‘ lÆ°á»£ng pháº£i ghi lÃ½ do.");}Long lot=item.get("ma_lo_hang")==null?null:((Number)item.get("ma_lo_hang")).longValue();long product=((Number)item.get("ma_san_pham")).longValue();Long destLot=lot==null?null:repository.findOrCreateDestinationLot(lot,target);if(qty.compareTo(BigDecimal.ZERO)>0){repository.addStock(target,product,destLot,qty);BigDecimal after=repository.lockStock(target,product,destLot);repository.movement(target,product,destLot,"NHAP",qty,after,voucher);}repository.receiveItem(itemId,qty,reason);}
+        repository.markReceived(id,account,mismatch);return mismatch;
+    }
     private void lockAccessible(long id,Scope s){Map<String,Object> h=repository.header(id,s.all,s.areas);if(h==null)throw new AccessDeniedException("Phiếu không tồn tại hoặc nằm ngoài phạm vi quản lý.");}
     private void ensureWarehouseInScope(Map<String,Object> w,Scope s){if(w==null)throw new IllegalArgumentException("Kho không tồn tại hoặc đang ngừng hoạt động.");long area=((Number)w.get("ma_khu_vuc")).longValue();if(!s.all&&!s.areas.contains(area))throw new AccessDeniedException("Kho nằm ngoài khu vực được phân quyền.");}
     private void requireStatus(Map<String,Object> h,String expected){if(h==null)throw new IllegalArgumentException("Không tìm thấy phiếu điều phối.");if(!expected.equals(String.valueOf(h.get("trang_thai"))))throw new IllegalStateException("Phiếu không ở trạng thái phù hợp để thực hiện thao tác này.");}

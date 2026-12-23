@@ -8,14 +8,13 @@
     <title>Bán hàng tại quầy | FoodChain</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/shared.css}">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/app.js}" defer></script>
     <style>
-        :root{--ink:#17352d;--green:#197355;--line:#e3ebe5;--muted:#718078;--bg:#f4f7f4}
-        *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Segoe UI",sans-serif}
-        .cashier-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px clamp(18px,4vw,54px);background:#fff;border-bottom:1px solid var(--line)}
-        .brand{display:flex;align-items:center;gap:12px;color:var(--ink);font-weight:850;text-decoration:none}.brand-icon{display:grid;width:40px;height:40px;place-items:center;border-radius:12px;background:linear-gradient(135deg,#176b52,#12823d);color:#fff;font-size:1.2rem}
-        .user-area{display:flex;align-items:center;gap:12px}.user-name{font-weight:700}.logout button{padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font-weight:700}
-        main{width:min(1320px,calc(100% - 36px));margin:30px auto}.intro{position:relative;isolation:isolate;display:flex;min-height:190px;align-items:center;justify-content:space-between;gap:20px;overflow:hidden;margin-bottom:20px;padding:28px 34px;border:1px solid #d9e5d5;border-radius:20px;color:#fff;background:linear-gradient(90deg,#123d32 0%,#176b48e8 42%,#176b4850 100%),url(https://images.unsplash.com/photo-1771659753573-e8498a262168?auto=format&fit=crop&w=1400&q=82) right center/cover,#176b48;box-shadow:0 14px 30px #17352d18}.intro h1{font-size:clamp(1.55rem,3vw,2.2rem);font-weight:850;letter-spacing:-.04em;color:#fff}.intro p{margin:0;color:#e3f1e5}.intro:after{position:absolute;z-index:-1;right:7%;top:50%;width:120px;height:120px;transform:translateY(-50%);border:1px solid #ffffff55;border-radius:50%;box-shadow:0 0 0 18px #ffffff13,0 0 0 40px #ffffff0b;content:""}.shift-badge{padding:8px 12px;border:1px solid #d5e8dc;border-radius:99px;background:#edf7f0;color:#24734f;font-size:.84rem;font-weight:750}
-        .workspace{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(360px,.9fr);gap:16px}.panel{border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 10px 30px #17352d08}.panel-head{display:flex;align-items:center;justify-content:space-between;padding:16px 19px;border-bottom:1px solid var(--line)}.panel-head h2{margin:0;font-size:1rem;font-weight:800}.panel-body{padding:18px}.search-box{display:flex;gap:9px}.search-box input,.field{min-width:0;flex:1;padding:11px 13px;border:1px solid var(--line);border-radius:10px;font:inherit}.search-box input:focus,.field:focus{outline:3px solid #19735520;border-color:var(--green)}.search-box button,.primary{padding:10px 14px;border:0;border-radius:10px;background:var(--green);color:#fff;font-weight:750}.hint{margin:8px 0 0;color:var(--muted);font-size:.82rem}.status{min-height:20px;margin-top:9px;font-size:.88rem}.amount-error{margin-top:6px;color:#b42318;font-size:.82rem;font-weight:700}.error{color:#b42318}.success{color:#197355}.section-label{margin:19px 0 9px;font-size:.9rem;font-weight:800}
+        :root{--ink:var(--fc-text-heading,#17352d);--green:var(--fc-primary,#197355);--line:var(--fc-border,#e3ebe5);--muted:var(--fc-text-muted,#718078);--bg:var(--fc-bg-body,#f4f7f4)}
+        .shift-badge{padding:8px 14px;border:1px solid var(--fc-border,#d5e8dc);border-radius:99px;background:var(--fc-primary-soft,#edf7f0);color:var(--fc-primary,#24734f);font-size:.84rem;font-weight:750;white-space:nowrap}
+        .workspace{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(360px,.9fr);gap:16px}.panel{border:1px solid var(--line);border-radius:16px;background:var(--fc-bg-surface,#fff);box-shadow:var(--fc-shadow)}.panel-head{display:flex;align-items:center;justify-content:space-between;padding:16px 19px;border-bottom:1px solid var(--line)}.panel-head h2{margin:0;font-size:1rem;font-weight:800}.panel-body{padding:18px}.search-box{display:flex;gap:9px}.search-box input,.field{min-width:0;flex:1;padding:11px 13px;border:1px solid var(--line);border-radius:10px;font:inherit}.search-box input:focus,.field:focus{outline:3px solid #19735520;border-color:var(--green)}.search-box button,.primary{padding:10px 14px;border:0;border-radius:10px;background:var(--green);color:#fff;font-weight:750}.hint{margin:8px 0 0;color:var(--muted);font-size:.82rem}.status{min-height:20px;margin-top:9px;font-size:.88rem}.amount-error{margin-top:6px;color:#b42318;font-size:.82rem;font-weight:700}.error{color:#b42318}.success{color:var(--green)}.section-label{margin:19px 0 9px;font-size:.9rem;font-weight:800}
         .result-list{display:grid;gap:8px;margin-top:10px}.result{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--line);border-radius:11px}.result small{display:block;color:var(--muted)}.result strong{font-size:.92rem}.result .price{white-space:nowrap;font-weight:800}.result button{border:0;border-radius:8px;background:#e8f4ee;color:var(--green);padding:7px 10px;font-weight:750}.result button:disabled{opacity:.45}.cart-count{padding:4px 8px;border-radius:7px;background:#f2f5f2;font-size:.78rem;font-weight:750}.cart-empty{display:grid;min-height:110px;place-content:center;text-align:center;color:var(--muted)}.cart-empty i{font-size:1.5rem}.cart-table{width:100%;border-collapse:collapse}.cart-table th,.cart-table td{padding:9px 4px;border-bottom:1px solid var(--line);text-align:left;font-size:.83rem}.cart-table th{color:var(--muted);font-size:.75rem}.qty{display:flex;align-items:center;gap:6px}.qty button,.remove{border:0;background:none;color:var(--green)}.cart-total{display:flex;justify-content:space-between;padding:14px 0;border-top:1px solid var(--line);font-weight:850}.cart-total.subtotal{padding:10px 0 4px;border-top:0;color:var(--muted);font-size:.88rem;font-weight:650}.discount-summary{margin:8px 0;padding:12px;border:1px solid #d5e8dc;border-radius:11px;background:#f6fbf7;font-size:.85rem}.discount-summary-row{display:flex;justify-content:space-between;gap:12px;padding:3px 0}.discount-summary .discount-value{color:#197355;font-weight:750}.promotion-list{margin:5px 0 0;padding-left:19px;color:#527161}.field-label{display:block;margin:12px 0 6px;font-size:.84rem;font-weight:750}.customer-results{display:grid;gap:6px;margin-top:7px}.customer-option{padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;text-align:left}.customer-option:hover{border-color:var(--green)}.selected-customer{display:flex;justify-content:space-between;gap:10px;padding:9px 11px;border:1px solid #d5e8dc;border-radius:9px;background:#edf7f0;color:#24734f;font-size:.86rem}.pay-button{width:100%;padding:12px;border:0;border-radius:10px;background:var(--green);color:#fff;font-weight:800}.pay-button:disabled{background:#dfe9e2;color:#809087}.notice{display:flex;gap:11px;margin-top:16px;padding:13px 16px;border:1px solid #d5e8dc;border-radius:12px;background:#f2faf4;color:#396a4d;font-size:.88rem}.notice.warning{border-color:#eadfbf;background:#fffaf0;color:#6c5a2e}
         .bank-qr-panel{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:15px;padding:16px;border:1px solid #d5e8dc;border-radius:13px;background:#f6fbf7;text-align:center}.bank-qr-panel h3{margin:0;color:var(--ink);font-size:1rem;font-weight:800}.bank-qr-panel p{margin:0;color:var(--muted);font-size:.83rem}.bank-qr-panel img{width:min(280px,100%);height:auto;padding:8px;border:1px solid var(--line);border-radius:10px;background:#fff}.bank-qr-amount{color:var(--green);font-size:1.15rem}
         @media(max-width:850px){.workspace{grid-template-columns:1fr}.intro{align-items:flex-start;flex-direction:column}}@media(max-width:560px){main{width:calc(100% - 22px);margin:18px auto}.cashier-header{padding:12px}.user-name{display:none}.panel-body{padding:14px}.search-box button{padding-inline:10px}}
@@ -23,12 +22,18 @@
     <link rel="stylesheet" th:href="@{/css/unified.css}">
 </head>
 <body>
-<header class="cashier-header">
-    <a class="brand" th:href="@{/cashier}"><span class="brand-icon"><i class="bi bi-receipt-cutoff"></i></span><span>FoodChain<small class="d-block text-secondary fw-normal">Bán hàng tại quầy</small></span></a>
-    <div class="user-area"><a class="btn btn-sm btn-outline-success" th:href="@{/cashier/timekeeping}"><i class="bi bi-clock-history me-1"></i>Chấm công</a><span class="user-name" th:text="${username}">thu ngân</span><form class="logout m-0" th:action="@{/logout}" method="post"><button type="submit"><i class="bi bi-box-arrow-right me-1"></i>Đăng xuất</button></form></div>
-</header>
-<main>
-    <div class="intro"><div><h1>Quầy bán hàng</h1><p>Tìm sản phẩm, chọn khách hàng và hoàn tất thanh toán.</p></div><span class="shift-badge" id="shift-badge"><i class="bi bi-clock me-1"></i>Đang kiểm tra ca…</span></div>
+<div class="fc-shell">
+    <aside th:replace="~{layout/sidebar :: sidebar}"></aside>
+    <div class="fc-main-column">
+        <header th:replace="~{layout/header :: header}"></header>
+        <main class="fc-content app-content">
+            <div class="page-heading d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <h1>Quầy bán hàng</h1>
+                    <p class="page-subtitle">Tìm sản phẩm, chọn khách hàng và hoàn tất thanh toán.</p>
+                </div>
+                <span class="shift-badge" id="shift-badge"><i class="bi bi-clock me-1"></i>Đang kiểm tra ca…</span>
+            </div>
     <div class="workspace">
         <section class="panel"><div class="panel-head"><h2><i class="bi bi-upc-scan me-2 text-success"></i>Quét mã hoặc tìm sản phẩm</h2></div><div class="panel-body">
             <form class="search-box" id="product-form"><input id="product-keyword" type="search" placeholder="Quét mã vạch, nhập mã hoặc tên sản phẩm" autocomplete="off" aria-label="Tìm sản phẩm"><button type="submit"><i class="bi bi-search me-1"></i>Tìm</button></form>
@@ -86,6 +91,9 @@
     <div class="notice" id="page-notice"><i class="bi bi-info-circle"></i><span id="page-notice-text">Chế độ DEMO: hệ thống tạo QR mô phỏng; không có tiền thật được chuyển.</span></div>
     <section class="panel mt-3"><div class="panel-head"><h2><i class="bi bi-receipt me-2 text-success"></i>Hóa đơn vừa tạo</h2><button class="result button" id="refresh-invoices" type="button">Tải lại</button></div><div class="panel-body" id="recent-invoices"><span class="hint">Đang tải hóa đơn…</span></div></section>
 </main>
+<footer th:replace="~{layout/footer :: footer}"></footer>
+</div>
+</div>
 <script th:inline="none">
     const cart = new Map();
     let selectedCustomer = null;

@@ -9,7 +9,7 @@
     <link rel="stylesheet" th:href="@{/css/chain.css}">
     <link rel="stylesheet" th:href="@{/css/foodchain.css}">
 
-    <style>
+    <style th:inline="none">
         * { box-sizing: border-box; }
 
         .chain-content {
@@ -483,16 +483,17 @@
             .chain-content #lichSu .toolbar .btn { flex: 0 0 auto; padding: 0 12px; font-size: 13px; white-space: nowrap; }
         }
     </style>
+    <link rel="stylesheet" th:href="@{/css/unified.css}">
 </head>
 
 <body>
 <div class="app-container">
 
-    <aside th:replace="~{chain/layout/chain-layout :: chainSidebar}"></aside>
+    <aside th:replace="~{layout/sidebar :: sidebar}"></aside>
 
     <div class="main-wrapper">
 
-        <header th:replace="~{chain/layout/chain-layout :: chainHeader}"></header>
+        <header th:replace="~{layout/header :: header}"></header>
 
         <main class="content-body">
             <div class="chain-content">

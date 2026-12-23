@@ -33,13 +33,16 @@ public class DeNghiChiPhiController {
     @PostMapping("/them")
     public String themDeNghiChiPhi(
             @ModelAttribute("deNghiChiPhi") DeNghiChiPhi deNghiChiPhi,
+            Model model,
             RedirectAttributes redirectAttributes) {
-
-        deNghiChiPhiService.themDeNghiChiPhi(deNghiChiPhi);
-
-        redirectAttributes.addFlashAttribute(
-                "thongBao", "Thêm đề nghị chi phí thành công!");
-
-        return "redirect:/accounting/de-nghi-chi-phi";
+        try {
+            deNghiChiPhiService.themDeNghiChiPhi(deNghiChiPhi);
+            redirectAttributes.addFlashAttribute(
+                    "thongBao", "Thêm đề nghị chi phí thành công!");
+            return "redirect:/accounting/de-nghi-chi-phi";
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("loi", e.getMessage());
+            return "accounting/de-nghi-chi-phi-form";
+        }
     }
 }

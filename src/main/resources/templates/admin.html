@@ -3,60 +3,282 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Quản trị | FoodChain</title>
+    <title>Bảng điều khiển Quản trị | FoodChain</title>
     <link rel="stylesheet" th:href="@{/css/foodchain.css}">
     <script th:src="@{/js/foodchain.js}" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+    <link rel="stylesheet" th:href="@{/css/unified.css}">
 </head>
 <body>
 <div class="fc-shell">
     <aside th:replace="~{layout/sidebar :: sidebar}"></aside>
     <div class="fc-main-column">
         <header th:replace="~{layout/header :: header}"></header>
-        <main class="fc-content">
-            <h1>Bảng điều khiển</h1>
-            <p>Quản lý tài khoản và cấu hình hệ thống FoodChain.</p>
 
+        <main class="fc-content">
+            <div class="page-heading">
+                <div>
+                    <h1>Bảng điều khiển Quản trị</h1>
+                    <p class="page-subtitle">Theo dõi tổng quan vận hành chuỗi, nhân sự, đơn hàng, cửa hàng và nhật ký hệ thống.</p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-primary btn-sm px-3" th:href="@{/admin/accounts/new}">
+                        <i class="bi bi-person-plus-fill me-1"></i>Tạo tài khoản
+                    </a>
+                    <a class="btn fc-button-light btn-sm px-3" th:href="@{/admin/stores/new}">
+                        <i class="bi bi-shop me-1"></i>Thêm cửa hàng
+                    </a>
+                </div>
+            </div>
+
+            <!-- KPI CARDS (KHÔNG HIỂN THỊ DOANH THU TẠI ADMIN) -->
+            <section class="fc-kpi-grid">
+                <article class="fc-kpi-card">
+                    <div>
+                        <div class="fc-kpi-label">Tổng số cửa hàng</div>
+                        <div class="fc-kpi-value" th:text="${totalStores ?: 0}">0</div>
+                        <div class="fc-kpi-sub">
+                            <span class="text-success fw-bold" th:text="${activeStores ?: 0}">0</span> hoạt động ·
+                            <span class="text-warning fw-bold" th:text="${pausedStores ?: 0}">0</span> tạm ngừng
+                        </div>
+                    </div>
+                    <div class="fc-kpi-icon"><i class="bi bi-shop-window"></i></div>
+                </article>
+
+                <article class="fc-kpi-card">
+                    <div>
+                        <div class="fc-kpi-label">Nhân viên đang làm việc</div>
+                        <div class="fc-kpi-value" th:text="${totalEmployees ?: 0}">0</div>
+                        <div class="fc-kpi-sub">
+                            <span th:text="${activeAccounts ?: 0}">0</span> tài khoản hệ thống đang mở
+                        </div>
+                    </div>
+                    <div class="fc-kpi-icon blue"><i class="bi bi-people-fill"></i></div>
+                </article>
+
+                <article class="fc-kpi-card">
+                    <div>
+                        <div class="fc-kpi-label">Tổng số đơn hàng</div>
+                        <div class="fc-kpi-value" th:text="${totalOrders ?: 0}">0</div>
+                        <div class="fc-kpi-sub">Hóa đơn hợp lệ trên toàn chuỗi</div>
+                    </div>
+                    <div class="fc-kpi-icon orange"><i class="bi bi-receipt-cutoff"></i></div>
+                </article>
+
+                <article class="fc-kpi-card">
+                    <div>
+                        <div class="fc-kpi-label">Sản phẩm kinh doanh</div>
+                        <div class="fc-kpi-value" th:text="${totalProducts ?: 0}">0</div>
+                        <div class="fc-kpi-sub">Danh mục thực phẩm sạch hiện hành</div>
+                    </div>
+                    <div class="fc-kpi-icon"><i class="bi bi-basket2-fill"></i></div>
+                </article>
+            </section>
+
+            <!-- CHARTS ROW -->
+            <div class="row g-3 mb-4">
+                <div class="col-12 col-xl-8">
+                    <section class="fc-panel h-100">
+                        <div class="fc-panel-head">
+                            <div>
+                                <h2 class="fc-panel-title">Số lượng đơn hàng theo thời gian</h2>
+                                <small class="text-muted">Tổng hợp đơn hàng theo ngày trên toàn chuỗi (dữ liệu thực tế)</small>
+                            </div>
+                            <span class="fc-badge fc-badge-success"><i class="bi bi-activity"></i> Thời gian thực</span>
+                        </div>
+                        <div style="height: 270px; position: relative;">
+                            <canvas id="adminOrderChart"></canvas>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="col-12 col-xl-4">
+                    <section class="fc-panel h-100">
+                        <div class="fc-panel-head">
+                            <div>
+                                <h2 class="fc-panel-title">Tình trạng cửa hàng</h2>
+                                <small class="text-muted">Phân bố trạng thái chi nhánh</small>
+                            </div>
+                        </div>
+                        <div style="height: 210px; position: relative;">
+                            <canvas id="adminStoreStatusChart"></canvas>
+                        </div>
+                        <div class="d-flex justify-content-around pt-3 mt-2 border-top small">
+                            <span><strong class="text-success" th:text="${activeStores ?: 0}">0</strong> Hoạt động</span>
+                            <span><strong class="text-warning" th:text="${pausedStores ?: 0}">0</strong> Tạm ngừng</span>
+                            <span><strong class="text-danger" th:text="${closedStores ?: 0}">0</strong> Đóng cửa</span>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- STORE STATUS & RECENT ACTIVITY -->
+            <div class="row g-3 mb-4">
+                <div class="col-12 col-xl-7">
+                    <section class="fc-panel h-100">
+                        <div class="fc-panel-head">
+                            <h2 class="fc-panel-title">Thống kê tình trạng cửa hàng</h2>
+                            <a class="btn btn-sm fc-button-light" th:href="@{/admin/stores}">Quản lý cửa hàng</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                <tr>
+                                    <th>Mã CH</th>
+                                    <th>Cửa hàng</th>
+                                    <th>Khu vực</th>
+                                    <th class="text-end">Nhân sự</th>
+                                    <th class="text-end">Đơn hàng</th>
+                                    <th>Trạng thái</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="st : ${storeStatuses}">
+                                    <td class="fw-semibold" th:text="${st.code}">CH001</td>
+                                    <td th:text="${st.name}">Hải Châu</td>
+                                    <td th:text="${st.areaName}">Đà Nẵng</td>
+                                    <td class="text-end" th:text="${st.staffCount}">0</td>
+                                    <td class="text-end fw-semibold" th:text="${st.orderCount}">0</td>
+                                    <td>
+                                        <span class="fc-badge fc-badge-success" th:if="${st.status == 'HOAT_DONG'}">Hoạt động</span>
+                                        <span class="fc-badge fc-badge-warning" th:if="${st.status == 'TAM_NGUNG'}">Tạm ngừng</span>
+                                        <span class="fc-badge fc-badge-danger" th:if="${st.status == 'DONG_CUA'}">Đóng cửa</span>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(storeStatuses)}">
+                                    <td colspan="6" class="text-center text-muted py-4">Chưa có dữ liệu cửa hàng.</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="col-12 col-xl-5">
+                    <section class="fc-panel h-100">
+                        <div class="fc-panel-head">
+                            <h2 class="fc-panel-title">Hoạt động gần đây</h2>
+                            <a class="btn btn-sm fc-button-light" th:href="@{/admin/activity-logs}">Xem tất cả</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                <tr>
+                                    <th>Tài khoản</th>
+                                    <th>Hành động</th>
+                                    <th>Đối tượng</th>
+                                    <th>Thời gian</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="act : ${recentActivities}">
+                                    <td class="fw-semibold" th:text="${act.actor}">admin</td>
+                                    <td><span class="fc-badge fc-badge-neutral" th:text="${act.action}">ACTION</span></td>
+                                    <td th:text="${act.target}">TAI_KHOAN</td>
+                                    <td class="small text-muted" th:text="${act.createdAt != null ? #temporals.format(act.createdAt, 'dd/MM HH:mm') : '-'}">-</td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(recentActivities)}">
+                                    <td colspan="4" class="text-center text-muted py-4">Chưa ghi nhận hoạt động gần đây.</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- QUICK MODULES -->
             <section class="fc-card-grid">
                 <article class="fc-card">
-                    <h2>Tài khoản</h2>
-                    <p>Tạo tài khoản, gán vai trò, khóa hoặc mở khóa và đặt lại mật khẩu.</p>
-                    <a th:href="@{/admin/accounts}">Quản lý tài khoản</a>
+                    <h2>Tài khoản &amp; Phân quyền</h2>
+                    <p>Tạo tài khoản, gán vai trò, khóa/mở khóa và đặt lại mật khẩu.</p>
+                    <div class="d-flex flex-wrap gap-2 mt-2">
+                        <a class="btn btn-sm btn-primary" th:href="@{/admin/accounts}">Tài khoản</a>
+                        <a class="btn btn-sm fc-button-light" th:href="@{/admin/roles}">Vai trò &amp; quyền</a>
+                    </div>
                 </article>
                 <article class="fc-card">
-                    <h2>Vai trò và quyền</h2>
-                    <p>Xem các vai trò và chỉnh sửa quyền được cấp.</p>
-                    <a th:href="@{/admin/roles}">Quản lý vai trò</a>
+                    <h2>Chuỗi, Khu vực &amp; Cửa hàng</h2>
+                    <p>Cấu hình thông tin chuỗi, quản lý khu vực và danh sách cửa hàng.</p>
+                    <div class="d-flex flex-wrap gap-2 mt-2">
+                        <a class="btn btn-sm btn-primary" th:href="@{/admin/chain}">Chuỗi</a>
+                        <a class="btn btn-sm fc-button-light" th:href="@{/admin/areas}">Khu vực</a>
+                        <a class="btn btn-sm fc-button-light" th:href="@{/admin/stores}">Cửa hàng</a>
+                    </div>
                 </article>
                 <article class="fc-card">
-                    <h2>Chuỗi và cửa hàng</h2>
-                    <p>Cấu hình thông tin chuỗi, khu vực và cửa hàng.</p>
-                    <a th:href="@{/admin/chain}">Cấu hình thông tin chuỗi</a>
-                    <br>
-                    <a th:href="@{/admin/areas}">Quản lý khu vực</a>
-                    <br>
-                    <a th:href="@{/admin/stores}">Quản lý cửa hàng</a>
-                </article>
-                <article class="fc-card">
-                    <h2>Danh mục và đơn vị</h2>
-                    <p>Quản lý danh mục sản phẩm và đơn vị tính.</p>
-                    <a th:href="@{/admin/categories}">Quản lý danh mục sản phẩm</a>
-                         <br>
-                     <a th:href="@{/admin/units}">Quản lý đơn vị tính</a>
-                </article>
-                <article class="fc-card">
-                    <h2>Nhật ký hoạt động</h2>
-                    <p>Theo dõi các thao tác trong hệ thống.</p>
-                    <a th:href="@{/admin/activity-logs}">Xem nhật ký hoạt động</a>
-                </article>
-                <article class="fc-card">
-                    <h2>Sao lưu dữ liệu</h2>
-                    <p>Hướng dẫn sao lưu và phục hồi cơ sở dữ liệu.</p>
-                    <a th:href="@{/admin/backups}">Xem lịch sử sao lưu</a>
+                    <h2>Danh mục &amp; Hệ thống</h2>
+                    <p>Quản lý danh mục sản phẩm, đơn vị tính, nhật ký và sao lưu CSDL.</p>
+                    <div class="d-flex flex-wrap gap-2 mt-2">
+                        <a class="btn btn-sm btn-primary" th:href="@{/admin/categories}">Danh mục</a>
+                        <a class="btn btn-sm fc-button-light" th:href="@{/admin/units}">Đơn vị</a>
+                        <a class="btn btn-sm fc-button-light" th:href="@{/admin/backups}">Sao lưu</a>
+                    </div>
                 </article>
             </section>
         </main>
+
         <footer th:replace="~{layout/footer :: footer}"></footer>
     </div>
 </div>
+
+<script th:inline="javascript">
+    document.addEventListener('DOMContentLoaded', function () {
+        if (typeof Chart === 'undefined') return;
+
+        const orderTrend = /*[[${orderTrend}]]*/ [];
+        const labels = (orderTrend || []).map(item => item.label);
+        const counts = (orderTrend || []).map(item => Number(item.orderCount || 0));
+
+        const orderCanvas = document.getElementById('adminOrderChart');
+        if (orderCanvas) {
+            new Chart(orderCanvas, {
+                type: 'bar',
+                data: {
+                    labels: labels.length ? labels : ['Chưa có dữ liệu'],
+                    datasets: [{
+                        label: 'Số đơn hàng',
+                        data: counts.length ? counts : [0],
+                        backgroundColor: 'rgba(25, 115, 85, 0.82)',
+                        borderColor: '#197355',
+                        borderWidth: 1,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+                }
+            });
+        }
+
+        const activeStores = /*[[${activeStores ?: 0}]]*/ 0;
+        const pausedStores = /*[[${pausedStores ?: 0}]]*/ 0;
+        const closedStores = /*[[${closedStores ?: 0}]]*/ 0;
+
+        const storeCanvas = document.getElementById('adminStoreStatusChart');
+        if (storeCanvas) {
+            new Chart(storeCanvas, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Hoạt động', 'Tạm ngừng', 'Đóng cửa'],
+                    datasets: [{
+                        data: [activeStores, pausedStores, closedStores],
+                        backgroundColor: ['#197355', '#f59e0b', '#dc2626'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '66%',
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+        }
+    });
+</script>
 </body>
 </html>

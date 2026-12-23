@@ -40,8 +40,13 @@ public class DirectorMonitoringController {
         LocalDate today = (ngay != null) ? ngay : LocalDate.now();
         LocalDateTime updatedAt = LocalDateTime.now();
 
-        List<StoreMonitoringDTO> storeList =
-        service.getMonitoringData(today);
+        List<StoreMonitoringDTO> storeList;
+        try {
+            storeList = service.getMonitoringData(today);
+        } catch (RuntimeException ex) {
+            storeList = List.of();
+            model.addAttribute("errorMessage", "Chưa thể tải dữ liệu giám sát. Kiểm tra dữ liệu cửa hàng và thử lại.");
+        }
 
         // Tổng quan cửa hàng
         long tongCuaHang = storeList.size();
@@ -205,6 +210,12 @@ List<StoreMonitoringDTO> top5Kho = storeList.stream()
         model.addAttribute("gioCapNhat", updatedAt);
 
         model.addAttribute("storeList", storeList);
+        model.addAttribute("totalStoreCount", tongCuaHang);
+        model.addAttribute("totalEmployeeCount", tongNhanVien);
+        model.addAttribute("totalWarehouseCount", tongKhoHoatDong);
+        model.addAttribute("totalLowStock", tongSanPhamTonThap);
+        model.addAttribute("totalExpiredLots", tongLoHangDaHetHan);
+        model.addAttribute("totalExpiringLots", tongLoHangSapHetHan);
         model.addAttribute("alerts", alerts);
         model.addAttribute("areas", areas);
         model.addAttribute("top5Kho", top5Kho);

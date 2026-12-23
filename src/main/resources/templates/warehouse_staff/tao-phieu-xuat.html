@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lập phiếu xuất kho - FoodChain</title>
 
-    <link rel="stylesheet" th:href="@{/css/shared.css}">
+    <link rel="stylesheet" th:href="@{/css/foodchain.css}">
     <script src="https://unpkg.com/html5-qrcode"></script>
 
     <style>
@@ -294,64 +294,22 @@
             }
         }
     </style>
+    <link rel="stylesheet" th:href="@{/css/unified.css}">
 </head>
 
 <body>
 
 <div class="role-bar" id="roleBar"></div>
 
-<div class="app-container">
+<div class="fc-shell app-container warehouse-shell">
 
     <!-- Sidebar -->
-    <aside class="sidebar">
-        <div class="brand-box">
-            <h2>FoodChain</h2>
-            <span>Quản lý chuỗi cửa hàng</span>
-        </div>
-
-        <div class="nav-section-title">NGHIỆP VỤ NHÂN VIÊN KHO</div>
-
-        <nav>
-            <a th:href="@{/warehouse-staff}">
-                Tổng quan
-            </a>
-
-            <a th:href="@{/warehouse-staff/phieu-nhap/tao-moi}">
-                Tạo phiếu nhập kho
-            </a>
-
-            <a th:href="@{/warehouse-staff/phieu-nhap/danh-sach}">
-                Danh sách phiếu nhập
-            </a>
-
-            <a th:href="@{/warehouse-staff/phieu-xuat/tao-moi}"
-               class="active">
-                Tạo phiếu xuất kho
-            </a>
-
-            <a th:href="@{/warehouse-staff/phieu-xuat/danh-sach}">
-                Danh sách phiếu xuất
-            </a>
-
-            <a th:href="@{/warehouse-staff/kiem-ke/ke-hoach}">
-                Kế hoạch kiểm kê
-            </a>
-        </nav>
-    </aside>
+    <aside th:replace="~{layout/sidebar :: sidebar}"></aside>
 
     <!-- Nội dung chính -->
     <div class="main-wrapper">
 
-        <header class="topbar">
-            <div>
-                <h1>Lập phiếu xuất kho</h1>
-                <p>Tạo phiếu xuất hàng và gửi quản lý phê duyệt</p>
-            </div>
-
-            <div class="user-chip">
-                Nhân viên kho
-            </div>
-        </header>
+        <header th:replace="~{layout/header :: header}"></header>
 
         <main class="content-body">
 
@@ -598,6 +556,7 @@
             </form>
 
         </main>
+        <footer th:replace="~{layout/footer :: footer}"></footer>
     </div>
 </div>
 

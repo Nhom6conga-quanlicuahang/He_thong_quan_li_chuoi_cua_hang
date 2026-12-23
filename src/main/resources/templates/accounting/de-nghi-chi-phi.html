@@ -1,27 +1,15 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Đề nghị chi phí</title>
-    <link rel="stylesheet" th:href="@{/css/accounting.css}">
-</head>
-<body>
-<div class="container">
-    <h1>Quản lý đề nghị chi phí</h1>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout('Quản lý đề nghị chi phí', 'Quản lý chứng từ và kế hoạch tài chính', 'accounting', ~{::section})}">
+<section class="accounting-page">
 
-    <nav>
-        <a th:href="@{/accounting/phieu-thu}">Phiếu thu</a>
-        <a th:href="@{/accounting/phieu-chi}">Phiếu chi</a>
-        <a th:href="@{/accounting/de-nghi-chi-phi}">Đề nghị chi phí</a>
-        <a th:href="@{/accounting/cong-no-ncc}">Công nợ</a>
-        <a th:href="@{/accounting/thanh-toan-ncc}">Thanh toán NCC</a>
-        <a th:href="@{/accounting/ke-hoach-doanh-thu}">Kế hoạch doanh thu</a>
-    </nav>
+
+
+
 
     <div class="card">
         <p class="success" th:if="${thongBao}" th:text="${thongBao}"></p>
 
-        <a class="btn" th:href="@{/accounting/de-nghi-chi-phi/them}">+ Thêm đề nghị</a>
+        <a class="btn" th:if="${isAccountant}" th:href="@{/accounting/de-nghi-chi-phi/them}">+ Thêm đề nghị</a>
 
         <table>
             <thead>
@@ -51,6 +39,6 @@
             </tbody>
         </table>
     </div>
-</div>
-</body>
+
+</section>
 </html>

@@ -90,6 +90,9 @@ public class DirectorApprovalController {
             RedirectAttributes redirectAttributes
     ) {
         try {
+            if ("NHAP_HANG".equals(type)) {
+                throw new IllegalArgumentException("Giám đốc chỉ xem đề nghị nhập hàng; quản lý chuỗi phụ trách xử lý.");
+            }
             String username = getCurrentUsername(principal);
 
             approvalService.approve(type, id, username);
@@ -113,13 +116,17 @@ public class DirectorApprovalController {
     public String reject(
             @RequestParam String type,
             @RequestParam Long id,
+            @RequestParam String lyDo,
             Principal principal,
             RedirectAttributes redirectAttributes
     ) {
         try {
+            if ("NHAP_HANG".equals(type)) {
+                throw new IllegalArgumentException("Giám đốc chỉ xem đề nghị nhập hàng; quản lý chuỗi phụ trách xử lý.");
+            }
             String username = getCurrentUsername(principal);
 
-            approvalService.reject(type, id, username);
+            approvalService.reject(type, id, username, lyDo);
 
             redirectAttributes.addFlashAttribute(
                     "successMessage",

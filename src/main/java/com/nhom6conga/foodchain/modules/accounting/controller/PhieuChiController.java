@@ -33,13 +33,16 @@ public class PhieuChiController {
     @PostMapping("/them")
     public String themPhieuChi(
             @ModelAttribute("phieuChi") PhieuChi phieuChi,
+            Model model,
             RedirectAttributes redirectAttributes) {
-
-        phieuChiService.themPhieuChi(phieuChi);
-
-        redirectAttributes.addFlashAttribute(
-                "thongBao", "Thêm phiếu chi thành công!");
-
-        return "redirect:/accounting/phieu-chi";
+        try {
+            phieuChiService.themPhieuChi(phieuChi);
+            redirectAttributes.addFlashAttribute(
+                    "thongBao", "Thêm phiếu chi thành công!");
+            return "redirect:/accounting/phieu-chi";
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("loi", e.getMessage());
+            return "accounting/phieu-chi-form";
+        }
     }
 }

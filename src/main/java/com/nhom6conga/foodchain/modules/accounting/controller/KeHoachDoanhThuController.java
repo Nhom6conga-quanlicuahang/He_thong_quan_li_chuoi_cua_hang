@@ -7,6 +7,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.List;
+
 @Controller
 @RequestMapping("/accounting/ke-hoach-doanh-thu")
 public class KeHoachDoanhThuController {
@@ -20,8 +22,14 @@ public class KeHoachDoanhThuController {
 
     @GetMapping
     public String hienThiDanhSach(Model model) {
-        model.addAttribute("danhSachKeHoach",
-                keHoachDoanhThuService.layTatCaKeHoach());
+        List<KeHoachDoanhThu> danhSachKeHoach = keHoachDoanhThuService.layTatCaKeHoach();
+        model.addAttribute("danhSachKeHoach", danhSachKeHoach);
+        model.addAttribute("soKeHoachChoDuyet", danhSachKeHoach.stream()
+                .filter(keHoach -> "CHO_DUYET".equals(keHoach.getTrangThai()))
+                .count());
+        model.addAttribute("soKeHoachDaDuyet", danhSachKeHoach.stream()
+                .filter(keHoach -> "DA_DUYET".equals(keHoach.getTrangThai()))
+                .count());
         return "accounting/ke-hoach-doanh-thu";
     }
 
@@ -34,13 +42,16 @@ public class KeHoachDoanhThuController {
     @PostMapping("/them")
     public String themKeHoach(
             @ModelAttribute("keHoachDoanhThu") KeHoachDoanhThu keHoachDoanhThu,
+            Model model,
             RedirectAttributes redirectAttributes) {
-
-        keHoachDoanhThuService.themKeHoach(keHoachDoanhThu);
-
-        redirectAttributes.addFlashAttribute(
-                "thongBao", "Thêm kế hoạch doanh thu thành công!");
-
-        return "redirect:/accounting/ke-hoach-doanh-thu";
+        try {
+            keHoachDoanhThuService.themKeHoach(keHoachDoanhThu);
+            redirectAttributes.addFlashAttribute(
+                    "thongBao", "Thêm kế hoạch doanh thu thành công! Kế hoạch đã gửi Giám đốc phê duyệt.");
+            return "redirect:/accounting/ke-hoach-doanh-thu";
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("loi", e.getMessage());
+            return "accounting/ke-hoach-doanh-thu-form";
+        }
     }
 }

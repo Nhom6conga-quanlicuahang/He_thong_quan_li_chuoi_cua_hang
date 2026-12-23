@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Tổng quan kế toán', 'Thu chi, công nợ và kế hoạch doanh thu', 'accounting', ~{::section})}">
+<section>
+    <style>
+        .acct-welcome{padding:28px 32px;border-radius:20px;background:linear-gradient(115deg,#123d32,#187052 65%,#4c9871);color:#fff}
+        .acct-welcome h2{font-size:1.65rem;font-weight:800;margin:0 0 8px}.acct-welcome p{color:#deeee5;margin:0;max-width:720px}
+        .acct-shortcut{height:100%;padding:21px;border:1px solid #e5ece7;border-radius:17px;background:#fff;transition:.18s ease}
+        .acct-shortcut:hover{transform:translateY(-3px);box-shadow:0 14px 30px #163a2b12}
+        .acct-icon{display:grid;width:44px;height:44px;place-items:center;border-radius:13px;background:#e8f4ee;color:#176b52;font-size:1.2rem;margin-bottom:15px}
+        .acct-shortcut h3{font-size:1rem;font-weight:800;color:#17352d}.acct-shortcut p{min-height:42px;color:#718078;font-size:.9rem}
+        .acct-shortcut a{color:#176b52;font-size:.9rem;font-weight:750;text-decoration:none}
+    </style>
+    <div class="acct-welcome mb-4">
+        <h2>Không gian kế toán</h2>
+        <p>Quản lý chứng từ thu chi, theo dõi công nợ nhà cung cấp và lập kế hoạch doanh thu trong một nơi.</p>
+    </div>
+    <div class="row g-3">
+        <div class="col-12 col-md-6 col-xl-4"><article class="acct-shortcut"><div class="acct-icon"><i class="bi bi-arrow-down-left-circle"></i></div><h3>Phiếu thu</h3><p>Ghi nhận và tra cứu các khoản tiền thu của cửa hàng.</p><a th:href="@{/accounting/phieu-thu}">Mở phiếu thu <i class="bi bi-arrow-right"></i></a></article></div>
+        <div class="col-12 col-md-6 col-xl-4"><article class="acct-shortcut"><div class="acct-icon"><i class="bi bi-arrow-up-right-circle"></i></div><h3>Phiếu chi</h3><p>Quản lý các khoản chi đã phát sinh.</p><a th:href="@{/accounting/phieu-chi}">Mở phiếu chi <i class="bi bi-arrow-right"></i></a></article></div>
+        <div class="col-12 col-md-6 col-xl-4"><article class="acct-shortcut"><div class="acct-icon"><i class="bi bi-clipboard-check"></i></div><h3>Đề nghị chi phí</h3><p>Tiếp nhận và xử lý đề nghị thanh toán chi phí.</p><a th:href="@{/accounting/de-nghi-chi-phi}">Xem đề nghị <i class="bi bi-arrow-right"></i></a></article></div>
+        <div class="col-12 col-md-6 col-xl-4"><article class="acct-shortcut"><div class="acct-icon"><i class="bi bi-journal-text"></i></div><h3>Công nợ nhà cung cấp</h3><p>Theo dõi khoản phải trả và tình trạng công nợ.</p><a th:href="@{/accounting/cong-no-ncc}">Mở công nợ <i class="bi bi-arrow-right"></i></a></article></div>
+        <div class="col-12 col-md-6 col-xl-4"><article class="acct-shortcut"><div class="acct-icon"><i class="bi bi-credit-card"></i></div><h3>Thanh toán nhà cung cấp</h3><p>Tra cứu và ghi nhận các đợt thanh toán.</p><a th:href="@{/accounting/thanh-toan-ncc}">Mở thanh toán <i class="bi bi-arrow-right"></i></a></article></div>
+        <div class="col-12 col-md-6 col-xl-4"><article class="acct-shortcut"><div class="acct-icon"><i class="bi bi-bullseye"></i></div><h3>Kế hoạch doanh thu</h3><p>Xem mục tiêu doanh thu theo cấp và theo kỳ.</p><a th:href="@{/accounting/ke-hoach-doanh-thu}">Mở kế hoạch <i class="bi bi-arrow-right"></i></a></article></div>
+    </div>
+</section>
+</html>

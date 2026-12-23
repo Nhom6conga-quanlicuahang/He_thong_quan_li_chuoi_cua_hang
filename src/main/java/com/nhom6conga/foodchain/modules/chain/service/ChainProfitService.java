@@ -62,16 +62,16 @@ public class ChainProfitService {
             );
         }
 
-        // Quản lý chuỗi: được xem toàn bộ khu vực.
+        // Quản lý chuỗi được xem phạm vi chuỗi/khu vực được phân công.
         boolean xemToanChuoi = scopes.stream().anyMatch(scope ->
-                "CHAIN_MANAGER".equals(scope.getMaVaiTroCode())
-                && "TOAN_CHUOI".equals(scope.getPhamViLoai())
+                ("CHAIN_MANAGER".equals(scope.getMaVaiTroCode())
+                        && ("TOAN_CHUOI".equals(scope.getPhamViLoai()) || "TOAN_HE_THONG".equals(scope.getPhamViLoai())))
         );
 
-        // Quản lý khu vực: chỉ xem các khu vực được phân công.
+        // Phạm vi theo khu vực được phân công (nếu có).
         List<Long> maKhuVucList = scopes.stream()
                 .filter(scope ->
-                        "AREA_MANAGER".equals(scope.getMaVaiTroCode())
+                        "CHAIN_MANAGER".equals(scope.getMaVaiTroCode())
                         && "KHU_VUC".equals(scope.getPhamViLoai())
                 )
                 .map(ChainUserScopeDTO::getMaPhamVi)

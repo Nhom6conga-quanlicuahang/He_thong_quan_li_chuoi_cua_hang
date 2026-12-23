@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout('Đề xuất vận hành', 'Gửi và theo dõi đề xuất cửa hàng', 'store-proposals', ~{::section})}">
+<section>
+    <form id="create" class="card card-body mb-3"><label class="form-label" for="noiDung">Nội dung đề xuất</label><textarea class="form-control mb-2" id="noiDung" rows="3" maxlength="2000" required></textarea><button class="btn btn-primary align-self-start">Gửi đề xuất</button></form><div id="message" class="alert d-none"></div>
+    <div class="card"><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Mã</th><th>Nội dung</th><th>Trạng thái</th><th>Ngày gửi</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></div>
+    <script th:inline="none">
+      const csrfToken=document.querySelector('meta[name="_csrf"]')?.content;
+      const csrfHeader=document.querySelector('meta[name="_csrf_header"]')?.content||'X-CSRF-TOKEN';
+      function csrfHeaders(extra={}){const h=new Headers(extra);if(csrfToken)h.set(csrfHeader,csrfToken);return h;}
+      async function load(){const r=await fetch('/store/proposals');if(!r.ok)return msg('Không tải được đề xuất ('+r.status+').',true);const a=await r.json();document.getElementById('rows').innerHTML=a.map(x=>`<tr><td>${x.maDeXuat??x.id??''}</td><td>${x.noiDung??''}</td><td>${x.trangThai??''}</td><td>${x.ngayTao??''}</td><td>${['MOI','CHO_DUYET','CHO_XU_LY'].includes(x.trangThai)?`<button class="btn btn-sm btn-outline-danger" onclick="cancelProposal(${x.maDeXuat??x.id})">Hủy</button>`:''}</td></tr>`).join('')||'<tr><td colspan="5" class="text-center text-muted">Chưa có đề xuất</td></tr>'}document.getElementById('create').addEventListener('submit',async e=>{e.preventDefault();const r=await fetch('/store/proposals',{method:'POST',headers:csrfHeaders({'Content-Type':'application/json'}),body:JSON.stringify({noiDung:document.getElementById('noiDung').value.trim()})});msg(r.ok?'Đã gửi đề xuất.':'Gửi đề xuất thất bại ('+r.status+').',!r.ok);if(r.ok){e.target.reset();load()}});async function cancelProposal(id){const r=await fetch('/store/proposals/'+id+'/cancel',{method:'POST',headers:csrfHeaders()});msg(r.ok?'Đã hủy đề xuất.':'Không thể hủy ('+r.status+').',!r.ok);load()}function msg(t,error){const e=document.getElementById('message');e.textContent=t;e.className=t?'alert '+(error?'alert-danger':'alert-success'):'d-none'}load();
+    </script>
+</section>
+</html>

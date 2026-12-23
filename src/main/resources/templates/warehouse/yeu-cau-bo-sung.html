@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yêu cầu bổ sung hàng</title>
+    <link rel="stylesheet" th:href="@{/css/foodchain.css}"><link rel="stylesheet" th:href="@{/css/unified.css}">
+    <style>
+        .replenishment{max-width:1400px;margin:auto}.replenishment .intro,.replenishment .panel{background:var(--bg-card,#fff);border:1px solid var(--border,#dfe8df);border-radius:14px;padding:20px;margin-bottom:18px;box-shadow:var(--shadow,0 8px 25px #18351b0b)}
+        .replenishment h1{font-size:22px;margin:0 0 8px}.replenishment p,.hint{color:var(--text-muted,#68766c)}.replenishment table{width:100%;border-collapse:collapse;min-width:900px}.replenishment th,.replenishment td{padding:12px;border-bottom:1px solid #e7eee7;text-align:left}.replenishment th{background:#f4f8f2}.badge-stock{font-weight:700;color:#14733d}.badge-empty{font-weight:700;color:#b34a25}.table-wrap{overflow:auto}
+    </style>
+</head>
+<body><div class="fc-shell app-container">
+<aside th:replace="~{layout/sidebar :: sidebar}"></aside><div class="main-wrapper"><header th:replace="~{layout/header :: header}"></header>
+<main class="content-body"><div class="replenishment">
+    <section class="intro"><h1>Yêu cầu bổ sung từ cửa hàng</h1><p>Kiểm tra tồn ở các kho khác trước khi chọn hướng xử lý. Còn hàng thì lập điều chuyển; toàn chuỗi hết thì chuyển quản lý chuỗi và kế toán xử lý mua bổ sung.</p></section>
+    <div class="panel" style="padding:12px 16px">Đang đăng nhập với phạm vi kho: <strong th:each="w,iter : ${managedWarehouses}" th:text="|${iter.index > 0 ? ', ' : ''}${w.tenKho}|"></strong></div>
+    <div class="panel" th:if="${successMessage != null}" th:text="${successMessage}"></div><div class="panel" th:if="${errorMessage != null}" th:text="${errorMessage}"></div>
+    <section class="panel"><div class="table-wrap"><table><thead><tr><th>Mã phiếu</th><th>Cửa hàng / kho nhận</th><th>Sản phẩm</th><th>Số lượng cần</th><th>Tồn ở kho khác</th><th>Người gửi</th><th>Lý do</th><th>Bước tiếp</th></tr></thead><tbody>
+    <tr th:each="r : ${requests}"><td th:text="${r.soDeNghi}"></td><td><span th:text="${r.cuaHang}"></span><br><small th:text="${r.khoNhan}"></small></td><td><b th:text="${r.maSanPham}"></b><br><span th:text="${r.sanPham}"></span></td><td><b th:text="|Còn cần ${r.soLuongHienThi} ${r.donVi}|"></b><div class="hint" th:if="${r.ghiChuXuLy != null}" th:text="${r.ghiChuXuLy}"></div></td><td><span th:if="${r.tonKhoKhac > 0}" class="badge-stock" th:text="|Còn ${r.tonKhoKhacHienThi} ${r.donVi}|"></span><span th:if="${r.tonKhoKhac <= 0}" class="badge-empty">Hết ở các kho khác</span></td><td th:text="${r.nguoiGui}"></td><td th:text="${r.lyDo}"></td><td>
+        <form th:if="${!#lists.isEmpty(r.sources)}" th:action="@{/warehouse/yeu-cau-bo-sung/{id}/dieu-chuyen(id=${r.maDeNghi})}" method="post" style="min-width:220px">
+            <select name="maKhoNguon" required><option value="">Chọn kho nguồn/lô</option><option th:each="s : ${r.sources}" th:value="${s.maKho}" th:text="|${s.tenKho} · ${s.maLo} · tồn ${s.soLuongHienThi}|" th:attr="data-lot=${s.maLoHang},data-stock=${s.soLuong}"></option></select>
+            <input type="hidden" name="maSanPham" th:value="${r.idSanPham}"><input type="hidden" name="maLoHang" value="">
+            <input type="number" name="soLuong" min="0.001" step="0.001" th:value="${r.soLuongHienThi}" required>
+            <button type="submit">Tạo phiếu điều chuyển</button>
+        </form>
+        <form th:if="${#lists.isEmpty(r.sources)}" th:action="@{/warehouse/yeu-cau-bo-sung/{id}/het-nguon(id=${r.maDeNghi})}" method="post"><button type="submit" th:text="|Chuyển ${r.soLuong} còn lại sang mua bổ sung|">Chuyển còn lại sang mua bổ sung</button></form>
+    </td></tr>
+    <tr th:if="${#lists.isEmpty(requests)}"><td colspan="8" class="hint" style="text-align:center;padding:26px">Chưa có yêu cầu bổ sung đang chờ.</td></tr>
+    </tbody></table></div></section>
+</div></main><footer th:replace="~{layout/footer :: footer}"></footer></div></div>
+<script>
+document.querySelectorAll('form[action*="/dieu-chuyen"]').forEach(form=>{
+  const select=form.querySelector('select[name="maKhoNguon"]');
+  const lot=form.querySelector('input[name="maLoHang"]');
+  const quantity=form.querySelector('input[name="soLuong"]');
+  select.addEventListener('change',()=>{const option=select.selectedOptions[0];lot.value=option?.dataset.lot||'';if(option?.dataset.stock)quantity.max=option.dataset.stock;});
+  form.addEventListener('submit',event=>{const option=select.selectedOptions[0];if(option&&Number(quantity.value)>Number(option.dataset.stock)){event.preventDefault();alert('Kho nguồn không đủ tồn cho số lượng này.');}});
+});
+</script></body></html>

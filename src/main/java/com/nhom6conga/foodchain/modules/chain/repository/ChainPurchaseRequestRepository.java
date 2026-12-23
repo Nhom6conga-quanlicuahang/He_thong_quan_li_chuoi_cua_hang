@@ -70,7 +70,9 @@ public class ChainPurchaseRequestRepository {
                 .addValue("status", status == null ? "" : status)
                 .addValue("fromDate", from)
                 .addValue("toDate", to);
-        return jdbc.queryForList(sql, params);
+        List<Map<String, Object>> rows = jdbc.queryForList(sql, params);
+        rows.forEach(row -> normalizeQuantity(row, "tongSoLuong"));
+        return rows;
     }
 
     public Map<String, Object> findDetailHeader(long requestId, boolean all, List<Long> areas) {
@@ -103,7 +105,14 @@ public class ChainPurchaseRequestRepository {
             JOIN don_vi_tinh dv ON sp.ma_don_vi = dv.ma_don_vi
             WHERE ct.ma_de_nghi = :requestId ORDER BY sp.ten_san_pham
             """;
-        return jdbc.queryForList(sql, new MapSqlParameterSource("requestId", requestId));
+        List<Map<String, Object>> rows = jdbc.queryForList(sql, new MapSqlParameterSource("requestId", requestId));
+        rows.forEach(row -> normalizeQuantity(row, "soLuongDeNghi"));
+        return rows;
+    }
+
+    private void normalizeQuantity(Map<String, Object> row, String field) {
+        Object value = row.get(field);
+        if (value instanceof BigDecimal number) row.put(field, number.stripTrailingZeros().toPlainString());
     }
 
     public List<Map<String, Object>> findAvailableWarehouses(boolean all, List<Long> areas) {

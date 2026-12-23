@@ -37,6 +37,12 @@ public class TonKhoController {
             @RequestParam Long maKho,
             Model model) {
 
+        if (maKho == null || maKho <= 0) {
+            model.addAttribute("errorMessage", "Mã kho phải là số nguyên dương lớn hơn 0.");
+            model.addAttribute("danhSachTonKho", tonKhoService.getAllTonKho());
+            return "warehouse/ton-kho";
+        }
+
         List<TonKho> danhSachTonKho =
                 tonKhoService.getTonKhoByMaKho(maKho);
 
@@ -50,6 +56,12 @@ public class TonKhoController {
     public String getTonKhoByMaSanPham(
             @RequestParam Long maSanPham,
             Model model) {
+
+        if (maSanPham == null || maSanPham <= 0) {
+            model.addAttribute("errorMessage", "Mã sản phẩm phải là số nguyên dương lớn hơn 0.");
+            model.addAttribute("danhSachTonKho", tonKhoService.getAllTonKho());
+            return "warehouse/ton-kho";
+        }
 
         List<TonKho> danhSachTonKho =
                 tonKhoService.getTonKhoByMaSanPham(maSanPham);

@@ -10,7 +10,7 @@
     <link rel="stylesheet" th:href="@{/css/chain.css}">
     <link rel="stylesheet" th:href="@{/css/foodchain.css}">
 
-    <style>
+    <style th:inline="none">
         * {
             box-sizing: border-box;
         }
@@ -599,18 +599,19 @@
         .form-group textarea.is-invalid,
         .form-group .product-box.is-invalid { border-color: #b0400f; background-color: #fff8f5; }
     </style>
+    <link rel="stylesheet" th:href="@{/css/unified.css}">
 </head>
 
 <body>
 <div class="app-container">
 
     <!-- Sidebar -->
-    <aside th:replace="~{chain/layout/chain-layout :: chainSidebar}"></aside>
+    <aside th:replace="~{layout/sidebar :: sidebar}"></aside>
 
     <div class="main-wrapper">
 
         <!-- Header -->
-        <header th:replace="~{chain/layout/chain-layout :: chainHeader}"></header>
+        <header th:replace="~{layout/header :: header}"></header>
 
         <main class="content-body">
             <div class="chain-content">

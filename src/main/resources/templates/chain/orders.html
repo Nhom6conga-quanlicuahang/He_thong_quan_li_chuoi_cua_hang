@@ -9,7 +9,7 @@
     <link rel="stylesheet" th:href="@{/css/chain.css}">
     <link rel="stylesheet" th:href="@{/css/foodchain.css}">
 
-    <style>
+    <style th:inline="none">
         /* Bảng màu dùng riêng cho trang này */
         .orders-page {
             --o-card: #ffffff;
@@ -472,6 +472,7 @@
             .orders-page .filter-break { display: none; }
         }
     </style>
+    <link rel="stylesheet" th:href="@{/css/unified.css}">
 </head>
 
 <body>
@@ -479,16 +480,16 @@
 <div class="app-container">
 
     <!-- Sidebar -->
-    <aside th:replace="~{chain/layout/chain-layout :: chainSidebar}"></aside>
+    <aside th:replace="~{layout/sidebar :: sidebar}"></aside>
 
     <div class="main-wrapper">
 
         <!-- Header -->
-        <header th:replace="~{chain/layout/chain-layout :: chainHeader}"></header>
+        <header th:replace="~{layout/header :: header}"></header>
 
         <main class="content-body">
 
-            <div class="orders-page">
+            <div class="orders-page" th:attr="data-can-view-money=${isDirector or isAccountant}">
 
                 <!-- Bộ lọc -->
                 <section class="filter-card">
@@ -658,9 +659,9 @@
                 </section>
 
                 <!-- Thống kê giá trị -->
-                <section class="amount-grid">
+                <section class="amount-grid" th:if="${isDirector or isAccountant}">
 
-                    <div class="stat-card">
+                    <div class="stat-card" th:if="${isDirector or isAccountant}">
                         <div class="stat-label">Tổng giá trị hóa đơn</div>
                         <div class="amount-value"
                              th:text="${#numbers.formatDecimal(tongGiaTri, 0, 'COMMA', 0, 'POINT')} + ' đ'">
@@ -668,7 +669,7 @@
                         </div>
                     </div>
 
-                    <div class="stat-card">
+                    <div class="stat-card" th:if="${isDirector or isAccountant}">
                         <div class="stat-label">Tổng tiền đã hoàn</div>
                         <div class="amount-value"
                              th:text="${#numbers.formatDecimal(tongTienDaHoan, 0, 'COMMA', 0, 'POINT')} + ' đ'">
@@ -701,7 +702,7 @@
                                 <th>Cửa hàng</th>
                                 <th>Nhân viên / Khách hàng</th>
                                 <th>Số lượng</th>
-                                <th>Giá trị hóa đơn</th>
+                                <th th:if="${isDirector or isAccountant}">Giá trị hóa đơn</th>
                                 <th>Trạng thái</th>
                                 <th>Thao tác</th>
                             </tr>
@@ -731,9 +732,11 @@
                                     <div class="cell-sub"><span th:text="${order.soMatHang}">0</span> dòng hàng</div>
                                 </td>
 
-                                <td>
-                                    <div class="order-money num" th:text="${#numbers.formatDecimal(order.tongThanhToan, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</div>
-                                    <div class="cell-sub">Đã hoàn: <span class="num" th:text="${#numbers.formatDecimal(order.tienDaHoan, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</span></div>
+                                <td th:if="${isDirector or isAccountant}">
+                                    <div th:if="${isDirector or isAccountant}">
+                                        <div class="order-money num" th:text="${#numbers.formatDecimal(order.tongThanhToan, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</div>
+                                        <div class="cell-sub">Đã hoàn: <span class="num" th:text="${#numbers.formatDecimal(order.tienDaHoan, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</span></div>
+                                    </div>
                                 </td>
 
                                 <td>
@@ -960,21 +963,22 @@
             ['Nhân viên',h.tenNhanVien],['Khách hàng',h.tenKhachHang],['Số điện thoại',h.soDienThoaiKhachHang]
         ];
         let html = '<div class="info-table-wrap"><table class="info-table"><tbody>' + fields.map(([label,value]) => '<tr><th>'+safe(label)+'</th><td>'+safe(value)+'</td></tr>').join('') + '</tbody></table></div>';
-        html += '<div class="detail-section"><h3>Sản phẩm trong hóa đơn</h3><div class="table-responsive"><table class="detail-table"><thead><tr><th>Sản phẩm</th><th>Đơn vị</th><th>Số lượng</th><th>Đơn giá</th><th>Giảm giá</th><th>Thành tiền</th></tr></thead><tbody>';
+        const canViewMoney = document.querySelector('.orders-page')?.dataset.canViewMoney === 'true';
+        html += '<div class="detail-section"><h3>Sản phẩm trong hóa đơn</h3><div class="table-responsive"><table class="detail-table"><thead><tr><th>Sản phẩm</th><th>Đơn vị</th><th>Số lượng</th>' + (canViewMoney ? '<th>Đơn giá</th><th>Giảm giá</th><th>Thành tiền</th>' : '') + '</tr></thead><tbody>';
         (data.sanPham || []).forEach(item => {
-            html += '<tr><td>'+safe(item.tenSanPham)+'</td><td>'+safe(item.donVi)+'</td><td>'+safe(item.soLuong)+'</td><td>'+money(item.donGia)+'</td><td>'+money(item.tienGiam)+'</td><td>'+money(item.thanhTien)+'</td></tr>';
+            html += '<tr><td>'+safe(item.tenSanPham)+'</td><td>'+safe(item.donVi)+'</td><td>'+safe(item.soLuong)+'</td>' + (canViewMoney ? '<td>'+money(item.donGia)+'</td><td>'+money(item.tienGiam)+'</td><td>'+money(item.thanhTien)+'</td>' : '') + '</tr>';
         });
-        if (!(data.sanPham || []).length) html += '<tr><td colspan="6">Không có dữ liệu sản phẩm.</td></tr>';
+        if (!(data.sanPham || []).length) html += '<tr><td colspan="'+(canViewMoney ? '6' : '3')+'">Không có dữ liệu sản phẩm.</td></tr>';
         html += '</tbody></table></div></div>';
-        html += '<div class="detail-total"><span>Tiền hàng: <b>'+money(h.tongTienHang)+'</b></span><span>Giảm giá: <b>'+money(h.tienGiam)+'</b></span><span>Điểm sử dụng: <b>'+money(h.diemSuDung)+'</b></span><span>Tổng thanh toán: <b>'+money(h.tongThanhToan)+'</b></span><span>Đã hoàn: <b>'+money(h.tienDaHoan)+'</b></span></div>';
-        html += '<div class="detail-section"><h3>Lịch sử thanh toán</h3><div class="table-responsive"><table class="detail-table"><thead><tr><th>Phương thức</th><th>Số tiền</th><th>Trạng thái</th><th>Mã giao dịch</th><th>Xác nhận lúc</th></tr></thead><tbody>';
+        if (canViewMoney) html += '<div class="detail-total"><span>Tiền hàng: <b>'+money(h.tongTienHang)+'</b></span><span>Giảm giá: <b>'+money(h.tienGiam)+'</b></span><span>Điểm sử dụng: <b>'+money(h.diemSuDung)+'</b></span><span>Tổng thanh toán: <b>'+money(h.tongThanhToan)+'</b></span><span>Đã hoàn: <b>'+money(h.tienDaHoan)+'</b></span></div>';
+        if (canViewMoney) html += '<div class="detail-section"><h3>Lịch sử thanh toán</h3><div class="table-responsive"><table class="detail-table"><thead><tr><th>Phương thức</th><th>Số tiền</th><th>Trạng thái</th><th>Mã giao dịch</th><th>Xác nhận lúc</th></tr></thead><tbody>';
         (data.thanhToan || []).forEach(item => { html += '<tr><td>'+safe(methodText(item.phuongThuc))+'</td><td>'+money(item.soTien)+'</td><td>'+safe(statusText(item.trangThai))+'</td><td>'+safe(item.maGiaoDichNganHang)+'</td><td>'+safe(dateTime(item.xacNhanLuc))+'</td></tr>'; });
-        if (!(data.thanhToan || []).length) html += '<tr><td colspan="5">Chưa có thông tin thanh toán.</td></tr>';
-        html += '</tbody></table></div></div>';
-        html += '<div class="detail-section"><h3>Trả hàng và hoàn tiền</h3><div class="table-responsive"><table class="detail-table"><thead><tr><th>Số phiếu</th><th>Ngày trả</th><th>Lý do</th><th>Tiền đề nghị hoàn</th><th>Trạng thái trả</th><th>Tiền đã hoàn</th><th>Trạng thái hoàn</th></tr></thead><tbody>';
+        if (canViewMoney && !(data.thanhToan || []).length) html += '<tr><td colspan="5">Chưa có thông tin thanh toán.</td></tr>';
+        if (canViewMoney) html += '</tbody></table></div></div>';
+        if (canViewMoney) html += '<div class="detail-section"><h3>Trả hàng và hoàn tiền</h3><div class="table-responsive"><table class="detail-table"><thead><tr><th>Số phiếu</th><th>Ngày trả</th><th>Lý do</th><th>Tiền đề nghị hoàn</th><th>Trạng thái trả</th><th>Tiền đã hoàn</th><th>Trạng thái hoàn</th></tr></thead><tbody>';
         (data.traHangHoanTien || []).forEach(item => { html += '<tr><td>'+safe(item.soPhieu)+'</td><td>'+safe(dateTime(item.ngayTra))+'</td><td>'+safe(item.lyDo)+'</td><td>'+money(item.tongTienHoan)+'</td><td>'+safe(item.trangThaiTraHang)+'</td><td>'+money(item.soTienHoanThucTe)+'</td><td>'+safe(item.trangThaiHoanTien)+'</td></tr>'; });
-        if (!(data.traHangHoanTien || []).length) html += '<tr><td colspan="7">Đơn hàng chưa có phiếu trả hàng.</td></tr>';
-        html += '</tbody></table></div></div>';
+        if (canViewMoney && !(data.traHangHoanTien || []).length) html += '<tr><td colspan="7">Đơn hàng chưa có phiếu trả hàng.</td></tr>';
+        if (canViewMoney) html += '</tbody></table></div></div>';
         if (h.ghiChu) html += '<div class="detail-section"><h3>Ghi chú</h3><p>'+safe(h.ghiChu)+'</p></div>';
         detailContent.innerHTML = html;
     }

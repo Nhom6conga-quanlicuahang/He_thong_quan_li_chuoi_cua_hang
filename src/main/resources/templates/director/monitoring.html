@@ -498,18 +498,19 @@ body {
     .hb { grid-template-columns:100px 1fr 24px; }
 }
 </style>
+    <link rel="stylesheet" th:href="@{/css/unified.css}">
 </head>
 
 <body>
 <div class="app-container">
 
-    <aside th:replace="~{director/layout/director-layout :: directorSidebar}"></aside>
+    <aside th:replace="~{layout/sidebar :: sidebar}"></aside>
 
     <div class="main-wrapper">
 
-        <header th:replace="~{director/layout/director-layout :: directorHeader}"></header>
+        <header th:replace="~{layout/header :: header}"></header>
 
-        <main class="content-body">
+        <main class="content-body">            <div class="alert alert-warning d-flex align-items-center gap-2 mx-3 mt-3" role="status" th:if="${errorMessage}"><i class="bi bi-exclamation-triangle"></i><span th:text="${errorMessage}">Không thể tải dữ liệu giám sát.</span></div>
             <div class="wrap">
 
 

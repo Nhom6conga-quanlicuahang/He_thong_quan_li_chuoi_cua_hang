@@ -86,10 +86,6 @@ public class ChainProfitController {
 
             for (ChainProfitDTO item : profitList) {
 
-                if (item.getDoanhThu() != null) {
-                    tongDoanhThu = tongDoanhThu.add(item.getDoanhThu());
-                }
-
                 if (item.getGiaVon() != null) {
                     tongGiaVon = tongGiaVon.add(item.getGiaVon());
                 }
@@ -109,13 +105,8 @@ public class ChainProfitController {
             BigDecimal loiNhuanGop = null;
             BigDecimal loiNhuanTamTinh = null;
 
-            if (soDongThieuGiaVon == 0) {
-                loiNhuanGop = tongDoanhThu.subtract(tongGiaVon);
-                loiNhuanTamTinh = loiNhuanGop.subtract(tongChiPhi);
-            }
-
             model.addAttribute("profitList", profitList);
-            model.addAttribute("tongDoanhThu", tongDoanhThu);
+            model.addAttribute("tongDoanhThu", null);
             model.addAttribute("tongGiaVon", tongGiaVon);
             model.addAttribute("tongChiPhi", tongChiPhi);
             model.addAttribute("tongLoiNhuanGop", loiNhuanGop);
@@ -145,7 +136,7 @@ public class ChainProfitController {
     }
 
     private void setZeroValues(Model model) {
-        model.addAttribute("tongDoanhThu", BigDecimal.ZERO);
+        model.addAttribute("tongDoanhThu", null);
         model.addAttribute("tongGiaVon", BigDecimal.ZERO);
         model.addAttribute("tongChiPhi", BigDecimal.ZERO);
         model.addAttribute("tongLoiNhuanGop", null);

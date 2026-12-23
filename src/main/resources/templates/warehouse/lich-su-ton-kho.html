@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lịch sử biến động tồn kho - FoodChain</title>
 
-    <link rel="stylesheet" th:href="@{/css/shared.css}">
+    <link rel="stylesheet" th:href="@{/css/foodchain.css}">
 
     <style>
         .page-header {
@@ -202,53 +202,22 @@
             }
         }
     </style>
+    <link rel="stylesheet" th:href="@{/css/unified.css}">
 </head>
 
 <body>
 
 <div class="role-bar" id="roleBar"></div>
 
-<div class="app-container">
+<div class="fc-shell app-container warehouse-shell">
 
     <!-- Sidebar -->
-    <aside class="sidebar">
-        <div class="brand-box">
-            <h2>FoodChain</h2>
-            <span>Quản lý chuỗi cửa hàng</span>
-        </div>
-
-        <div class="nav-section-title">QUẢN LÝ KHO</div>
-
-        <nav>
-            <a th:href="@{/warehouse}">Tổng quan kho</a>
-            <a th:href="@{/warehouse/ton-kho}">Quản lý tồn kho</a>
-            <a th:href="@{/warehouse/ton-kho/canh-bao}">Cảnh báo tồn kho</a>
-            <a th:href="@{/warehouse/ton-kho/sap-het-han}">Cảnh báo lô hàng sắp hết hạn</a>
-            <a th:href="@{/warehouse/lo-hang}">Quản lý lô hàng</a>
-            <a th:href="@{/warehouse/kiem-ke/ke-hoach}">Lập kế hoạch kiểm kê</a>
-            <a th:href="@{/warehouse/kiem-ke/danh-sach}">Danh sách kiểm kê</a>
-            <a th:href="@{/warehouse/kiem-ke/cho-duyet}">Kiểm kê chờ duyệt</a>
-            <a th:href="@{/warehouse/phieu-nhap/cho-duyet}">Phiếu nhập chờ duyệt</a>
-            <a th:href="@{/warehouse/phieu-xuat/cho-duyet}">Phiếu xuất chờ duyệt</a>
-            <a th:href="@{/warehouse/bao-cao/nhap-xuat-ton}">Báo cáo nhập - xuất - tồn</a>
-            <a th:href="@{/warehouse/lich-su-ton-kho}"
-               class="active">Lịch sử tồn kho</a>
-        </nav>
-    </aside>
+    <aside th:replace="~{layout/sidebar :: sidebar}"></aside>
 
     <!-- Nội dung chính -->
     <div class="main-wrapper">
 
-        <header class="topbar">
-            <div>
-                <h1>Lịch sử biến động tồn kho</h1>
-                <p>Theo dõi lịch sử nhập, xuất và điều chỉnh tồn kho</p>
-            </div>
-
-            <div class="user-chip">
-                Nhân viên quản lý kho
-            </div>
-        </header>
+        <header th:replace="~{layout/header :: header}"></header>
 
         <main class="content-body">
 
@@ -407,6 +376,7 @@
             </section>
 
         </main>
+        <footer th:replace="~{layout/footer :: footer}"></footer>
     </div>
 </div>
 

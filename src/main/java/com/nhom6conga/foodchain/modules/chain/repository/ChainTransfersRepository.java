@@ -53,7 +53,7 @@ public class ChainTransfersRepository {
           """;
         List<Map<String,Object>> rows=jdbc.queryForList(sql,scope(all,areas).addValue("id",id));return rows.isEmpty()?null:rows.get(0);
     }
-    public List<Map<String,Object>> items(long id){return jdbc.queryForList("""
+    public List<Map<String,Object>> items(long id){List<Map<String,Object>> rows=jdbc.queryForList("""
       SELECT ct.ma_ct_dieu_chuyen AS maCtDieuChuyen,sp.ma_san_pham_code AS maSanPham,sp.ma_san_pham AS idSanPham,
       sp.ten_san_pham AS tenSanPham,dv.ten_don_vi AS donVi,lh.ma_lo_code AS maLoHang,lh.han_su_dung AS hanSuDungDate,
       DATE_FORMAT(lh.han_su_dung,'%d/%m/%Y') AS hanSuDung,ct.so_luong_xuat AS soLuongXuat,ct.so_luong_nhan AS soLuongNhan,
@@ -61,7 +61,7 @@ public class ChainTransfersRepository {
       ct.ly_do_chenh_lech AS lyDoChenhLech FROM ct_dieu_chuyen ct JOIN san_pham sp ON ct.ma_san_pham=sp.ma_san_pham
       JOIN don_vi_tinh dv ON sp.ma_don_vi=dv.ma_don_vi LEFT JOIN lo_hang lh ON ct.ma_lo_hang=lh.ma_lo_hang
       WHERE ct.ma_dieu_chuyen=:id ORDER BY sp.ten_san_pham,ct.ma_ct_dieu_chuyen
-      """,Map.of("id",id));}
+        """,Map.of("id",id));rows.forEach(row->{for(String field:List.of("soLuongXuat","soLuongNhan","chenhLech")){Object value=row.get(field);if(value instanceof BigDecimal number)row.put(field,number.stripTrailingZeros().toPlainString());}});return rows;}
     public List<Map<String,Object>> warehouses(boolean all,List<Long> areas){return jdbc.queryForList("""
       SELECT k.ma_kho AS id,k.ten_kho AS tenKho,k.ma_kho_code AS maKho,ch.ten_cua_hang AS cuaHang,kv.ten_khu_vuc AS khuVuc
       FROM kho k JOIN cua_hang ch ON k.ma_cua_hang=ch.ma_cua_hang JOIN khu_vuc kv ON ch.ma_khu_vuc=kv.ma_khu_vuc

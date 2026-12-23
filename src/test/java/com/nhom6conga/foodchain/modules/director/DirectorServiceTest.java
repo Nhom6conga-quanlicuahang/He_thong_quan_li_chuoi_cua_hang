@@ -57,6 +57,7 @@
  */
 package com.nhom6conga.foodchain.modules.director;
 
+import com.nhom6conga.foodchain.modules.admin.entity.TaiKhoan;
 import com.nhom6conga.foodchain.modules.admin.repository.TaiKhoanRepository;
 import com.nhom6conga.foodchain.modules.director.repository.*;
 import com.nhom6conga.foodchain.modules.director.service.*;
@@ -70,6 +71,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
 import java.util.Collections;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -152,8 +154,35 @@ class DirectorServiceTest {
         void reject_WithoutUsername_ThrowsException() {
             assertThrows(
                     IllegalArgumentException.class,
-                    () -> approvalService.reject("DON_NHAP", 1L, "")
+                    () -> approvalService.reject("DON_NHAP", 1L, "", "Thiếu chứng từ")
             );
+        }
+
+        @Test
+        void reject_WithoutReason_ThrowsException() {
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () -> approvalService.reject("DON_NHAP", 1L, "director", "  ")
+            );
+        }
+
+        @Test
+        void reject_WithReason_StoresNormalizedReasonAfterStatusUpdate() {
+            TaiKhoan account = mock(TaiKhoan.class);
+            when(taiKhoanRepository.findByTenDangNhap("director"))
+                    .thenReturn(Optional.of(account));
+            when(account.getTrangThai()).thenReturn("HOAT_DONG");
+            when(account.getMaTaiKhoan()).thenReturn(7L);
+            when(approvalRepository.updateDecision("DE_XUAT", 12L, 7L, false))
+                    .thenReturn(1);
+
+            approvalService.reject("DE_XUAT", 12L, "director", "  Thiếu chứng từ  ");
+
+            var inOrder = inOrder(approvalRepository);
+            inOrder.verify(approvalRepository)
+                    .updateDecision("DE_XUAT", 12L, 7L, false);
+            inOrder.verify(approvalRepository)
+                    .saveRejectionReason("DE_XUAT", 12L, 7L, "Thiếu chứng từ");
         }
     }
 

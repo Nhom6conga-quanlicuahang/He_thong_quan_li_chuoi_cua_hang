@@ -1,31 +1,27 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Thêm phiếu chi</title>
-    <link rel="stylesheet" th:href="@{/css/accounting.css}">
-</head>
-<body>
-<div class="container">
-    <h1>Thêm phiếu chi</h1>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout('Thêm phiếu chi', 'Quản lý chứng từ và kế hoạch tài chính', 'accounting', ~{::section})}">
+<section class="accounting-page">
+
+
 
     <div class="card">
+        <p class="error" th:if="${loi}" th:text="${loi}"></p>
         <form th:action="@{/accounting/phieu-chi/them}"
               th:object="${phieuChi}" method="post">
 
             <div class="form-group">
                 <label>Số phiếu chi</label>
-                <input type="text" th:field="*{soPhieuChi}" required>
+                <input type="text" maxlength="50" th:field="*{soPhieuChi}" required>
             </div>
 
             <div class="form-group">
                 <label>Mã cửa hàng</label>
-                <input type="number" th:field="*{maCuaHang}" required>
+                <input type="number" min="1" step="1" th:field="*{maCuaHang}" required>
             </div>
 
             <div class="form-group">
                 <label>Mã người lập</label>
-                <input type="number" th:field="*{maNguoiLap}" required>
+                <input type="number" min="1" step="1" th:field="*{maNguoiLap}" required>
             </div>
 
             <div class="form-group">
@@ -65,6 +61,6 @@
             </div>
         </form>
     </div>
-</div>
-</body>
+
+</section>
 </html>

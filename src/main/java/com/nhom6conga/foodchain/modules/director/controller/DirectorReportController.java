@@ -76,6 +76,8 @@ public class DirectorReportController {
             var revenueList = reportService.getRevenueByStore(
                     tuNgay, denNgay, maKhuVuc
             );
+            model.addAttribute("paymentSummary",
+                    reportService.getPaymentMethodSummary(tuNgay, denNgay, maKhuVuc));
 
             // 3. Tổng doanh thu
             BigDecimal tongDoanhThu = revenueList.stream()
@@ -267,6 +269,7 @@ model.addAttribute("loHangSapHetHanList", loHangSapHetHanList);
             model.addAttribute("errorMessage", e.getMessage());
             model.addAttribute("khuVucList", Collections.emptyList());
             model.addAttribute("revenueList", Collections.emptyList());
+            model.addAttribute("paymentSummary", Collections.emptyList());
 
             model.addAttribute("tongDoanhThu", BigDecimal.ZERO);
             model.addAttribute("tongHoaDon", 0L);

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout('Nhân viên cửa hàng', 'Tra cứu nhân sự được phân công tại cửa hàng', 'store-employees', ~{::section})}">
+<section>
+    <div class="d-flex flex-wrap gap-2 mb-3"><input id="search" class="form-control" style="max-width:340px" placeholder="Tìm theo tên hoặc mã nhân viên"><button class="btn btn-primary" onclick="loadRows()">Tìm kiếm</button></div>
+    <div id="message" class="alert d-none"></div>
+    <div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Mã NV</th><th>Họ tên</th><th>Điện thoại</th><th>Email</th><th>Ngày vào làm</th><th>Trạng thái</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+    <script th:inline="none">
+        async function loadRows() {
+            const query = document.getElementById('search').value.trim();
+            const response = await fetch('/store/employees' + (query ? '?tuKhoa=' + encodeURIComponent(query) : ''));
+            if (!response.ok) return showMessage('Không tải được danh sách nhân viên (' + response.status + ').', true);
+            const employees = await response.json();
+            document.getElementById('rows').innerHTML = employees.map(e => `<tr><td>${e.maNhanVienCode ?? ''}</td><td>${e.hoTen ?? ''}</td><td>${e.soDienThoai ?? ''}</td><td>${e.email ?? ''}</td><td>${e.ngayVaoLam ?? ''}</td><td>${e.trangThai ?? ''}</td></tr>`).join('') || '<tr><td colspan="6" class="text-center text-muted py-4">Chưa có nhân viên phù hợp.</td></tr>';
+            showMessage('', false);
+        }
+        function showMessage(text, error) { const el = document.getElementById('message'); el.textContent = text; el.className = text ? 'alert ' + (error ? 'alert-danger' : 'alert-success') : 'd-none'; }
+        loadRows();
+    </script>
+</section>
+</html>

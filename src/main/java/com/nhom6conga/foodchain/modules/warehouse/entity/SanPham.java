@@ -17,6 +17,9 @@ public class SanPham {
     @Column(name = "ten_san_pham")
     private String tenSanPham;
 
+    @Column(name = "gia_ban")
+    private BigDecimal giaBan;
+
     @Column(name = "muc_ton_toi_thieu")
     private BigDecimal mucTonToiThieu;
 
@@ -47,6 +50,10 @@ public class SanPham {
     public void setTenSanPham(String tenSanPham) {
         this.tenSanPham = tenSanPham;
     }
+
+    public BigDecimal getGiaBan() { return giaBan; }
+
+    public void setGiaBan(BigDecimal giaBan) { this.giaBan = giaBan; }
 
     public BigDecimal getMucTonToiThieu() {
         return mucTonToiThieu;

@@ -1,58 +1,102 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Kế hoạch doanh thu</title>
-    <link rel="stylesheet" th:href="@{/css/accounting.css}">
-</head>
-<body>
-<div class="container">
-    <h1>Quản lý kế hoạch doanh thu</h1>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout('Quản lý kế hoạch doanh thu', 'Quản lý chứng từ và kế hoạch tài chính', 'accounting', ~{::section})}">
+<section class="accounting-page">
+    <p class="success plan-notice" th:if="${thongBao}" th:text="${thongBao}"></p>
 
-    <nav>
-        <a th:href="@{/accounting/phieu-thu}">Phiếu thu</a>
-        <a th:href="@{/accounting/phieu-chi}">Phiếu chi</a>
-        <a th:href="@{/accounting/de-nghi-chi-phi}">Đề nghị chi phí</a>
-        <a th:href="@{/accounting/cong-no-ncc}">Công nợ</a>
-        <a th:href="@{/accounting/thanh-toan-ncc}">Thanh toán NCC</a>
-        <a th:href="@{/accounting/ke-hoach-doanh-thu}">Kế hoạch doanh thu</a>
-    </nav>
-
-    <div class="card">
-        <p class="success" th:if="${thongBao}" th:text="${thongBao}"></p>
-
-        <a class="btn" th:href="@{/accounting/ke-hoach-doanh-thu/them}">+ Thêm kế hoạch</a>
-
-        <table>
-            <thead>
-            <tr>
-                <th>Mã kế hoạch</th>
-                <th>Cấp kế hoạch</th>
-                <th>Chu kỳ</th>
-                <th>Năm</th>
-                <th>Quý</th>
-                <th>Cửa hàng</th>
-                <th>Mục tiêu</th>
-                <th>Trạng thái</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="p : ${danhSachKeHoach}">
-                <td th:text="${p.maKeHoach}"></td>
-                <td th:text="${p.capKeHoach}"></td>
-                <td th:text="${p.chuKy}"></td>
-                <td th:text="${p.nam}"></td>
-                <td th:text="${p.quy}"></td>
-                <td th:text="${p.maCuaHang}"></td>
-                <td th:text="${p.soTienMucTieu}"></td>
-                <td th:text="${p.trangThai}"></td>
-            </tr>
-            <tr th:if="${#lists.isEmpty(danhSachKeHoach)}">
-                <td colspan="8">Chưa có kế hoạch doanh thu.</td>
-            </tr>
-            </tbody>
-        </table>
+    <div class="plan-summary" aria-label="Tổng quan kế hoạch doanh thu">
+        <article class="plan-summary-card plan-summary-card--total">
+            <span class="plan-summary-icon"><i class="bi bi-clipboard-data" aria-hidden="true"></i></span>
+            <div>
+                <p>Tổng kế hoạch</p>
+                <strong th:text="${#lists.size(danhSachKeHoach)}">0</strong>
+                <span>kế hoạch doanh thu</span>
+            </div>
+        </article>
+        <article class="plan-summary-card plan-summary-card--pending">
+            <span class="plan-summary-icon"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
+            <div>
+                <p>Chờ phê duyệt</p>
+                <strong th:text="${soKeHoachChoDuyet}">0</strong>
+                <span>đang chờ xử lý</span>
+            </div>
+        </article>
+        <article class="plan-summary-card plan-summary-card--approved">
+            <span class="plan-summary-icon"><i class="bi bi-check2-circle" aria-hidden="true"></i></span>
+            <div>
+                <p>Đã phê duyệt</p>
+                <strong th:text="${soKeHoachDaDuyet}">0</strong>
+                <span>kế hoạch được duyệt</span>
+            </div>
+        </article>
     </div>
-</div>
-</body>
+
+    <div class="card plan-list-card">
+        <div class="plan-toolbar">
+            <div>
+                <span class="plan-eyebrow">MỤC TIÊU KINH DOANH</span>
+                <h2>Danh sách kế hoạch</h2>
+                <p>Theo dõi mục tiêu doanh thu theo cấp quản lý và kỳ kế hoạch.</p>
+            </div>
+            <a class="btn plan-add-button" th:if="${isAccountant}" th:href="@{/accounting/ke-hoach-doanh-thu/them}">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                <span>Thêm kế hoạch</span>
+            </a>
+        </div>
+
+        <div class="plan-table-wrap">
+            <table class="plan-table">
+                <thead>
+                <tr>
+                    <th scope="col">Mã kế hoạch</th>
+                    <th scope="col">Cấp kế hoạch</th>
+                    <th scope="col">Kỳ mục tiêu</th>
+                    <th scope="col" class="plan-amount-heading">Mục tiêu doanh thu</th>
+                    <th scope="col">Trạng thái</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${danhSachKeHoach}">
+                    <td>
+                        <span class="plan-id" th:text="${'KH-' + p.maKeHoach}">KH-001</span>
+                    </td>
+                    <td>
+                        <div class="plan-scope">
+                            <span class="plan-level"
+                                  th:classappend="${p.capKeHoach == 'TOAN_CHUOI' ? 'plan-level--chain' : (p.capKeHoach == 'KHU_VUC' ? 'plan-level--region' : 'plan-level--store')}"
+                                  th:text="${p.capKeHoach == 'TOAN_CHUOI' ? 'Toàn chuỗi' : (p.capKeHoach == 'KHU_VUC' ? 'Khu vực' : 'Cửa hàng')}">Toàn chuỗi</span>
+                            <small th:if="${p.capKeHoach == 'KHU_VUC' and p.maKhuVuc != null}"
+                                   th:text="${'Khu vực #' + p.maKhuVuc}">Khu vực #1</small>
+                            <small th:if="${p.capKeHoach == 'CUA_HANG' and p.maCuaHang != null}"
+                                   th:text="${'Cửa hàng #' + p.maCuaHang}">Cửa hàng #1</small>
+                            <small th:if="${p.capKeHoach == 'TOAN_CHUOI'}">Tất cả cửa hàng</small>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="plan-period" th:if="${p.chuKy == 'QUY'}"
+                              th:text="${'Quý ' + p.quy + ' · ' + p.nam}">Quý 1 · 2027</span>
+                        <span class="plan-period" th:if="${p.chuKy == 'NAM'}"
+                              th:text="${'Năm ' + p.nam}">Năm 2027</span>
+                    </td>
+                    <td class="plan-amount"
+                        th:text="${#numbers.formatDecimal(p.soTienMucTieu, 0, 'COMMA', 0, 'POINT') + ' ₫'}">0 ₫</td>
+                    <td>
+                        <span class="plan-status"
+                              th:classappend="${p.trangThai == 'DA_DUYET' ? 'plan-status--approved' : (p.trangThai == 'CHO_DUYET' ? 'plan-status--pending' : (p.trangThai == 'TU_CHOI' ? 'plan-status--rejected' : 'plan-status--other'))}"
+                              th:text="${p.trangThai == 'DA_DUYET' ? 'Đã duyệt' : (p.trangThai == 'CHO_DUYET' ? 'Chờ duyệt' : (p.trangThai == 'TU_CHOI' ? 'Từ chối' : (p.trangThai == 'DIEU_CHINH' ? 'Cần điều chỉnh' : p.trangThai)))}">Chờ duyệt</span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(danhSachKeHoach)}">
+                    <td colspan="5">
+                        <div class="plan-empty-state">
+                            <i class="bi bi-inbox" aria-hidden="true"></i>
+                            <strong>Chưa có kế hoạch doanh thu</strong>
+                            <span>Tạo kế hoạch đầu tiên để bắt đầu theo dõi mục tiêu.</span>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
 </html>
