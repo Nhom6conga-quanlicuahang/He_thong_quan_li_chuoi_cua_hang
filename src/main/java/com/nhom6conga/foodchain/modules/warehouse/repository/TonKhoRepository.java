@@ -11,6 +11,32 @@ import java.util.Optional;
 @Repository
 public interface TonKhoRepository extends JpaRepository<TonKho, Long> {
 
+    interface TonKhoHienThi {
+        Long getMaTonKho();
+        String getTenKho();
+        String getTenSanPham();
+        String getMaLoCode();
+        java.math.BigDecimal getSoLuong();
+        java.time.LocalDateTime getCapNhatLuc();
+    }
+
+    @Query(value = """
+        SELECT tk.ma_ton_kho AS maTonKho,
+               COALESCE(k.ten_kho, 'Không rõ kho') AS tenKho,
+               COALESCE(sp.ten_san_pham, 'Không rõ sản phẩm') AS tenSanPham,
+               COALESCE(lh.ma_lo_code, 'Không có lô') AS maLoCode,
+               tk.so_luong AS soLuong, tk.cap_nhat_luc AS capNhatLuc
+        FROM ton_kho tk
+        LEFT JOIN kho k ON k.ma_kho=tk.ma_kho
+        LEFT JOIN san_pham sp ON sp.ma_san_pham=tk.ma_san_pham
+        LEFT JOIN lo_hang lh ON lh.ma_lo_hang=tk.ma_lo_hang
+        WHERE (:maKho IS NULL OR tk.ma_kho=:maKho)
+          AND (:maSanPham IS NULL OR tk.ma_san_pham=:maSanPham)
+        ORDER BY k.ten_kho, sp.ten_san_pham, lh.ma_lo_code, tk.ma_ton_kho
+        """, nativeQuery = true)
+    List<TonKhoHienThi> findAllForDisplay(@Param("maKho") Long maKho,
+                                          @Param("maSanPham") Long maSanPham);
+
     List<TonKho> findByMaKho(Long maKho);
 
     List<TonKho> findByMaSanPham(Long maSanPham);

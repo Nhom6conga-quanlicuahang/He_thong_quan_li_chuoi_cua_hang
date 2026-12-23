@@ -44,6 +44,11 @@ public class CaLamViecController {
         );
     }
 
+    @GetMapping("/assignment-employees")
+    public ResponseEntity<List<NhanVienPhanCaOption>> danhSachNhanVienPhanCa(Authentication auth) {
+        return ResponseEntity.ok(service.danhSachNhanVienPhanCa(layUsername(auth)));
+    }
+
     @PostMapping
     public ResponseEntity<?> themCa(
             Authentication auth,

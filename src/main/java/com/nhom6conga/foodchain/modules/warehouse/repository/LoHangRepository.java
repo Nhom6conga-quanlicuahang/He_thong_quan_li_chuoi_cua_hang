@@ -46,4 +46,10 @@ public interface LoHangRepository extends JpaRepository<LoHang, Long> {
     Long maSanPham,
     String maLoCode
     );
+
+    @Query(value = "SELECT ma_san_pham, ten_san_pham FROM san_pham", nativeQuery = true)
+    List<Object[]> findAllSanPhamNames();
+
+    @Query(value = "SELECT ma_kho, ten_kho FROM kho", nativeQuery = true)
+    List<Object[]> findAllKhoNames();
 }

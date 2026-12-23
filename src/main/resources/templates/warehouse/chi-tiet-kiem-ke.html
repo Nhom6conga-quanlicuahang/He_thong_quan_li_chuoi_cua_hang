@@ -67,6 +67,13 @@
             overflow-wrap: anywhere;
         }
 
+        .status-badge { display: inline-flex; padding: 5px 10px; border-radius: 999px; background: #e8f3eb; color: #167647; font-size: 13px; font-weight: 700; }
+        .product-cell { text-align: left !important; min-width: 220px; }
+        .product-cell strong { display: block; }
+        .product-cell small { color: var(--text-muted, #777); }
+        .difference-positive { color: #167647 !important; font-weight: 700; }
+        .difference-negative { color: #b42318 !important; font-weight: 700; }
+
         .table-wrapper {
             width: 100%;
             overflow-x: auto;
@@ -246,9 +253,9 @@
                         </div>
 
                         <div class="info-item">
-                            <span class="info-label">Mã kho</span>
+                            <span class="info-label">Kho</span>
                             <span class="info-value"
-                                  th:text="${phieuKiemKe.maKho}"></span>
+                                  th:text="${tenKho}"></span>
                         </div>
 
                         <div class="info-item">
@@ -259,8 +266,8 @@
 
                         <div class="info-item">
                             <span class="info-label">Trạng thái</span>
-                            <span class="info-value"
-                                  th:text="${phieuKiemKe.trangThai}"></span>
+                            <span class="status-badge"
+                                  th:text="${phieuKiemKe.trangThai == 'DA_DUYET' ? 'Đã duyệt' : (phieuKiemKe.trangThai == 'CHO_DUYET' ? 'Chờ duyệt' : (phieuKiemKe.trangThai == 'TU_CHOI' ? 'Từ chối' : 'Bản nháp'))}"></span>
                         </div>
 
                         <div class="info-item">
@@ -281,8 +288,9 @@
                             <thead>
                                 <tr>
                                     <th>STT</th>
-                                    <th>Mã sản phẩm</th>
-                                    <th>Mã lô hàng</th>
+                                    <th>Sản phẩm</th>
+                                    <th>Lô hàng</th>
+                                    <th>Đơn vị</th>
                                     <th>Số lượng hệ thống</th>
                                     <th>Số lượng thực tế</th>
                                     <th>Chênh lệch</th>
@@ -291,18 +299,20 @@
                             </thead>
 
                             <tbody>
-                                <tr th:each="ct, stat : ${dsChiTiet}">
+                                <tr th:each="ct, stat : ${dsChiTietHienThi}">
                                     <td th:text="${stat.count}"></td>
-                                    <td th:text="${ct.maSanPham}"></td>
-                                    <td th:text="${ct.maLoHang != null ? ct.maLoHang : 'Không có'}"></td>
+                                    <td class="product-cell"><strong th:text="${ct.tenSanPham}"></strong><small th:text="${ct.maSanPhamCode}"></small></td>
+                                    <td th:text="${ct.maLoCode != null ? ct.maLoCode : 'Không quản lý lô'}"></td>
+                                    <td th:text="${ct.donVi}"></td>
                                     <td th:text="${ct.soLuongHeThong}"></td>
                                     <td th:text="${ct.soLuongThucTe}"></td>
-                                    <td th:text="${ct.soLuongThucTe.subtract(ct.soLuongHeThong)}"></td>
+                                    <td th:text="${ct.chenhLech.signum() > 0 ? '+' + ct.chenhLech : ct.chenhLech}"
+                                        th:classappend="${ct.chenhLech.signum() > 0 ? 'difference-positive' : (ct.chenhLech.signum() < 0 ? 'difference-negative' : '')}"></td>
                                     <td th:text="${ct.lyDoChenhLech != null && !ct.lyDoChenhLech.isBlank() ? ct.lyDoChenhLech : 'Không có'}"></td>
                                 </tr>
 
-                                <tr th:if="${#lists.isEmpty(dsChiTiet)}">
-                                    <td colspan="7" class="empty">
+                                <tr th:if="${#lists.isEmpty(dsChiTietHienThi)}">
+                                    <td colspan="8" class="empty">
                                         Chưa có kết quả kiểm kê.
                                     </td>
                                 </tr>

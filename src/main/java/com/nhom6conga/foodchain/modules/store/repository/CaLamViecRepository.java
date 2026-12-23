@@ -77,6 +77,18 @@ public class CaLamViecRepository {
         );
     }
 
+    public List<NhanVienPhanCaOption> danhSachNhanVienPhanCa(Long maCuaHang) {
+        String sql = """
+            SELECT ma_nhan_vien, ma_nhan_vien_code, ho_ten
+            FROM nhan_vien
+            WHERE ma_cua_hang = :maCuaHang AND trang_thai = 'DANG_LAM'
+            ORDER BY ho_ten, ma_nhan_vien_code
+            """;
+        return jdbc.query(sql, new MapSqlParameterSource("maCuaHang", maCuaHang),
+                (rs, i) -> new NhanVienPhanCaOption(rs.getLong("ma_nhan_vien"),
+                        rs.getString("ma_nhan_vien_code"), rs.getString("ho_ten")));
+    }
+
     public Optional<CaLamViecResponse> timCa(
             Long maCa, Long maCuaHang) {
 

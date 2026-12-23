@@ -3,6 +3,7 @@ package com.nhom6conga.foodchain.modules.warehouse.service;
 import com.nhom6conga.foodchain.modules.warehouse.entity.TonKho;
 import com.nhom6conga.foodchain.modules.warehouse.repository.TonKhoRepository;
 import com.nhom6conga.foodchain.modules.warehouse.repository.LoHangRepository;
+import com.nhom6conga.foodchain.modules.warehouse.repository.TonKhoRepository.TonKhoHienThi;
 
 import org.springframework.stereotype.Service;
 
@@ -24,6 +25,10 @@ public class TonKhoService {
     // Lấy toàn bộ danh sách tồn kho
     public List<TonKho> getAllTonKho() {
         return tonKhoRepository.findAll();
+    }
+
+    public List<TonKhoHienThi> getTonKhoForDisplay(Long maKho, Long maSanPham) {
+        return tonKhoRepository.findAllForDisplay(maKho, maSanPham);
     }
 
     // Lấy tồn kho theo mã kho

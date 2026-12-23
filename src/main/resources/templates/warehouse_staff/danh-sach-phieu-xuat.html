@@ -232,9 +232,9 @@
 
                                 <td th:text="${phieu.soPhieu}"></td>
 
-                                <td th:text="${phieu.maKho}"></td>
+                                <td th:text="${khoNames[phieu.maKho] ?: ('Kho #' + phieu.maKho)}"></td>
 
-                                <td th:text="${phieu.maNhanVien}"></td>
+                                <td th:text="${nhanVienNames[phieu.maNhanVien] ?: ('NV #' + phieu.maNhanVien)}"></td>
 
                                 <td>
                                     <span th:if="${phieu.loaiXuat == 'BAN_HANG'}">

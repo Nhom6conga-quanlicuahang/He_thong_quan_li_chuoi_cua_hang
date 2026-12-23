@@ -20,10 +20,10 @@
         <form th:if="${!#lists.isEmpty(r.sources)}" th:action="@{/warehouse/yeu-cau-bo-sung/{id}/dieu-chuyen(id=${r.maDeNghi})}" method="post" style="min-width:220px">
             <select name="maKhoNguon" required><option value="">Chọn kho nguồn/lô</option><option th:each="s : ${r.sources}" th:value="${s.maKho}" th:text="|${s.tenKho} · ${s.maLo} · tồn ${s.soLuongHienThi}|" th:attr="data-lot=${s.maLoHang},data-stock=${s.soLuong}"></option></select>
             <input type="hidden" name="maSanPham" th:value="${r.idSanPham}"><input type="hidden" name="maLoHang" value="">
-            <input type="number" name="soLuong" min="0.001" step="0.001" th:value="${r.soLuongHienThi}" required>
+            <input type="number" name="soLuong" min="1" step="1" th:value="${r.soLuongHienThi != null ? r.soLuongHienThi.intValue() : 1}" required>
             <button type="submit">Tạo phiếu điều chuyển</button>
         </form>
-        <form th:if="${#lists.isEmpty(r.sources)}" th:action="@{/warehouse/yeu-cau-bo-sung/{id}/het-nguon(id=${r.maDeNghi})}" method="post"><button type="submit" th:text="|Chuyển ${r.soLuong} còn lại sang mua bổ sung|">Chuyển còn lại sang mua bổ sung</button></form>
+        <form th:if="${#lists.isEmpty(r.sources)}" th:action="@{/warehouse/yeu-cau-bo-sung/{id}/het-nguon(id=${r.maDeNghi})}" method="post"><button type="submit" th:text="|Chuyển ${r.soLuong != null ? r.soLuong.intValue() : 0} còn lại sang mua bổ sung|">Chuyển còn lại sang mua bổ sung</button></form>
     </td></tr>
     <tr th:if="${#lists.isEmpty(requests)}"><td colspan="8" class="hint" style="text-align:center;padding:26px">Chưa có yêu cầu bổ sung đang chờ.</td></tr>
     </tbody></table></div></section>

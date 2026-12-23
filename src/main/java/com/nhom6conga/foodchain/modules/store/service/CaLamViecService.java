@@ -69,6 +69,10 @@ public class CaLamViecService {
         return repository.danhSachCa(layCuaHang(username));
     }
 
+    public List<NhanVienPhanCaOption> danhSachNhanVienPhanCa(String username) {
+        return repository.danhSachNhanVienPhanCa(layCuaHang(username));
+    }
+
     @Transactional
     public void themCa(String username, CaLamViecRequest request) {
         Long maCuaHang = layCuaHang(username);

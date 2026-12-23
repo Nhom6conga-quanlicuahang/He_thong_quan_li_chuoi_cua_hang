@@ -28,7 +28,7 @@ public record NhanVienRequest(
         )
         String gioiTinh,
 
-        @Size(max = 20, message = "Số điện thoại tối đa 20 ký tự")
+        @Pattern(regexp = "^$|^[0-9]{10}$", message = "Số điện thoại phải gồm đúng 10 chữ số")
         String soDienThoai,
 
         @Email(message = "Email không hợp lệ")

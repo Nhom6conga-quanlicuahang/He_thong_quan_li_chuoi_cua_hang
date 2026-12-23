@@ -21,4 +21,11 @@ public class CashierHomeController {
         model.addAttribute("username", authentication.getName());
         return "cashier/timekeeping";
     }
+
+    @GetMapping("/customers/register")
+    public String customerRegistration(Authentication authentication, Model model) {
+        model.addAttribute("username", authentication.getName());
+        model.addAttribute("activeMenu", "cashier-customer-register");
+        return "cashier/customer-registration";
+    }
 }

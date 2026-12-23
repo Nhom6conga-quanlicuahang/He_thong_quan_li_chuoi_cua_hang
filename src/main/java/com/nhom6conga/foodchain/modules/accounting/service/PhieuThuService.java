@@ -2,6 +2,7 @@ package com.nhom6conga.foodchain.modules.accounting.service;
 
 import com.nhom6conga.foodchain.modules.accounting.entity.PhieuThu;
 import com.nhom6conga.foodchain.modules.accounting.repository.PhieuThuRepository;
+import com.nhom6conga.foodchain.modules.accounting.repository.PhieuThuRepository.PhieuThuHienThi;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -17,8 +18,8 @@ public class PhieuThuService {
         this.phieuThuRepository = phieuThuRepository;
     }
 
-    public List<PhieuThu> layTatCaPhieuThu() {
-        return phieuThuRepository.findAll();
+    public List<PhieuThuHienThi> layTatCaPhieuThu() {
+        return phieuThuRepository.findAllForDisplay();
     }
 
     public List<PhieuThuRepository.BankTransferHistory> layLichSuChuyenKhoan() {

@@ -1,7 +1,9 @@
 package com.nhom6conga.foodchain.modules.warehouse.controller;
 
-import com.nhom6conga.foodchain.modules.warehouse.entity.TonKho;
 import com.nhom6conga.foodchain.modules.warehouse.service.TonKhoService;
+import com.nhom6conga.foodchain.modules.warehouse.repository.TonKhoRepository.TonKhoHienThi;
+import com.nhom6conga.foodchain.modules.warehouse.repository.KhoRepository;
+import com.nhom6conga.foodchain.modules.warehouse.repository.SanPhamRepository;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -10,23 +12,32 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
+import java.text.NumberFormat;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/warehouse/ton-kho")
 public class TonKhoController {
 
     private final TonKhoService tonKhoService;
+    private final KhoRepository khoRepository;
+    private final SanPhamRepository sanPhamRepository;
 
-    public TonKhoController(TonKhoService tonKhoService) {
+    public TonKhoController(TonKhoService tonKhoService, KhoRepository khoRepository,
+                            SanPhamRepository sanPhamRepository) {
         this.tonKhoService = tonKhoService;
+        this.khoRepository = khoRepository;
+        this.sanPhamRepository = sanPhamRepository;
     }
 
     // Hiển thị toàn bộ danh sách tồn kho
     @GetMapping
     public String getAllTonKho(Model model) {
-        List<TonKho> danhSachTonKho = tonKhoService.getAllTonKho();
+        List<TonKhoHienThi> danhSachTonKho = tonKhoService.getTonKhoForDisplay(null, null);
 
-        model.addAttribute("danhSachTonKho", danhSachTonKho);
+        themDanhSachTonKho(model, danhSachTonKho);
 
         return "warehouse/ton-kho";
     }
@@ -39,14 +50,13 @@ public class TonKhoController {
 
         if (maKho == null || maKho <= 0) {
             model.addAttribute("errorMessage", "Mã kho phải là số nguyên dương lớn hơn 0.");
-            model.addAttribute("danhSachTonKho", tonKhoService.getAllTonKho());
+            themDanhSachTonKho(model, tonKhoService.getTonKhoForDisplay(null, null));
             return "warehouse/ton-kho";
         }
 
-        List<TonKho> danhSachTonKho =
-                tonKhoService.getTonKhoByMaKho(maKho);
+        List<TonKhoHienThi> danhSachTonKho = tonKhoService.getTonKhoForDisplay(maKho, null);
 
-        model.addAttribute("danhSachTonKho", danhSachTonKho);
+        themDanhSachTonKho(model, danhSachTonKho);
 
         return "warehouse/ton-kho";
     }
@@ -59,16 +69,30 @@ public class TonKhoController {
 
         if (maSanPham == null || maSanPham <= 0) {
             model.addAttribute("errorMessage", "Mã sản phẩm phải là số nguyên dương lớn hơn 0.");
-            model.addAttribute("danhSachTonKho", tonKhoService.getAllTonKho());
+            themDanhSachTonKho(model, tonKhoService.getTonKhoForDisplay(null, null));
             return "warehouse/ton-kho";
         }
 
-        List<TonKho> danhSachTonKho =
-                tonKhoService.getTonKhoByMaSanPham(maSanPham);
+        List<TonKhoHienThi> danhSachTonKho = tonKhoService.getTonKhoForDisplay(null, maSanPham);
 
-        model.addAttribute("danhSachTonKho", danhSachTonKho);
+        themDanhSachTonKho(model, danhSachTonKho);
 
         return "warehouse/ton-kho";
+    }
+
+    private void themDanhSachTonKho(Model model, List<TonKhoHienThi> danhSachTonKho) {
+        NumberFormat dinhDangSo = NumberFormat.getNumberInstance(Locale.forLanguageTag("vi-VN"));
+        dinhDangSo.setGroupingUsed(true);
+        dinhDangSo.setMaximumFractionDigits(3);
+        dinhDangSo.setMinimumFractionDigits(0);
+        Map<Long, String> soLuongHienThi = new HashMap<>();
+        for (TonKhoHienThi tonKho : danhSachTonKho) {
+            soLuongHienThi.put(tonKho.getMaTonKho(), dinhDangSo.format(tonKho.getSoLuong()));
+        }
+        model.addAttribute("danhSachTonKho", danhSachTonKho);
+        model.addAttribute("soLuongTonHienThi", soLuongHienThi);
+        model.addAttribute("danhSachKho", khoRepository.findAll());
+        model.addAttribute("danhSachSanPham", sanPhamRepository.findByTrangThai("DANG_KINH_DOANH"));
     }
 
     // Hiển thị danh sách cảnh báo tồn kho

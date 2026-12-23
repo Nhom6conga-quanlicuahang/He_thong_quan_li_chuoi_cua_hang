@@ -23,7 +23,6 @@
         <table>
             <thead>
             <tr>
-                <th>Mã công nợ</th>
                 <th>Nhà cung cấp</th>
                 <th>Phiếu nhập</th>
                 <th>Tổng phải trả</th>
@@ -35,17 +34,16 @@
 
             <tbody>
             <tr th:each="p : ${danhSachCongNo}">
-                <td th:text="${p.maCongNo}"></td>
-                <td th:text="${p.maNhaCungCap}"></td>
-                <td th:text="${p.maPhieuNhap}"></td>
-                <td th:text="${p.tongPhaiTra}"></td>
-                <td th:text="${p.daThanhToan}"></td>
-                <td th:text="${p.conPhaiTra}"></td>
-                <td th:text="${p.trangThai}"></td>
+                <td th:text="${p.tenNhaCungCap}"></td>
+                <td th:text="${p.soPhieuNhap}"></td>
+                <td th:text="${#numbers.formatDecimal(p.tongPhaiTra, 1, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                <td th:text="${#numbers.formatDecimal(p.daThanhToan, 1, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                <td th:text="${#numbers.formatDecimal(p.conPhaiTra, 1, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                <td th:text="${p.trangThai == 'CHUA_THANH_TOAN' ? 'Chưa thanh toán' : (p.trangThai == 'THANH_TOAN_MOT_PHAN' ? 'Thanh toán một phần' : 'Đã thanh toán')}"></td>
             </tr>
 
             <tr th:if="${#lists.isEmpty(danhSachCongNo)}">
-                <td colspan="7">Chưa có công nợ.</td>
+                <td colspan="6">Chưa có công nợ.</td>
             </tr>
             </tbody>
         </table>

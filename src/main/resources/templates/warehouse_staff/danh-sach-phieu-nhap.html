@@ -220,7 +220,7 @@
                             <tr>
                                 <th>Mã phiếu</th>
                                 <th>Số chứng từ</th>
-                                <th>Mã kho</th>
+                                <th>Kho</th>
                                 <th>Ngày nhập</th>
                                 <th>Loại nhập</th>
                                 <th>Tổng tiền</th>
@@ -235,7 +235,7 @@
 
                                 <td th:text="${phieu.soChungTu}"></td>
 
-                                <td th:text="${phieu.maKho}"></td>
+                                <td th:text="${khoNames[phieu.maKho] ?: ('Kho #' + phieu.maKho)}"></td>
 
                                 <td th:text="${#temporals.format(phieu.ngayNhap, 'dd/MM/yyyy HH:mm:ss')}"></td>
 

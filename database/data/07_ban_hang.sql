@@ -130,7 +130,7 @@ INSERT INTO hoa_don (
 ('HD012-2026', 3, 12, 6, 4, '2026-12-06 19:00:00', 400000, 20000, 0, 380000, 'DA_THANH_TOAN', 'Ap dung KM002'),
 
 -- CUA HANG 4: LIEN CHIEU
-('HD013-2026', 4, 13, 12, 5, '2026-12-05 08:00:00', 96000, 14400, 0, 81600, 'DA_THANH_TOAN', 'Ap dung KM003 - sua va do uong'),
+('HD013-2026', 4, 13, 12, 5, '2026-12-05 08:00:00', 100000, 15000, 0, 85000, 'DA_THANH_TOAN', 'Ap dung KM003 - sua va do uong'),
 ('HD014-2026', 4, 14, 7, 6, '2026-12-05 15:45:00', 164000, 24600, 0, 139400, 'DA_THANH_TOAN', 'Ap dung KM003 - sua va do uong'),
 ('HD015-2026', 4, 15, 12, 7, '2026-12-06 09:30:00', 128000, 19200, 0, 108800, 'DA_THANH_TOAN', 'Ap dung KM003 - sua'),
 ('HD016-2026', 4, 16, 7, 8, '2026-12-06 17:15:00', 180000, 27000, 0, 153000, 'DA_THANH_TOAN', 'Ap dung KM003 - sua'),
@@ -200,10 +200,10 @@ INSERT INTO ct_hoa_don (
 ((SELECT ma_hoa_don FROM hoa_don WHERE ma_hoa_don_code = 'HD012-2026'), 7, NULL, 'Cá thu', 'Kilogram', 1, 180000, 0, 180000),
 ((SELECT ma_hoa_don FROM hoa_don WHERE ma_hoa_don_code = 'HD012-2026'), 8, NULL, 'Tôm sú', 'Kilogram', 1, 220000, 0, 220000),
 
--- HD013: 96.000
+-- HD013: 100.000
 ((SELECT ma_hoa_don FROM hoa_don WHERE ma_hoa_don_code = 'HD013-2026'), 9, NULL, 'Sữa tươi không đường', 'Chai', 2, 32000, 0, 64000),
 ((SELECT ma_hoa_don FROM hoa_don WHERE ma_hoa_don_code = 'HD013-2026'), 11, NULL, 'Nước suối 500ml', 'Chai', 4, 6000, 0, 24000),
-((SELECT ma_hoa_don FROM hoa_don WHERE ma_hoa_don_code = 'HD013-2026'), 12, NULL, 'Nước ngọt có gas', 'Lon', 0.667, 12000, 0, 8000),
+((SELECT ma_hoa_don FROM hoa_don WHERE ma_hoa_don_code = 'HD013-2026'), 12, NULL, 'Nước ngọt có gas', 'Lon', 1, 12000, 0, 12000),
 
 -- HD014: 164.000
 ((SELECT ma_hoa_don FROM hoa_don WHERE ma_hoa_don_code = 'HD014-2026'), 9, NULL, 'Sữa tươi không đường', 'Chai', 3, 32000, 0, 96000),
@@ -263,7 +263,7 @@ INSERT INTO ap_dung_khuyen_mai (
 ((SELECT ma_hoa_don FROM hoa_don WHERE ma_hoa_don_code = 'HD019-2026'), 2, 20000),
 
 -- KM003: GIAM 15% SAN PHAM SUA VA DO UONG
-((SELECT ma_hoa_don FROM hoa_don WHERE ma_hoa_don_code = 'HD013-2026'), 3, 14400),
+((SELECT ma_hoa_don FROM hoa_don WHERE ma_hoa_don_code = 'HD013-2026'), 3, 15000),
 ((SELECT ma_hoa_don FROM hoa_don WHERE ma_hoa_don_code = 'HD014-2026'), 3, 24600),
 ((SELECT ma_hoa_don FROM hoa_don WHERE ma_hoa_don_code = 'HD015-2026'), 3, 19200),
 ((SELECT ma_hoa_don FROM hoa_don WHERE ma_hoa_don_code = 'HD016-2026'), 3, 27000);
@@ -302,7 +302,7 @@ INSERT INTO thanh_toan (
 ((SELECT ma_hoa_don FROM hoa_don WHERE ma_hoa_don_code = 'HD012-2026'), 'QR_NGAN_HANG', 380000, 'FC202612060003', NULL, 6, '2026-12-06 19:01:00', 'DA_THANH_TOAN'),
 
 -- CUA HANG 4
-((SELECT ma_hoa_don FROM hoa_don WHERE ma_hoa_don_code = 'HD013-2026'), 'TIEN_MAT', 81600, NULL, NULL, 7, '2026-12-05 08:01:00', 'DA_THANH_TOAN'),
+((SELECT ma_hoa_don FROM hoa_don WHERE ma_hoa_don_code = 'HD013-2026'), 'TIEN_MAT', 85000, NULL, NULL, 7, '2026-12-05 08:01:00', 'DA_THANH_TOAN'),
 ((SELECT ma_hoa_don FROM hoa_don WHERE ma_hoa_don_code = 'HD014-2026'), 'QR_NGAN_HANG', 139400, 'FC202612050004', NULL, 7, '2026-12-05 15:46:00', 'DA_THANH_TOAN'),
 ((SELECT ma_hoa_don FROM hoa_don WHERE ma_hoa_don_code = 'HD015-2026'), 'TIEN_MAT', 108800, NULL, NULL, 7, '2026-12-06 09:31:00', 'DA_THANH_TOAN'),
 ((SELECT ma_hoa_don FROM hoa_don WHERE ma_hoa_don_code = 'HD016-2026'), 'QR_NGAN_HANG', 153000, 'FC202612060004', NULL, 7, '2026-12-06 17:16:00', 'DA_THANH_TOAN'),

@@ -3,17 +3,84 @@
 <section>
     <div class="d-flex flex-wrap gap-2 mb-3"><input id="search" class="form-control" style="max-width:340px" placeholder="Tìm theo tên hoặc mã nhân viên"><button class="btn btn-primary" onclick="loadRows()">Tìm kiếm</button></div>
     <div id="message" class="alert d-none"></div>
-    <div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Mã NV</th><th>Họ tên</th><th>Điện thoại</th><th>Email</th><th>Ngày vào làm</th><th>Trạng thái</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+    <div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Mã NV</th><th>Họ tên</th><th>Điện thoại</th><th>Email</th><th>Ngày vào làm</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+    <div class="modal fade" id="employeeEditModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered"><div class="modal-content">
+            <form id="employeeEditForm">
+                <div class="modal-header"><div><h5 class="modal-title">Sửa thông tin nhân viên</h5><small id="editEmployeeCode" class="text-muted"></small></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+                <div class="modal-body">
+                    <div id="editMessage" class="alert d-none"></div>
+                    <input id="editEmployeeId" type="hidden">
+                    <div class="row g-3">
+                        <div class="col-md-6"><label class="form-label" for="editEmployeeName">Họ tên</label><input id="editEmployeeName" class="form-control" maxlength="150" required></div>
+                        <div class="col-md-6"><label class="form-label" for="editEmployeePhone">Điện thoại</label><input id="editEmployeePhone" class="form-control" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 chữ số" title="Nhập đúng 10 chữ số"></div>
+                        <div class="col-md-6"><label class="form-label" for="editEmployeeEmail">Email</label><input id="editEmployeeEmail" class="form-control" type="email" maxlength="120"></div>
+                        <div class="col-md-6"><label class="form-label" for="editEmployeeDob">Ngày sinh</label><input id="editEmployeeDob" class="form-control" type="date"></div>
+                        <div class="col-md-6"><label class="form-label" for="editEmployeeGender">Giới tính</label><select id="editEmployeeGender" class="form-select"><option value="">Chưa cập nhật</option><option value="NAM">Nam</option><option value="NU">Nữ</option><option value="KHAC">Khác</option></select></div>
+                        <div class="col-md-6"><label class="form-label" for="editEmployeeStart">Ngày vào làm</label><input id="editEmployeeStart" class="form-control" type="date"></div>
+                        <div class="col-12"><label class="form-label" for="editEmployeeAddress">Địa chỉ</label><input id="editEmployeeAddress" class="form-control" maxlength="255"></div>
+                    </div>
+                    <div class="form-text mt-2">Số điện thoại chỉ được gồm đúng 10 chữ số.</div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button><button class="btn btn-primary" type="submit">Lưu thay đổi</button></div>
+            </form>
+        </div></div>
+    </div>
     <script th:inline="none">
         async function loadRows() {
             const query = document.getElementById('search').value.trim();
             const response = await fetch('/store/employees' + (query ? '?tuKhoa=' + encodeURIComponent(query) : ''));
             if (!response.ok) return showMessage('Không tải được danh sách nhân viên (' + response.status + ').', true);
             const employees = await response.json();
-            document.getElementById('rows').innerHTML = employees.map(e => `<tr><td>${e.maNhanVienCode ?? ''}</td><td>${e.hoTen ?? ''}</td><td>${e.soDienThoai ?? ''}</td><td>${e.email ?? ''}</td><td>${e.ngayVaoLam ?? ''}</td><td>${e.trangThai ?? ''}</td></tr>`).join('') || '<tr><td colspan="6" class="text-center text-muted py-4">Chưa có nhân viên phù hợp.</td></tr>';
+            document.getElementById('rows').innerHTML = employees.map(e => `<tr><td>${e.maNhanVienCode ?? ''}</td><td>${e.hoTen ?? ''}</td><td>${e.soDienThoai ?? ''}</td><td>${e.email ?? ''}</td><td>${e.ngayVaoLam ?? ''}</td><td>${e.trangThai ?? ''}</td><td><button class="btn btn-sm btn-outline-primary" onclick="editEmployee(${e.maNhanVien})">Sửa</button></td></tr>`).join('') || '<tr><td colspan="7" class="text-center text-muted py-4">Chưa có nhân viên phù hợp.</td></tr>';
             showMessage('', false);
         }
         function showMessage(text, error) { const el = document.getElementById('message'); el.textContent = text; el.className = text ? 'alert ' + (error ? 'alert-danger' : 'alert-success') : 'd-none'; }
+        function showEditMessage(text, error) { const el = document.getElementById('editMessage'); el.textContent = text; el.className = text ? 'alert ' + (error ? 'alert-danger' : 'alert-success') : 'd-none'; }
+        async function editEmployee(id) {
+            const response = await fetch('/store/employees/' + id);
+            if (!response.ok) return showMessage('Không tải được thông tin nhân viên.', true);
+            const e = await response.json();
+            document.getElementById('editEmployeeId').value = e.maNhanVien;
+            document.getElementById('editEmployeeCode').textContent = e.maNhanVienCode || '';
+            document.getElementById('editEmployeeName').value = e.hoTen || '';
+            document.getElementById('editEmployeePhone').value = e.soDienThoai || '';
+            document.getElementById('editEmployeeEmail').value = e.email || '';
+            document.getElementById('editEmployeeDob').value = e.ngaySinh || '';
+            document.getElementById('editEmployeeGender').value = e.gioiTinh || '';
+            document.getElementById('editEmployeeStart').value = e.ngayVaoLam || '';
+            document.getElementById('editEmployeeAddress').value = e.diaChi || '';
+            showEditMessage('', false);
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('employeeEditModal')).show();
+        }
+        document.getElementById('editEmployeePhone').addEventListener('input', event => {
+            event.target.value = event.target.value.replace(/\D/g, '').slice(0, 10);
+        });
+        document.getElementById('employeeEditForm').addEventListener('submit', async event => {
+            event.preventDefault();
+            const phone = document.getElementById('editEmployeePhone').value.trim();
+            if (phone && !/^\d{10}$/.test(phone)) return showEditMessage('Số điện thoại phải gồm đúng 10 chữ số.', true);
+            const id = document.getElementById('editEmployeeId').value;
+            const payload = {
+                maNhanVienCode: document.getElementById('editEmployeeCode').textContent,
+                hoTen: document.getElementById('editEmployeeName').value.trim(),
+                soDienThoai: phone || null,
+                email: document.getElementById('editEmployeeEmail').value.trim() || null,
+                ngaySinh: document.getElementById('editEmployeeDob').value || null,
+                gioiTinh: document.getElementById('editEmployeeGender').value || null,
+                ngayVaoLam: document.getElementById('editEmployeeStart').value || null,
+                diaChi: document.getElementById('editEmployeeAddress').value.trim() || null
+            };
+            const response = await fetch('/store/employees/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+            if (!response.ok) {
+                let message = 'Không lưu được thông tin nhân viên.';
+                try { message = (await response.json()).message || message; } catch (_) {}
+                return showEditMessage(message, true);
+            }
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('employeeEditModal')).hide();
+            showMessage('Đã cập nhật thông tin nhân viên.', false);
+            loadRows();
+        });
         loadRows();
     </script>
 </section>

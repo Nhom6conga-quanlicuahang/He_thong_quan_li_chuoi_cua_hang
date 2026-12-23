@@ -5,6 +5,7 @@ import com.nhom6conga.foodchain.modules.accounting.entity.ThanhToanNcc;
 
 import com.nhom6conga.foodchain.modules.accounting.repository.CongNoNccRepository;
 import com.nhom6conga.foodchain.modules.accounting.repository.ThanhToanNccRepository;
+import com.nhom6conga.foodchain.modules.accounting.repository.ThanhToanNccRepository.ThanhToanHienThi;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,8 +29,8 @@ public class ThanhToanNccService {
     }
 
     // Lấy toàn bộ thanh toán
-    public List<ThanhToanNcc> layTatCaThanhToan() {
-        return thanhToanNccRepository.findAll();
+    public List<ThanhToanHienThi> layTatCaThanhToan() {
+        return thanhToanNccRepository.findAllForDisplay();
     }
 
     // Tìm thanh toán theo mã

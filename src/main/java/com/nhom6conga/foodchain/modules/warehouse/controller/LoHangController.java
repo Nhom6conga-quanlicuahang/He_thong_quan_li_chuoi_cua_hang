@@ -30,6 +30,10 @@ public class LoHangController {
 
         model.addAttribute("dsLoHang",
                 loHangService.getDanhSachLoHang());
+        model.addAttribute("sanPhamNames",
+                loHangService.getSanPhamNameMap());
+        model.addAttribute("khoNames",
+                loHangService.getKhoNameMap());
 
         if (editId != null) {
             model.addAttribute("loHangDangSua",

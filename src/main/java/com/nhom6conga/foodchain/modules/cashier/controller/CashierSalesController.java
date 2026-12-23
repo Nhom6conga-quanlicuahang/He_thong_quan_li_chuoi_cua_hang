@@ -4,9 +4,11 @@ import com.nhom6conga.foodchain.modules.cashier.dto.CashierCheckoutRequest;
 import com.nhom6conga.foodchain.modules.cashier.dto.CashierAddItemsRequest;
 import com.nhom6conga.foodchain.modules.cashier.dto.CashierDiscountPreviewRequest;
 import com.nhom6conga.foodchain.modules.cashier.dto.CashPaymentFallbackRequest;
+import com.nhom6conga.foodchain.modules.cashier.dto.CustomerRegistrationRequest;
 import com.nhom6conga.foodchain.modules.cashier.dto.BankTransferConfirmationRequest;
 import com.nhom6conga.foodchain.modules.cashier.repository.CashierSalesRepository;
 import com.nhom6conga.foodchain.modules.cashier.service.CashierSalesService;
+import com.nhom6conga.foodchain.modules.cashier.service.CustomerRegistrationService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -19,10 +21,13 @@ import java.util.Map;
 public class CashierSalesController {
     private final CashierSalesRepository repository;
     private final CashierSalesService service;
+    private final CustomerRegistrationService customerRegistrationService;
 
-    public CashierSalesController(CashierSalesRepository repository, CashierSalesService service) {
+    public CashierSalesController(CashierSalesRepository repository, CashierSalesService service,
+                                  CustomerRegistrationService customerRegistrationService) {
         this.repository = repository;
         this.service = service;
+        this.customerRegistrationService = customerRegistrationService;
     }
 
     @GetMapping("/session")
@@ -77,6 +82,17 @@ public class CashierSalesController {
     public ResponseEntity<?> searchCustomers(@RequestParam String keyword) {
         if (keyword == null || keyword.isBlank()) return ResponseEntity.ok(java.util.List.of());
         return ResponseEntity.ok(repository.searchCustomers(keyword.trim()));
+    }
+
+    @PostMapping("/customers/register")
+    public ResponseEntity<?> registerCustomer(@RequestBody CustomerRegistrationRequest request) {
+        try {
+            return ResponseEntity.status(HttpStatus.CREATED).body(customerRegistrationService.register(request));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", e.getMessage()));
+        }
     }
 
     @GetMapping("/customers/{customerId}/vouchers")

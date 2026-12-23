@@ -620,7 +620,7 @@
                         <form method="post" th:action="@{/chain/transfers/{id}/receive(id=${transfer.maDieuChuyen})}">
                             <div class="table-wrap"><table style="min-width:700px"><thead><tr><th>Sản phẩm</th><th>Số lượng xuất</th><th>Số lượng thực nhận</th><th>Lý do chênh lệch (nếu có)</th></tr></thead><tbody>
                             <tr th:each="item : ${transferItems}"><td th:text="${item.tenSanPham}"></td><td th:text="${item.soLuongXuat}"></td>
-                            <td><input type="number" min="0" step="0.001" required th:name="${'soLuongNhan_' + item.maCtDieuChuyen}" th:value="${item.soLuongXuat}"></td>
+                            <td><input type="number" min="0" step="1" required th:name="${'soLuongNhan_' + item.maCtDieuChuyen}" th:value="${item.soLuongXuat != null ? item.soLuongXuat.intValue() : 0}"></td>
                             <td><input type="text" maxlength="500" th:name="${'lyDo_' + item.maCtDieuChuyen}" placeholder="Nhập nếu có chênh lệch"></td></tr>
                             </tbody></table></div><button type="submit">Xác nhận nhận hàng</button>
                         </form>

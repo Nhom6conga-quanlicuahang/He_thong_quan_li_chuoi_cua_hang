@@ -434,8 +434,9 @@
         .orders-page .btn-detail { padding: 6px 12px; border-color: var(--o-line); border-radius: 8px; font-family: inherit; font-size: 12px; }
         .orders-page .btn-detail:hover { background: #eef3f9; border-color: var(--o-primary); }
 
-        .orders-page .modal-backdrop { z-index: 99999; background: rgba(21, 28, 40, .5); }
-        .orders-page .detail-modal { width: min(900px, 100%); border-radius: 12px; box-shadow: 0 12px 40px rgba(21, 28, 40, .18); }
+        .orders-page .modal-backdrop { z-index: 99999; background: rgba(21, 28, 40, .55); opacity: 1 !important; }
+        .orders-page .modal-backdrop.show { opacity: 1 !important; }
+        .orders-page .detail-modal { width: min(900px, 100%); border-radius: 12px; background: var(--fc-bg-surface, #fff); color: var(--fc-text-main, #1f2937); box-shadow: 0 12px 40px rgba(21, 28, 40, .24); opacity: 1; }
         .orders-page .modal-head { margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--o-line); }
         .orders-page .modal-head h2 { font-size: 18px; }
         .orders-page .modal-close { background: transparent; color: var(--o-muted); font-size: 26px; }

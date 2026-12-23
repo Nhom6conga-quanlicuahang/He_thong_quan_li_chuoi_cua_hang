@@ -7,7 +7,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class LoHangService {
@@ -21,6 +23,24 @@ public class LoHangService {
     // Lấy toàn bộ danh sách lô hàng
     public List<LoHang> getDanhSachLoHang() {
         return loHangRepository.findAll();
+    }
+
+    public Map<Long, String> getSanPhamNameMap() {
+        return toNameMap(loHangRepository.findAllSanPhamNames());
+    }
+
+    public Map<Long, String> getKhoNameMap() {
+        return toNameMap(loHangRepository.findAllKhoNames());
+    }
+
+    private Map<Long, String> toNameMap(List<Object[]> rows) {
+        Map<Long, String> map = new HashMap<>();
+        for (Object[] row : rows) {
+            if (row[0] != null && row[1] != null) {
+                map.put(((Number) row[0]).longValue(), row[1].toString());
+            }
+        }
+        return map;
     }
 
     // Lấy thông tin một lô hàng theo mã

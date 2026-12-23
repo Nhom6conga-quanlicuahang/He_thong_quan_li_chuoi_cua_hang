@@ -66,7 +66,8 @@
             font-size: 14px;
         }
 
-        .warehouse-form-group input {
+        .warehouse-form-group input,
+        .warehouse-form-group select {
             width: 100%;
             box-sizing: border-box;
             padding: 11px 12px;
@@ -205,20 +206,18 @@
 
                     <!-- Lọc theo mã kho -->
                     <div class="warehouse-card">
-                        <h3>Lọc theo mã kho</h3>
+                        <h3>Lọc theo kho</h3>
 
                         <form th:action="@{/warehouse/ton-kho/theo-kho}"
                               method="get"
                               class="warehouse-filter-form">
 
                             <div class="warehouse-form-group">
-                                <label for="maKho">Mã kho:</label>
-                                <input type="number"
-                                       id="maKho"
-                                       name="maKho"
-                                       min="1"
-                                       step="1"
-                                       required>
+                                <label for="maKho">Chọn kho:</label>
+                                <select id="maKho" name="maKho" required>
+                                    <option value="">Chọn kho</option>
+                                    <option th:each="kho : ${danhSachKho}" th:value="${kho.maKho}" th:text="${kho.tenKho}"></option>
+                                </select>
                             </div>
 
                             <button type="submit" class="warehouse-button">
@@ -229,20 +228,18 @@
 
                     <!-- Lọc theo mã sản phẩm -->
                     <div class="warehouse-card">
-                        <h3>Lọc theo mã sản phẩm</h3>
+                        <h3>Lọc theo sản phẩm</h3>
 
                         <form th:action="@{/warehouse/ton-kho/theo-san-pham}"
                               method="get"
                               class="warehouse-filter-form">
 
                             <div class="warehouse-form-group">
-                                <label for="maSanPham">Mã sản phẩm:</label>
-                                <input type="number"
-                                       id="maSanPham"
-                                       name="maSanPham"
-                                       min="1"
-                                       step="1"
-                                       required>
+                                <label for="maSanPham">Chọn sản phẩm:</label>
+                                <select id="maSanPham" name="maSanPham" required>
+                                    <option value="">Chọn sản phẩm</option>
+                                    <option th:each="sanPham : ${danhSachSanPham}" th:value="${sanPham.maSanPham}" th:text="${sanPham.tenSanPham}"></option>
+                                </select>
                             </div>
 
                             <button type="submit" class="warehouse-button">
@@ -272,27 +269,25 @@
 
                             <thead>
                                 <tr>
-                                    <th>Mã tồn kho</th>
-                                    <th>Mã kho</th>
-                                    <th>Mã sản phẩm</th>
-                                    <th>Mã lô hàng</th>
-                                    <th>Số lượng tồn</th>
+                                    <th>Kho</th>
+                                    <th>Sản phẩm</th>
+                                    <th>Lô hàng</th>
+                                    <th>Số lượng tồn <small class="d-block fw-normal text-muted">Dấu chấm phân tách hàng nghìn</small></th>
                                     <th>Thời điểm cập nhật</th>
                                 </tr>
                             </thead>
 
                             <tbody>
                                 <tr th:each="tonKho : ${danhSachTonKho}">
-                                    <td th:text="${tonKho.maTonKho}"></td>
-                                    <td th:text="${tonKho.maKho}"></td>
-                                    <td th:text="${tonKho.maSanPham}"></td>
-                                    <td th:text="${tonKho.maLoHang != null ? tonKho.maLoHang : 'Không có'}"></td>
-                                    <td th:text="${tonKho.soLuong}"></td>
+                                    <td th:text="${tonKho.tenKho}"></td>
+                                    <td th:text="${tonKho.tenSanPham}"></td>
+                                    <td th:text="${tonKho.maLoCode}"></td>
+                                    <td th:text="${soLuongTonHienThi[tonKho.maTonKho]}"></td>
                                     <td th:text="${tonKho.capNhatLuc}"></td>
                                 </tr>
 
                                 <tr th:if="${#lists.isEmpty(danhSachTonKho)}">
-                                    <td colspan="6" class="warehouse-empty">
+                                    <td colspan="5" class="warehouse-empty">
                                         Không tìm thấy dữ liệu tồn kho.
                                     </td>
                                 </tr>

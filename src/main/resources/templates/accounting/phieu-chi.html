@@ -14,10 +14,10 @@
         <table>
             <thead>
             <tr>
-                <th>Mã</th>
                 <th>Số phiếu</th>
                 <th>Cửa hàng</th>
-                <th>Người lập</th>
+                <th>Tên người thực hiện</th>
+                <th>Chức vụ</th>
                 <th>Loại chi</th>
                 <th>Số tiền</th>
                 <th>Phương thức</th>
@@ -27,12 +27,12 @@
             </thead>
             <tbody>
             <tr th:each="p : ${danhSachPhieuChi}">
-                <td th:text="${p.maPhieuChi}"></td>
                 <td th:text="${p.soPhieuChi}"></td>
-                <td th:text="${p.maCuaHang}"></td>
-                <td th:text="${p.maNguoiLap}"></td>
+                <td th:text="${p.tenCuaHang}"></td>
+                <td th:text="${p.tenNguoiLap}"></td>
+                <td th:text="${p.chucVu}"></td>
                 <td th:text="${p.loaiChi}"></td>
-                <td th:text="${p.soTien}"></td>
+                <td th:text="${#numbers.formatDecimal(p.soTien, 1, 'COMMA', 0, 'POINT')} + ' đ'"></td>
                 <td th:text="${p.phuongThuc}"></td>
                 <td th:text="${p.ngayChi}"></td>
                 <td th:text="${p.trangThai}"></td>

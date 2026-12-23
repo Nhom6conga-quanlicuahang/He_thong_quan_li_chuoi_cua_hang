@@ -3,13 +3,14 @@
       th:replace="~{layout/base :: layout('Hóa đơn tại cửa hàng', 'Lịch sử giao dịch thanh toán tại quầy FoodChain', 'orders', ~{::section})}">
 <section>
     <style>
-        .orders-intro{padding:22px 24px;border:1px solid #dcebe0;border-radius:16px;background:linear-gradient(120deg,#e9f7ed,#fff 78%)}
+        .orders-intro{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 24px;border:1px solid #dcebe0;border-radius:16px;background:linear-gradient(120deg,#e9f7ed,#fff 78%)}
         .orders-intro h2{margin:0 0 6px;font-size:1.35rem;font-weight:750}.orders-intro p{margin:0;color:#66766c}
+        .orders-back{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border:1px solid #d8e5db;border-radius:9px;background:#fff;color:#176b43;font-weight:700;text-decoration:none;white-space:nowrap}.orders-back:hover{background:#f1f8f2;color:#125b39}
         .invoice-card{padding:18px;border:1px solid #e5ece7;border-radius:14px;background:#fff}.invoice-code{color:#176b43;font-weight:750}.invoice-total{font-weight:800;white-space:nowrap}
         .invoice-items{max-width:460px;color:#69766e;font-size:.86rem;line-height:1.5}.invoice-empty{padding:28px;border:1px dashed #cfdbd1;border-radius:13px;background:#fff;color:#6d7971;text-align:center}
         .status-pill{display:inline-flex;padding:5px 9px;border-radius:99px;background:#eaf7ed;color:#17753b;font-size:.76rem;font-weight:700}.status-pill.pending{background:#fff5e5;color:#9d5a0b}.status-pill.cancel{background:#fff0ef;color:#ae3a32}
     </style>
-    <div class="orders-intro mb-4"><h2><i class="bi bi-receipt-cutoff text-success me-2"></i>Hóa đơn mua trực tiếp</h2><p>Chỉ bao gồm hóa đơn tại quầy thu ngân được liên kết với thẻ thành viên của bạn.</p></div>
+    <div class="orders-intro mb-4"><div><h2><i class="bi bi-receipt-cutoff text-success me-2"></i>Hóa đơn mua trực tiếp</h2><p>Chỉ bao gồm hóa đơn tại quầy thu ngân được liên kết với thẻ thành viên của bạn.</p></div><a class="orders-back" th:href="@{/customer}"><i class="bi bi-arrow-left"></i> Quay lại trang thành viên</a></div>
     <article class="invoice-card">
         <div class="table-responsive" th:if="${!#lists.isEmpty(orders)}"><table class="table align-middle mb-0"><thead><tr><th>Mã hóa đơn</th><th>Chi nhánh</th><th>Ngày giờ</th><th>Sản phẩm</th><th>Trạng thái</th><th class="text-end">Thành tiền</th></tr></thead><tbody>
             <tr th:each="invoice : ${orders}">

@@ -85,6 +85,9 @@ public class PhieuKiemKeController {
             "dsPhieuKiemKe",
             phieuKiemKeRepository.findAllByOrderByNgayKiemKeDesc()
         );
+        java.util.Map<Long, String> khoNames = new java.util.HashMap<>();
+        khoRepository.findAll().forEach(k -> khoNames.put(k.getMaKho(), k.getTenKho()));
+        model.addAttribute("khoNames", khoNames);
 
         return "warehouse/danh-sach-kiem-ke";
     }
@@ -102,10 +105,18 @@ public class PhieuKiemKeController {
         }
 
         model.addAttribute("phieuKiemKe", phieu.get());
+        String tenKho = khoRepository.findById(phieu.get().getMaKho())
+                .map(k -> k.getTenKho())
+                .orElse("Kho #" + phieu.get().getMaKho());
+        model.addAttribute("tenKho", tenKho);
 
         model.addAttribute(
             "dsChiTiet",
             ctKiemKeRepository.findByMaKiemKe(maKiemKe)
+        );
+        model.addAttribute(
+            "dsChiTietHienThi",
+            ctKiemKeRepository.findChiTietHienThi(maKiemKe)
         );
 
         model.addAttribute(
@@ -114,6 +125,28 @@ public class PhieuKiemKeController {
         );
 
         return "warehouse/chi-tiet-kiem-ke";
+    }
+
+    @GetMapping("/chi-tiet/{maKiemKe}/json")
+    @ResponseBody
+    public org.springframework.http.ResponseEntity<java.util.Map<String, Object>> chiTietJson(
+            @PathVariable Long maKiemKe) {
+        var phieuOpt = phieuKiemKeRepository.findById(maKiemKe);
+        if (phieuOpt.isEmpty()) {
+            return org.springframework.http.ResponseEntity.notFound().build();
+        }
+        var phieu = phieuOpt.get();
+        String tenKho = khoRepository.findById(phieu.getMaKho())
+                .map(k -> k.getTenKho())
+                .orElse("Kho #" + phieu.getMaKho());
+        java.util.Map<String, Object> res = new java.util.HashMap<>();
+        res.put("soPhieu", phieu.getSoPhieu());
+        res.put("tenKho", tenKho);
+        res.put("ngayKiemKe", phieu.getNgayKiemKe() != null ? phieu.getNgayKiemKe().toString().replace("T", " ") : "—");
+        res.put("trangThai", phieu.getTrangThai());
+        res.put("ghiChu", phieu.getGhiChu());
+        res.put("items", ctKiemKeRepository.findChiTietHienThi(maKiemKe));
+        return org.springframework.http.ResponseEntity.ok(res);
     }
 
     // Tiếp nhận và lưu kết quả kiểm kê

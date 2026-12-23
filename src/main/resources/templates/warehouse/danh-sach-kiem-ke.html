@@ -171,7 +171,7 @@
                                 <tr>
                                     <th>Mã kiểm kê</th>
                                     <th>Số phiếu</th>
-                                    <th>Mã kho</th>
+                                    <th>Kho</th>
                                     <th>Ngày kiểm kê</th>
                                     <th>Mã người tạo</th>
                                     <th>Trạng thái</th>
@@ -184,16 +184,17 @@
                                 <tr th:each="phieu : ${dsPhieuKiemKe}">
                                     <td th:text="${phieu.maKiemKe}"></td>
                                     <td th:text="${phieu.soPhieu}"></td>
-                                    <td th:text="${phieu.maKho}"></td>
+                                    <td th:text="${khoNames[phieu.maKho] ?: ('Kho #' + phieu.maKho)}"></td>
                                     <td th:text="${#temporals.format(phieu.ngayKiemKe, 'dd/MM/yyyy HH:mm')}"></td>
                                     <td th:text="${phieu.maTaoBoi}"></td>
                                     <td th:text="${phieu.trangThai}"></td>
                                     <td th:text="${phieu.ghiChu}"></td>
                                     <td>
-                                        <a th:href="@{/warehouse/kiem-ke/chi-tiet/{id}(id=${phieu.maKiemKe})}"
-                                           class="detail-link">
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-primary"
+                                                th:onclick="|openKiemKeDetail(${phieu.maKiemKe})|">
                                             Xem chi tiết
-                                        </a>
+                                        </button>
                                     </td>
                                 </tr>
 
@@ -213,6 +214,79 @@
         <footer th:replace="~{layout/footer :: footer}"></footer>
     </div>
 </div>
+
+<div class="modal fade" id="kiemKeDetailModal" tabindex="-1" aria-hidden="true" style="background: rgba(15, 23, 42, 0.55);" onclick="if(event.target===this) closeKiemKeDetail()">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title fw-bold mb-0" id="kkModalTitle">Chi tiết phiếu kiểm kê</h5>
+                    <small class="text-muted" id="kkModalSub"></small>
+                </div>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="closeKiemKeDetail()">Đóng chi tiết</button>
+            </div>
+            <div class="modal-body" id="kkModalBody">
+                <div class="text-center py-4 text-muted">Đang tải dữ liệu...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function closeKiemKeDetail() {
+    const modalEl = document.getElementById('kiemKeDetailModal');
+    if (window.bootstrap?.Modal) {
+        const inst = bootstrap.Modal.getInstance(modalEl);
+        if (inst) { inst.hide(); return; }
+    }
+    modalEl.classList.remove('show');
+    modalEl.style.display = 'none';
+}
+
+async function openKiemKeDetail(id) {
+    const modalEl = document.getElementById('kiemKeDetailModal');
+    if (window.bootstrap?.Modal) {
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    } else {
+        modalEl.style.display = 'block';
+        modalEl.classList.add('show');
+    }
+    document.getElementById('kkModalBody').innerHTML = '<div class="text-center py-4 text-muted">Đang tải dữ liệu...</div>';
+    try {
+        const res = await fetch('/warehouse/kiem-ke/chi-tiet/' + id + '/json');
+        if (!res.ok) throw new Error('Không tải được chi tiết phiếu.');
+        const d = await res.json();
+        document.getElementById('kkModalTitle').textContent = 'Chi tiết phiếu kiểm kê ' + (d.soPhieu || '');
+        document.getElementById('kkModalSub').textContent = (d.tenKho || '') + ' · ' + (d.ngayKiemKe || '');
+        const rows = (d.items || []).map((r, i) => `
+            <tr>
+                <td>${i + 1}</td>
+                <td><strong>${r[1] ?? ''}</strong><div class="small text-muted">${r[0] ?? ''}</div></td>
+                <td>${r[2] ?? '—'}</td>
+                <td>${r[3] ?? '—'}</td>
+                <td>${r[4] ?? 0}</td>
+                <td>${r[5] ?? 0}</td>
+                <td class="fw-bold ${Number(r[6]) > 0 ? 'text-success' : (Number(r[6]) < 0 ? 'text-danger' : '')}">${r[6] ?? 0}</td>
+                <td>${r[7] ?? '—'}</td>
+            </tr>`).join('') || '<tr><td colspan="8" class="text-center text-muted py-3">Chưa có kết quả kiểm kê.</td></tr>';
+        document.getElementById('kkModalBody').innerHTML = `
+            <div class="row g-3 mb-3">
+                <div class="col-md-3"><div class="p-2 border rounded"><div class="small text-muted">Số phiếu</div><div class="fw-semibold">${d.soPhieu ?? '—'}</div></div></div>
+                <div class="col-md-3"><div class="p-2 border rounded"><div class="small text-muted">Kho</div><div class="fw-semibold">${d.tenKho ?? '—'}</div></div></div>
+                <div class="col-md-3"><div class="p-2 border rounded"><div class="small text-muted">Ngày kiểm kê</div><div class="fw-semibold">${d.ngayKiemKe ?? '—'}</div></div></div>
+                <div class="col-md-3"><div class="p-2 border rounded"><div class="small text-muted">Trạng thái</div><div class="fw-semibold">${d.trangThai ?? '—'}</div></div></div>
+                <div class="col-12"><div class="p-2 border rounded"><div class="small text-muted">Ghi chú</div><div>${d.ghiChu ?? '—'}</div></div></div>
+            </div>
+            <h6 class="fw-bold mb-2">Kết quả kiểm kê</h6>
+            <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+                <thead><tr><th>STT</th><th>Sản phẩm</th><th>Lô hàng</th><th>Đơn vị</th><th>SL hệ thống</th><th>SL thực tế</th><th>Chênh lệch</th><th>Lý do</th></tr></thead>
+                <tbody>${rows}</tbody>
+            </table></div>`;
+    } catch (e) {
+        document.getElementById('kkModalBody').innerHTML = '<div class="alert alert-danger mb-0">' + e.message + '</div>';
+    }
+}
+</script>
 
 </body>
 </html>

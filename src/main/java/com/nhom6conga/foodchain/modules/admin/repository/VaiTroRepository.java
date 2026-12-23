@@ -11,6 +11,8 @@ public interface VaiTroRepository extends JpaRepository<VaiTro, Long> {
 
     boolean existsByMaVaiTroCode(String maVaiTroCode);
 
+    java.util.Optional<VaiTro> findByMaVaiTroCodeAndTrangThai(String maVaiTroCode, String trangThai);
+
     @Query(value = """
             SELECT vt.ma_vai_tro AS maVaiTro,
                    vt.ma_vai_tro_code AS maVaiTroCode,

@@ -23,9 +23,10 @@
         <table>
             <thead>
             <tr>
-                <th>Mã</th>
-                <th>Công nợ</th>
-                <th>Người thực hiện</th>
+                <th>Nhà cung cấp</th>
+                <th>Phiếu nhập</th>
+                <th>Tên người thực hiện</th>
+                <th>Chức vụ</th>
                 <th>Số phiếu chi</th>
                 <th>Số tiền</th>
                 <th>Ngày thanh toán</th>
@@ -37,19 +38,21 @@
             <tbody>
             <tr th:each="p : ${danhSachThanhToan}">
 
-                <td th:text="${p.maThanhToanNcc}"></td>
+                <td th:text="${p.tenNhaCungCap}"></td>
 
-                <td th:text="${p.maCongNo}"></td>
+                <td th:text="${p.soPhieuNhap}"></td>
 
-                <td th:text="${p.maNguoiThucHien}"></td>
+                <td th:text="${p.tenNguoiThucHien}"></td>
+
+                <td th:text="${p.chucVu}"></td>
 
                 <td th:text="${p.soPhieuChi}"></td>
 
-                <td th:text="${p.soTien}"></td>
+                <td th:text="${#numbers.formatDecimal(p.soTien, 1, 'COMMA', 0, 'POINT')} + ' đ'"></td>
 
                 <td th:text="${p.ngayThanhToan}"></td>
 
-                <td th:text="${p.trangThai}"></td>
+                <td th:text="${p.trangThai == 'CHO_XAC_NHAN' ? 'Chờ xác nhận' : (p.trangThai == 'DA_XAC_NHAN' ? 'Đã xác nhận' : 'Thất bại')}"></td>
 
                 <td th:if="${isAccountant}">
 
@@ -83,7 +86,7 @@
             </tr>
 
             <tr th:if="${#lists.isEmpty(danhSachThanhToan)}">
-                <td th:attr="colspan=${isAccountant ? 8 : 7}">Chưa có thanh toán.</td>
+                <td th:attr="colspan=${isAccountant ? 9 : 8}">Chưa có thanh toán.</td>
             </tr>
 
             </tbody>

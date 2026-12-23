@@ -2,6 +2,7 @@ package com.nhom6conga.foodchain.modules.accounting.service;
 
 import com.nhom6conga.foodchain.modules.accounting.entity.CongNoNcc;
 import com.nhom6conga.foodchain.modules.accounting.repository.CongNoNccRepository;
+import com.nhom6conga.foodchain.modules.accounting.repository.CongNoNccRepository.CongNoHienThi;
 import com.nhom6conga.foodchain.modules.accounting.repository.ThanhToanNccRepository;
 
 import org.springframework.stereotype.Service;
@@ -26,8 +27,8 @@ public class CongNoNccService {
     }
 
     // Lấy toàn bộ công nợ
-    public List<CongNoNcc> layTatCaCongNo() {
-        return congNoNccRepository.findAll();
+    public List<CongNoHienThi> layTatCaCongNo() {
+        return congNoNccRepository.findAllForDisplay();
     }
 
     // Tìm công nợ theo mã

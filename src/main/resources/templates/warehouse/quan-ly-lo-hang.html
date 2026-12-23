@@ -338,8 +338,8 @@
                                 <tr>
                                     <th>Mã lô hàng</th>
                                     <th>Mã lô</th>
-                                    <th>Mã sản phẩm</th>
-                                    <th>Mã kho</th>
+                                    <th>Sản phẩm</th>
+                                    <th>Kho</th>
                                     <th>Ngày sản xuất</th>
                                     <th>Hạn sử dụng</th>
                                     <th>Ngày nhập</th>
@@ -354,8 +354,8 @@
 
                                     <td th:text="${lo.maLoHang}"></td>
                                     <td th:text="${lo.maLoCode}"></td>
-                                    <td th:text="${lo.maSanPham}"></td>
-                                    <td th:text="${lo.maKho}"></td>
+                                    <td th:text="${sanPhamNames[lo.maSanPham] ?: ('SP #' + lo.maSanPham)}"></td>
+                                    <td th:text="${khoNames[lo.maKho] ?: ('Kho #' + lo.maKho)}"></td>
 
                                     <td>
                                         <span th:if="${lo.ngaySanXuat != null}"

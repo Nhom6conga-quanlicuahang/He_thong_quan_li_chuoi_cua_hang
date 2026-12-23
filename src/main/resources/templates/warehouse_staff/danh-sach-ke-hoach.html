@@ -154,7 +154,7 @@
                             <tr>
                                 <th>STT</th>
                                 <th>Mã phiếu</th>
-                                <th>Mã kho</th>
+                                <th>Kho</th>
                                 <th>Ngày kiểm kê</th>
                                 <th>Ghi chú</th>
                                 <th>Trạng thái</th>
@@ -169,7 +169,7 @@
 
                                 <td th:text="${phieu.soPhieu}"></td>
 
-                                <td th:text="${phieu.maKho}"></td>
+                                <td th:text="${khoNames[phieu.maKho] ?: ('Kho #' + phieu.maKho)}"></td>
 
                                 <td th:text="${#temporals.format(phieu.ngayKiemKe, 'dd/MM/yyyy HH:mm')}"></td>
 

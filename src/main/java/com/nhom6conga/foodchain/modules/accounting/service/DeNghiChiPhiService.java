@@ -2,6 +2,7 @@ package com.nhom6conga.foodchain.modules.accounting.service;
 
 import com.nhom6conga.foodchain.modules.accounting.entity.DeNghiChiPhi;
 import com.nhom6conga.foodchain.modules.accounting.repository.DeNghiChiPhiRepository;
+import com.nhom6conga.foodchain.modules.accounting.repository.DeNghiChiPhiRepository.DeNghiChiPhiHienThi;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -17,8 +18,8 @@ public class DeNghiChiPhiService {
         this.deNghiChiPhiRepository = deNghiChiPhiRepository;
     }
 
-    public List<DeNghiChiPhi> layTatCaDeNghiChiPhi() {
-        return deNghiChiPhiRepository.findAll();
+    public List<DeNghiChiPhiHienThi> layTatCaDeNghiChiPhi() {
+        return deNghiChiPhiRepository.findAllForDisplay();
     }
 
     public Optional<DeNghiChiPhi> timDeNghiChiPhiTheoMa(Long maDeNghiChi) {

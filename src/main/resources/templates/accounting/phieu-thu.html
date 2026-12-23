@@ -15,11 +15,11 @@
         <table>
             <thead>
             <tr>
-                <th>Mã</th>
                 <th>Số phiếu</th>
                 <th>Cửa hàng</th>
                 <th>Hóa đơn</th>
-                <th>Người lập</th>
+                <th>Tên người thực hiện</th>
+                <th>Chức vụ</th>
                 <th>Số tiền</th>
                 <th>Ngày thu</th>
                 <th>Nội dung</th>
@@ -28,12 +28,12 @@
             </thead>
             <tbody>
             <tr th:each="p : ${danhSachPhieuThu}">
-                <td th:text="${p.maPhieuThu}"></td>
                 <td th:text="${p.soPhieuThu}"></td>
-                <td th:text="${p.maCuaHang}"></td>
-                <td th:text="${p.maHoaDon}"></td>
-                <td th:text="${p.maNguoiLap}"></td>
-                <td th:text="${p.soTien}"></td>
+                <td th:text="${p.tenCuaHang}"></td>
+                <td th:text="${p.maHoaDonCode}"></td>
+                <td th:text="${p.tenNguoiLap}"></td>
+                <td th:text="${p.chucVu}"></td>
+                <td th:text="${#numbers.formatDecimal(p.soTien, 1, 'COMMA', 0, 'POINT')} + ' đ'"></td>
                 <td th:text="${p.ngayThu}"></td>
                 <td th:text="${p.noiDung}"></td>
                 <td th:if="${isAccountant}"><a class="btn btn-sm btn-outline-success" th:href="@{/accounting/phieu-thu/{id}/sua(id=${p.maPhieuThu})}"><i class="bi bi-pencil-square me-1"></i>Sửa</a></td>

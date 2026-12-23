@@ -188,6 +188,12 @@
                     <span>Thanh toán khách hàng</span>
                 </a>
             </li>
+            <li class="sidebar-item" th:if="${isCashier}" th:classappend="${activeMenu == 'cashier-customer-register'} ? ' active'">
+                <a class="sidebar-link" th:href="@{/cashier/customers/register}">
+                    <i class="bi bi-person-plus-fill"></i>
+                    <span>Đăng ký thành viên</span>
+                </a>
+            </li>
 
             <!-- ACCOUNTING (CHỈ KẾ TOÁN & GIÁM ĐỐC) -->
             <li class="sidebar-title" th:if="${isAccountant or isDirector}">Kế toán &amp; Doanh thu</li>
