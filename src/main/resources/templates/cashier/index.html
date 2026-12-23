@@ -50,7 +50,7 @@
                 <div class="hint" id="voucher-help">Chỉ dùng được voucher chưa sử dụng, còn hạn và thuộc khách hàng đã chọn.</div>
             </div>
             <label class="field-label" for="payment-method">Phương thức thanh toán</label><select class="field w-100" id="payment-method"><option value="TIEN_MAT">Tiền mặt</option><option value="QR_NGAN_HANG">QR mô phỏng (DEMO)</option></select>
-            <div id="cash-fields"><label class="field-label" for="amount-received">Tiền khách đưa</label><input class="field w-100" id="amount-received" type="number" min="0" step="1" placeholder="Nhập số tiền khách đưa"><div class="hint" id="change-due"></div><div class="amount-error" id="amount-error" role="alert" hidden>Tiền khách đưa không được âm.</div></div>
+            <div id="cash-fields"><label class="field-label" for="amount-received">Tiền khách đưa (VNĐ)</label><input class="field w-100" id="amount-received" type="number" min="0" step="1000" placeholder="Ví dụ: 50000, 100000..."><div class="hint" id="change-due"></div><div class="amount-error" id="amount-error" role="alert" hidden>Tiền khách đưa không được âm.</div></div>
             <div id="qr-fields" class="notice mt-2" hidden><i class="bi bi-qr-code"></i><span id="qr-mode-hint">QR demo có mã hóa đơn và số tiền sẽ hiện sau khi tạo hóa đơn; không phát sinh chuyển khoản thật.</span></div>
             <div class="notice warning mt-2" id="add-items-notice" hidden><i class="bi bi-pencil-square"></i><span id="add-items-notice-text"></span></div>
             <div class="cart-total subtotal"><span id="cart-subtotal-label">Tạm tính</span><span id="cart-subtotal">0 ₫</span></div>
@@ -91,6 +91,17 @@
     <div class="notice" id="page-notice"><i class="bi bi-info-circle"></i><span id="page-notice-text">Chế độ DEMO: hệ thống tạo QR mô phỏng; không có tiền thật được chuyển.</span></div>
     <section class="panel mt-3"><div class="panel-head"><h2><i class="bi bi-receipt me-2 text-success"></i>Hóa đơn vừa tạo</h2><button class="result button" id="refresh-invoices" type="button">Tải lại</button></div><div class="panel-body" id="recent-invoices"><span class="hint">Đang tải hóa đơn…</span></div></section>
 </main>
+<div class="modal fade" id="cashierInvoiceModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold mb-0" id="ciModalTitle">Chi tiết hóa đơn</h5>
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+            </div>
+            <div class="modal-body" id="ciModalBody"></div>
+        </div>
+    </div>
+</div>
 <footer th:replace="~{layout/footer :: footer}"></footer>
 </div>
 </div>
@@ -573,7 +584,37 @@
         setStatus('checkout-status', message);
     }
     function setStatus(id,message,isError=false){const element=document.getElementById(id);element.textContent=message;element.className='status '+(isError?'error':'success')}
-    async function loadInvoices(){const host=document.getElementById('recent-invoices');try{const response=await fetch('/cashier/api/invoices/recent');const invoices=await response.json();if(!response.ok)throw new Error(invoices.message||'Không tải được hóa đơn.');if(!invoices.length){host.innerHTML='<p class="hint mb-0">Chưa có hóa đơn trong ca này.</p>';return}host.innerHTML=`<div class="table-responsive"><table class="cart-table"><thead><tr><th>Mã hóa đơn</th><th>Thời gian</th><th>Tổng tiền</th><th>Trạng thái</th></tr></thead><tbody>${invoices.map(i=>`<tr><td>${safe(i.invoiceCode)}</td><td>${safe(i.createdAt)}</td><td>${money(Number(i.total))}</td><td>${safe(i.status)}</td></tr>`).join('')}</tbody></table></div>`}catch(error){host.textContent=error.message}}
+    async function loadInvoices(){const host=document.getElementById('recent-invoices');try{const response=await fetch('/cashier/api/invoices/recent');const invoices=await response.json();if(!response.ok)throw new Error(invoices.message||'Không tải được hóa đơn.');if(!invoices.length){host.innerHTML='<p class="hint mb-0">Chưa có hóa đơn trong ca này.</p>';return}host.innerHTML=`<div class="table-responsive"><table class="cart-table"><thead><tr><th>Mã hóa đơn</th><th>Thời gian</th><th>Tổng tiền</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>${invoices.map(i=>`<tr><td>${safe(i.invoiceCode)}</td><td>${safe(String(i.createdAt||'').replace('T',' '))}</td><td>${money(Number(i.total))}</td><td>${safe(i.status)}</td><td><button type="button" class="btn btn-sm btn-outline-primary" onclick="openInvoiceDetail('${safe(i.invoiceCode)}')">Chi tiết</button></td></tr>`).join('')}</tbody></table></div>`}catch(error){host.textContent=error.message}}
+    async function openInvoiceDetail(code){
+        const modalEl=document.getElementById('cashierInvoiceModal');
+        const modal=window.bootstrap?.Modal?bootstrap.Modal.getOrCreateInstance(modalEl):null;
+        if(modal)modal.show();else{modalEl.style.display='block';modalEl.classList.add('show');}
+        document.getElementById('ciModalBody').innerHTML='<div class="text-center py-4 text-muted">Đang tải chi tiết hóa đơn...</div>';
+        try{
+            const r=await fetch('/cashier/api/invoices/'+encodeURIComponent(code));
+            const d=await r.json();
+            if(!r.ok)throw new Error(d.message||'Không tải được chi tiết hóa đơn.');
+            document.getElementById('ciModalTitle').textContent='Chi tiết hóa đơn '+safe(d.ma_hoa_don_code);
+            const grouped=new Map();
+            for(const it of (d.items||[])){
+                const key=(it.ma_san_pham_code||it.ten_san_pham)+'|'+(it.don_gia||0);
+                const cur=grouped.get(key)||{...it,so_luong:0,thanh_tien:0};
+                cur.so_luong+=Number(it.so_luong||0);
+                cur.thanh_tien+=Number(it.thanh_tien||0);
+                grouped.set(key,cur);
+            }
+            const rows=[...grouped.values()].map((it,idx)=>{const q=Math.round(it.so_luong);return `<tr><td>${idx+1}</td><td><strong>${safe(it.ten_san_pham)}</strong><div class="small text-muted">${safe(it.ma_san_pham_code)}</div></td><td>${q===1?'1':'x'+q}</td><td>${money(Number(it.don_gia||0))}</td><td class="fw-semibold">${money(it.thanh_tien)}</td></tr>`;}).join('')||'<tr><td colspan="5" class="text-center text-muted">Không có sản phẩm.</td></tr>';
+            document.getElementById('ciModalBody').innerHTML=`
+                <div class="row g-2 mb-3">
+                    <div class="col-md-4"><div class="p-2 border rounded"><div class="small text-muted">Thời gian tạo</div><div class="fw-semibold">${safe(String(d.ngay_lap||'—').replace('T',' '))}</div></div></div>
+                    <div class="col-md-4"><div class="p-2 border rounded"><div class="small text-muted">Nhân viên tạo</div><div class="fw-semibold">${safe(d.ten_nhan_vien||'—')}</div></div></div>
+                    <div class="col-md-4"><div class="p-2 border rounded"><div class="small text-muted">Khách hàng</div><div class="fw-semibold">${safe(d.ten_khach_hang||'Khách lẻ')}</div></div></div>
+                    <div class="col-md-6"><div class="p-2 border rounded"><div class="small text-muted">Trạng thái</div><div class="fw-semibold">${safe(d.trang_thai||'—')}</div></div></div>
+                    <div class="col-md-6"><div class="p-2 border rounded"><div class="small text-muted">Tổng tiền</div><div class="fw-bold text-success">${money(Number(d.tong_tien||0))}</div></div></div>
+                </div>
+                <div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr><th>STT</th><th>Sản phẩm</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+        }catch(e){document.getElementById('ciModalBody').innerHTML='<div class="alert alert-danger mb-0">'+safe(e.message)+'</div>';}
+    }
     document.getElementById('refresh-invoices').addEventListener('click',loadInvoices);
     loadSession();loadInvoices();document.getElementById('product-keyword').focus();
 </script>

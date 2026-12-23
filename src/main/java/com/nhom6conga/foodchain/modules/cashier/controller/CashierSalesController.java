@@ -22,12 +22,15 @@ public class CashierSalesController {
     private final CashierSalesRepository repository;
     private final CashierSalesService service;
     private final CustomerRegistrationService customerRegistrationService;
+    private final org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
 
     public CashierSalesController(CashierSalesRepository repository, CashierSalesService service,
-                                  CustomerRegistrationService customerRegistrationService) {
+                                  CustomerRegistrationService customerRegistrationService,
+                                  org.springframework.jdbc.core.JdbcTemplate jdbcTemplate) {
         this.repository = repository;
         this.service = service;
         this.customerRegistrationService = customerRegistrationService;
+        this.jdbcTemplate = jdbcTemplate;
     }
 
     @GetMapping("/session")
@@ -118,6 +121,32 @@ public class CashierSalesController {
     public ResponseEntity<?> recentInvoices(Authentication authentication) {
         var context = service.context(authentication.getName());
         return ResponseEntity.ok(repository.recentInvoices(context.storeId(), context.employeeId()));
+    }
+
+    @GetMapping("/invoices/{invoiceCode}")
+    public ResponseEntity<?> invoiceDetail(@PathVariable String invoiceCode) {
+        var headers = jdbcTemplate.queryForList("""
+                SELECT hd.ma_hoa_don, hd.ma_hoa_don_code, hd.ngay_lap, hd.tong_thanh_toan AS tong_tien, hd.trang_thai,
+                       nv.ho_ten AS ten_nhan_vien, kh.ho_ten AS ten_khach_hang
+                FROM hoa_don hd
+                LEFT JOIN nhan_vien nv ON nv.ma_nhan_vien = hd.ma_nhan_vien
+                LEFT JOIN khach_hang kh ON kh.ma_khach_hang = hd.ma_khach_hang
+                WHERE hd.ma_hoa_don_code = ?
+                LIMIT 1
+                """, invoiceCode);
+        if (headers.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", "Không tìm thấy hóa đơn."));
+        }
+        var header = new java.util.HashMap<>(headers.get(0));
+        Long maHoaDon = ((Number) header.get("ma_hoa_don")).longValue();
+        var items = jdbcTemplate.queryForList("""
+                SELECT sp.ma_san_pham_code, sp.ten_san_pham, ct.so_luong, ct.don_gia, ct.thanh_tien
+                FROM ct_hoa_don ct
+                JOIN san_pham sp ON sp.ma_san_pham = ct.ma_san_pham
+                WHERE ct.ma_hoa_don = ?
+                """, maHoaDon);
+        header.put("items", items);
+        return ResponseEntity.ok(header);
     }
 
     @PostMapping("/checkout")
