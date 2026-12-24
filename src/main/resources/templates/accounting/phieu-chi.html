@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -19,9 +20,18 @@
     </nav>
 
     <div class="card">
-        <p class="success" th:if="${thongBao}" th:text="${thongBao}"></p>
 
-        <a class="btn" th:href="@{/accounting/phieu-chi/them}">+ Thêm phiếu chi</a>
+        <p class="success"
+           th:if="${thongBao}"
+           th:text="${thongBao}"></p>
+
+        <p class="error"
+           th:if="${loi}"
+           th:text="${loi}"></p>
+
+        <a class="btn" th:href="@{/accounting/phieu-chi/them}">
+            + Thêm phiếu chi
+        </a>
 
         <table>
             <thead>
@@ -35,8 +45,10 @@
                 <th>Phương thức</th>
                 <th>Ngày chi</th>
                 <th>Trạng thái</th>
+                <th>Thao tác</th>
             </tr>
             </thead>
+
             <tbody>
             <tr th:each="p : ${danhSachPhieuChi}">
                 <td th:text="${p.maPhieuChi}"></td>
@@ -48,9 +60,35 @@
                 <td th:text="${p.phuongThuc}"></td>
                 <td th:text="${p.ngayChi}"></td>
                 <td th:text="${p.trangThai}"></td>
+
+                <td>
+                    <div class="actions"
+                         th:if="${p.trangThai == 'CHO_DUYET'}">
+
+                        <a class="btn"
+                           th:href="@{/accounting/phieu-chi/sua/{id}(id=${p.maPhieuChi})}">
+                            Sửa
+                        </a>
+
+                        <form th:action="@{/accounting/phieu-chi/huy/{id}(id=${p.maPhieuChi})}"
+                              method="post"
+                              onsubmit="return confirm('Bạn có chắc chắn muốn hủy phiếu chi này?');">
+
+                            <button class="btn btn-secondary"
+                                    type="submit">
+                                Hủy
+                            </button>
+                        </form>
+                    </div>
+
+                    <span th:if="${p.trangThai != 'CHO_DUYET'}">
+                        Không thể thao tác
+                    </span>
+                </td>
             </tr>
+
             <tr th:if="${#lists.isEmpty(danhSachPhieuChi)}">
-                <td colspan="9">Chưa có phiếu chi.</td>
+                <td colspan="10">Chưa có phiếu chi.</td>
             </tr>
             </tbody>
         </table>

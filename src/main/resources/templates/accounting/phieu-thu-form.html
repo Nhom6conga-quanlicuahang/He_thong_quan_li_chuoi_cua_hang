@@ -1,55 +1,122 @@
+
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Thêm phiếu thu</title>
+
+    <title th:text="${cheDoSua} ? 'Sửa phiếu thu' : 'Thêm phiếu thu'">
+        Phiếu thu
+    </title>
+
     <link rel="stylesheet" th:href="@{/css/accounting.css}">
 </head>
+
 <body>
+
 <div class="container">
-    <h1>Thêm phiếu thu</h1>
+
+    <h1 th:text="${cheDoSua} ? 'Sửa phiếu thu độc lập' : 'Thêm phiếu thu'">
+        Phiếu thu
+    </h1>
 
     <div class="card">
-        <form th:action="@{/accounting/phieu-thu/them}"
-              th:object="${phieuThu}" method="post">
+
+        <p th:if="${cheDoSua}">
+            Chỉ được chỉnh sửa số phiếu, số tiền và nội dung.
+            Các thông tin cửa hàng, hóa đơn và người lập được giữ nguyên.
+        </p>
+
+        <form th:action="@{${urlLuu}}"
+              th:object="${phieuThu}"
+              method="post">
 
             <div class="form-group">
+
                 <label>Số phiếu thu</label>
-                <input type="text" th:field="*{soPhieuThu}" required>
+
+                <input type="text"
+                       th:field="*{soPhieuThu}"
+                       maxlength="50"
+                       required>
+
             </div>
 
             <div class="form-group">
+
                 <label>Mã cửa hàng</label>
-                <input type="number" th:field="*{maCuaHang}" required>
+
+                <input type="number"
+                       th:field="*{maCuaHang}"
+                       min="1"
+                       required
+                       th:readonly="${cheDoSua}">
+
             </div>
 
             <div class="form-group">
+
                 <label>Mã hóa đơn (có thể bỏ trống)</label>
-                <input type="number" th:field="*{maHoaDon}">
+
+                <input type="number"
+                       th:field="*{maHoaDon}"
+                       min="1"
+                       th:readonly="${cheDoSua}">
+
             </div>
 
             <div class="form-group">
+
                 <label>Mã người lập</label>
-                <input type="number" th:field="*{maNguoiLap}" required>
+
+                <input type="number"
+                       th:field="*{maNguoiLap}"
+                       min="1"
+                       required
+                       th:readonly="${cheDoSua}">
+
             </div>
 
             <div class="form-group">
+
                 <label>Số tiền</label>
-                <input type="number" min="0.01" step="0.01"
-                       th:field="*{soTien}" required>
+
+                <input type="number"
+                       min="0.01"
+                       step="0.01"
+                       th:field="*{soTien}"
+                       required>
+
             </div>
 
             <div class="form-group">
+
                 <label>Nội dung</label>
-                <textarea th:field="*{noiDung}"></textarea>
+
+                <textarea th:field="*{noiDung}"
+                          maxlength="500">
+                </textarea>
+
             </div>
 
             <div class="actions">
-                <button class="btn" type="submit">Lưu phiếu thu</button>
-                <a class="btn btn-secondary" th:href="@{/accounting/phieu-thu}">Quay lại</a>
+
+                <button class="btn" type="submit"
+                        th:text="${cheDoSua} ? 'Lưu thay đổi' : 'Lưu phiếu thu'">
+                    Lưu
+                </button>
+
+                <a class="btn btn-secondary"
+                   th:href="@{/accounting/phieu-thu}">
+                    Quay lại
+                </a>
+
             </div>
+
         </form>
+
     </div>
+
 </div>
+
 </body>
 </html>

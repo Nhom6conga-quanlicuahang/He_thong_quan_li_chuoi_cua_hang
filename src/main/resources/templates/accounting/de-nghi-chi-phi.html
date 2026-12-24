@@ -7,6 +7,7 @@
 </head>
 <body>
 <div class="container">
+
     <h1>Quản lý đề nghị chi phí</h1>
 
     <nav>
@@ -19,9 +20,19 @@
     </nav>
 
     <div class="card">
-        <p class="success" th:if="${thongBao}" th:text="${thongBao}"></p>
 
-        <a class="btn" th:href="@{/accounting/de-nghi-chi-phi/them}">+ Thêm đề nghị</a>
+        <p class="success"
+           th:if="${thongBao}"
+           th:text="${thongBao}"></p>
+
+        <p class="error"
+           th:if="${loi}"
+           th:text="${loi}"></p>
+
+        <a class="btn"
+           th:href="@{/accounting/de-nghi-chi-phi/them}">
+            + Thêm đề nghị
+        </a>
 
         <table>
             <thead>
@@ -30,24 +41,126 @@
                 <th>Số đề nghị</th>
                 <th>Cửa hàng</th>
                 <th>Người đề nghị</th>
+                <th>Kế toán kiểm tra</th>
+                <th>Người duyệt</th>
                 <th>Số tiền đề xuất</th>
                 <th>Trạng thái</th>
                 <th>Ngày tạo</th>
+                <th>Thao tác</th>
             </tr>
             </thead>
+
             <tbody>
+
             <tr th:each="p : ${danhSachDeNghiChiPhi}">
+
                 <td th:text="${p.maDeNghiChi}"></td>
+
                 <td th:text="${p.soDeNghi}"></td>
+
                 <td th:text="${p.maCuaHang}"></td>
+
                 <td th:text="${p.maNguoiDeNghi}"></td>
+
+                <td th:text="${p.maKeToanKiemTra != null ? p.maKeToanKiemTra : '—'}"></td>
+
+                <td th:text="${p.maNguoiDuyet != null ? p.maNguoiDuyet : '—'}"></td>
+
                 <td th:text="${p.soTienDeXuat}"></td>
-                <td th:text="${p.trangThai}"></td>
+
+                <td>
+                    <span th:switch="${p.trangThai}">
+
+                        <span th:case="'CHO_KIEM_TRA'">
+                            Chờ kế toán kiểm tra
+                        </span>
+
+                        <span th:case="'CHO_DUYET'">
+                            Chờ quản lý duyệt
+                        </span>
+
+                        <span th:case="'DA_DUYET'">
+                            Đã duyệt
+                        </span>
+
+                        <span th:case="'TU_CHOI'">
+                            Đã từ chối
+                        </span>
+
+                        <span th:case="'DA_THANH_TOAN'">
+                            Đã thanh toán
+                        </span>
+
+                        <span th:case="*"
+                              th:text="${p.trangThai}">
+                        </span>
+
+                    </span>
+                </td>
+
                 <td th:text="${p.taoLuc}"></td>
+
+                <td>
+                    <div class="actions">
+
+                        <!-- Kế toán kiểm tra -->
+                        <form th:if="${coQuyenKiemTra and p.trangThai == 'CHO_KIEM_TRA'}"
+                              th:action="@{/accounting/de-nghi-chi-phi/{id}/kiem-tra(id=${p.maDeNghiChi})}"
+                              method="post">
+
+                            <button class="btn" type="submit">
+                                Chấp nhận kiểm tra
+                            </button>
+
+                        </form>
+
+                        <!-- Kế toán từ chối -->
+                        <form th:if="${coQuyenKiemTra and p.trangThai == 'CHO_KIEM_TRA'}"
+                              th:action="@{/accounting/de-nghi-chi-phi/{id}/tu-choi-kiem-tra(id=${p.maDeNghiChi})}"
+                              method="post">
+
+                            <button class="btn btn-secondary" type="submit">
+                                Từ chối
+                            </button>
+
+                        </form>
+
+                        <!-- Quản lý phê duyệt -->
+                        <form th:if="${coQuyenDuyet and p.trangThai == 'CHO_DUYET'}"
+                              th:action="@{/accounting/de-nghi-chi-phi/{id}/duyet(id=${p.maDeNghiChi})}"
+                              method="post">
+
+                            <button class="btn" type="submit">
+                                Phê duyệt
+                            </button>
+
+                        </form>
+
+                        <!-- Quản lý từ chối -->
+                        <form th:if="${coQuyenDuyet and p.trangThai == 'CHO_DUYET'}"
+                              th:action="@{/accounting/de-nghi-chi-phi/{id}/tu-choi-duyet(id=${p.maDeNghiChi})}"
+                              method="post">
+
+                            <button class="btn btn-secondary" type="submit">
+                                Từ chối
+                            </button>
+
+                        </form>
+
+                        <span th:if="${!(coQuyenKiemTra and p.trangThai == 'CHO_KIEM_TRA')
+                                        and !(coQuyenDuyet and p.trangThai == 'CHO_DUYET')}">
+                            —
+                        </span>
+
+                    </div>
+                </td>
+
             </tr>
+
             <tr th:if="${#lists.isEmpty(danhSachDeNghiChiPhi)}">
-                <td colspan="7">Chưa có đề nghị chi phí.</td>
+                <td colspan="10">Chưa có đề nghị chi phí.</td>
             </tr>
+
             </tbody>
         </table>
     </div>

@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -6,7 +7,9 @@
     <link rel="stylesheet" th:href="@{/css/accounting.css}">
 </head>
 <body>
+
 <div class="container">
+
     <h1>Quản lý phiếu thu</h1>
 
     <nav>
@@ -19,9 +22,20 @@
     </nav>
 
     <div class="card">
-        <p class="success" th:if="${thongBao}" th:text="${thongBao}"></p>
 
-        <a class="btn" th:href="@{/accounting/phieu-thu/them}">+ Thêm phiếu thu</a>
+        <p class="success"
+           th:if="${thongBao}"
+           th:text="${thongBao}">
+        </p>
+
+        <p class="error"
+           th:if="${loi}"
+           th:text="${loi}">
+        </p>
+
+        <a class="btn" th:href="@{/accounting/phieu-thu/them}">
+            + Thêm phiếu thu
+        </a>
 
         <table>
             <thead>
@@ -34,25 +48,62 @@
                 <th>Số tiền</th>
                 <th>Ngày thu</th>
                 <th>Nội dung</th>
+                <th>Thao tác</th>
             </tr>
             </thead>
+
             <tbody>
+
             <tr th:each="p : ${danhSachPhieuThu}">
+
                 <td th:text="${p.maPhieuThu}"></td>
+
                 <td th:text="${p.soPhieuThu}"></td>
+
                 <td th:text="${p.maCuaHang}"></td>
-                <td th:text="${p.maHoaDon}"></td>
+
+                <td>
+                    <span th:if="${p.maHoaDon != null}"
+                          th:text="${p.maHoaDon}">
+                    </span>
+
+                    <span th:if="${p.maHoaDon == null}">
+                        Phiếu độc lập
+                    </span>
+                </td>
+
                 <td th:text="${p.maNguoiLap}"></td>
+
                 <td th:text="${p.soTien}"></td>
+
                 <td th:text="${p.ngayThu}"></td>
+
                 <td th:text="${p.noiDung}"></td>
+
+                <td>
+                    <a class="btn"
+                       th:if="${p.maHoaDon == null}"
+                       th:href="@{/accounting/phieu-thu/sua/{id}(id=${p.maPhieuThu})}">
+                        Sửa
+                    </a>
+
+                    <span th:if="${p.maHoaDon != null}">
+                        Chỉ xem
+                    </span>
+                </td>
+
             </tr>
+
             <tr th:if="${#lists.isEmpty(danhSachPhieuThu)}">
-                <td colspan="8">Chưa có phiếu thu.</td>
+                <td colspan="9">Chưa có phiếu thu.</td>
             </tr>
+
             </tbody>
         </table>
+
     </div>
+
 </div>
+
 </body>
 </html>
